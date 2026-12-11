@@ -37,6 +37,13 @@ export default function OfflineSyncHub({
   const [catFilter, setCatFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
+  const safeJson = async (res) => {
+    if (!res?.ok) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) return null;
+    return res.json().catch(() => null);
+  };
+
   const pingServer = async () => {
     try {
       const [hRes, iRes, dbRes] = await Promise.all([
@@ -44,13 +51,17 @@ export default function OfflineSyncHub({
         fetch('/api/offline-index').catch(() => null),
         fetch('/api/db-stats').catch(() => null),
       ]);
-      if (hRes?.ok) setServerHealth(await hRes.json());
-      if (iRes?.ok) {
-        const idx = await iRes.json();
-        setLiveIndex(idx);
-        onRefreshOffline?.(idx);
+      const [hJson, iJson, dbJson] = await Promise.all([
+        safeJson(hRes),
+        safeJson(iRes),
+        safeJson(dbRes),
+      ]);
+      if (hJson) setServerHealth(hJson);
+      if (iJson) {
+        setLiveIndex(iJson);
+        onRefreshOffline?.(iJson);
       }
-      if (dbRes?.ok) setDbStats(await dbRes.json());
+      if (dbJson) setDbStats(dbJson);
     } catch {
       setServerHealth({ ok: false });
     }
