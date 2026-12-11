@@ -1,0 +1,706 @@
+{
+  "overview": {
+    "consensusTitle": "5-Year UPSC Topper Consensus (2021-2025/26)",
+    "goldenRules": [
+      "Minimalist Source Rule: 1 standard book revised 4-5 times beats 5 books read once.",
+      "PYQ-First Backward Design: Keep past 10-30 year PYQs beside your textbook to filter out low-yield clutter.",
+      "Integrated Prelims-cum-Mains (PCM): Study Polity, Economy, Geography, Modern History & Environment with Mains depth from Day 1; shift to pure Prelims mode 90-100 days out.",
+      "Active Recall & Cyclical Loops: Weekly Sunday consolidation + 1-7-21 day spaced recall + error/mistake notebook from every mock test.",
+      "Static Anchor + Dynamic Lens: Every current affair maps directly to a static syllabus clause, SC case, Economic Survey stat, or 2nd ARC recommendation."
+    ],
+    "revisionTargets": {
+      "Core Static (Polity, Modern History, Economy, Geography)": "4-5 full revisions before Prelims + 2 rapid cycles before Mains",
+      "Environment & Science/Tech": "3 revisions + monthly current affairs overlay",
+      "Ethics (GS-4) & Essay": "2 theory revisions + 15-20 timed case studies + 6-8 full essays",
+      "CSAT": "10-16 years timed PYQ solving + weekly RC/Number System drills"
+    }
+  },
+  "topperProfiles": [
+    {
+      "name": "Shakti Dubey",
+      "rank": "AIR 1",
+      "year": 2024,
+      "optional": "PSIR",
+      "focus": "Overcame repeated early Prelims hurdles in 5th attempt by ruthless PYQ calibration, condensing static books into micro-notes, and high-value PSIR/Mains integration.",
+      "keyInsights": [
+        "Read 1 source 5+ times; build ultra-short micro-notes on 2nd read",
+        "Use PYQ trend mapping to decide what to skip in bulky books",
+        "Maintain a dedicated mistake log for every mock test blunder"
+      ],
+      "url": "https://forumias.com/blog/shakti-dubey-upsc-ias-2024-topper-air-1-biography-state-marksheet-and-answer-copy/",
+      "materials": [
+        {
+          "label": "Shakti Dubey AIR 1 Sample MGP GS Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2025/04/Shakti-Dubey-UPSC-2024-Rank-1-MGP-Sample-Copy-1.pdf"
+        },
+        {
+          "label": "MGP Open Test GS-3 Question Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2025/04/MGP-2023-Open-Test-GS-Paper-3-QP.pdf"
+        }
+      ]
+    },
+    {
+      "name": "Harshita Goyal",
+      "rank": "AIR 2",
+      "year": 2024,
+      "optional": "PSIR",
+      "focus": "Balanced static clarity with contemporary governance examples, emphasizing visual flowcharts, crisp sub-headings, and consistent answer-writing discipline.",
+      "keyInsights": [
+        "Deconstruct tough Economy/S&T topics using process flows & everyday applications",
+        "Use Keyword Framework in Ethics: Definition + Legal/Constitutional backing + Real-life example",
+        "Keep Sundays strictly for weekly revision and mock review"
+      ],
+      "url": "https://forumias.com/blog/learn-the-art-of-upsc-mains-answer-writing-from-upsc-2025-toppers-mgp-strategy-series/",
+      "materials": []
+    },
+    {
+      "name": "Aditya Srivastava",
+      "rank": "AIR 1",
+      "year": 2023,
+      "optional": "Electrical Engineering",
+      "focus": "Engineered a high-precision Mains execution system: strict 7/11-minute time allocation per question, data-backed GS-2/3 answers, and high optional scoring.",
+      "keyInsights": [
+        "Quantify answers with RBI, NITI Aayog & Economic Survey indicators",
+        "Start structured answer writing early alongside static reading",
+        "Use 3-tier revision: full read -> flowchart notes -> rapid pre-exam sprint"
+      ],
+      "url": "https://forumias.com/blog/aditya-srivastava-air-1-upsc-2023-topper-biography-state-marksheet-testimonial-and-answer-copy/",
+      "materials": [
+        {
+          "label": "Aditya Srivastava AIR 1 Sample MGP GS Copy 1",
+          "url": "https://forumias.com/blog/wp-content/uploads/2024/04/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy.pdf"
+        },
+        {
+          "label": "Aditya Srivastava AIR 1 Sample MGP GS Copy 2",
+          "url": "https://forumias.com/blog/wp-content/uploads/2024/04/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf-2.pdf"
+        }
+      ]
+    },
+    {
+      "name": "Animesh Pradhan",
+      "rank": "AIR 2",
+      "year": 2023,
+      "optional": "Sociology",
+      "focus": "Cleared with working/structured discipline using minimalist sources, deep sociological linkage in GS-1/Essay, and daily timed answer practice.",
+      "keyInsights": [
+        "Combine Sociology/Society perspectives directly into GS-1 and Essays",
+        "Prioritize high-yield scoring pillars: GS-4 Ethics, Essay, and Optional",
+        "Focus on multidimensional PESTEL/SPEEE body structure"
+      ],
+      "url": "https://forumias.com/blog/learn-the-art-of-upsc-mains-answer-writing-from-upsc-2025-toppers-mgp-strategy-series/",
+      "materials": []
+    },
+    {
+      "name": "Donuru Ananya Reddy",
+      "rank": "AIR 3",
+      "year": 2023,
+      "optional": "Anthropology",
+      "focus": "Demonstrated backward-led preparation: spend double the test duration analyzing mock errors, start answer writing early without waiting for 100% syllabus completion.",
+      "keyInsights": [
+        "Analyze mock mistakes deeply\u2014calibration matters more than raw mock count",
+        "Do not wait for syllabus completion to begin daily answer writing",
+        "Limited standard books + multiple iterative revisions"
+      ],
+      "url": "https://forumias.com/blog/learn-the-art-of-upsc-mains-answer-writing-from-upsc-2025-toppers-mgp-strategy-series/",
+      "materials": []
+    },
+    {
+      "name": "Ishita Kishore",
+      "rank": "AIR 1",
+      "year": 2022,
+      "optional": "PSIR",
+      "focus": "Turned two early Prelims failures into AIR 1 by diagnosing elimination errors, tightening static recall, and mastering multidimensional Mains & Essay copies.",
+      "keyInsights": [
+        "Treat early mock/Prelims failures as diagnostic data for elimination & conceptual gaps",
+        "Use 3-pass Prelims attempt method (85-95 calibrated attempts)",
+        "Connect GS answers to DPSPs, SDGs, and recent committee reports"
+      ],
+      "url": "https://forumias.com/blog/download-ishita-kishore-ias-rank-1-upsc-cse-2022-mgp-test-copies/",
+      "materials": [
+        {
+          "label": "Ishita Kishore AIR 1 GS Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Ishita-Kishore-Rank-1-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Ishita Kishore AIR 1 Ethics Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Ishita-Kishore-Rank-1-MGP-Copy-7-Ethics.pdf"
+        },
+        {
+          "label": "Ishita Kishore AIR 1 Essay Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Ishita-Kishore-Rank-1-MGP-Copy-8-Essay.pdf"
+        }
+      ]
+    },
+    {
+      "name": "Garima Lohia",
+      "rank": "AIR 2",
+      "year": 2022,
+      "optional": "Commerce & Accountancy",
+      "focus": "Self-study discipline combining newspaper reading with foundation subjects, dedicated essay practice, and rigorous timed test series.",
+      "keyInsights": [
+        "Pair daily newspaper reading with static foundation chapters",
+        "Practice full timed Essay & Ethics papers against topper copies",
+        "Use crisp bullet points, diagrams, and balanced forward-looking conclusions"
+      ],
+      "url": "https://forumias.com/blog/download-garima-lohia-ias-rank-2-upsc-cse-2022-mgp-test-copies/",
+      "materials": [
+        {
+          "label": "Garima Lohia AIR 2 GS Copy 1",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Garima Lohia AIR 2 Ethics Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-4-Ethics.pdf"
+        },
+        {
+          "label": "Garima Lohia AIR 2 Essay Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-6-Essay.pdf"
+        },
+        {
+          "label": "Topper Strategy Video",
+          "url": "https://www.youtube.com/watch?v=U9O3uEVeLzc"
+        }
+      ]
+    },
+    {
+      "name": "Shruti Sharma",
+      "rank": "AIR 1",
+      "year": 2021,
+      "optional": "History",
+      "focus": "Set an all-time Mains benchmark with razor-sharp answer structure, crisp micro-notes, and seamless integration of historical/cultural examples across GS & Essay.",
+      "keyInsights": [
+        "Build narrative foundation from NCERTs before Spectrum/Laxmikanth",
+        "Use sub-headings, flowcharts, and crisp 1-page micro-notes per topic",
+        "Compare your structure & time allocation directly against evaluated test copies"
+      ],
+      "url": "https://forumias.com/blog/download-shruti-sharma-ias-rank-1-upsc-cse-2021-mgp-test-copies/",
+      "materials": [
+        {
+          "label": "Shruti Sharma AIR 1 GS Copy 1",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-GS-Copy-1-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma AIR 1 Ethics Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-Ethics-copy-6-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma AIR 1 Essay Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-Essay-Copy-7-1.pdf"
+        }
+      ]
+    },
+    {
+      "name": "Additional Topper Copies (Abhinav Siwach AIR 12, Kanika Goyal AIR 9, Swati Sharma AIR 15)",
+      "rank": "AIR 9-15",
+      "year": 2022,
+      "optional": "Sociology / PSIR",
+      "focus": "Actionable note-shortening across revisions, CSAT comprehension & quant pacing, and visual formatting (facts, bullets, flowcharts) in Mains answers.",
+      "keyInsights": [
+        "Shorten notes on every successive revision (Kanika Goyal AIR 9)",
+        "Practise CSAT comprehension & quant consistently under time limits (Abhinav Siwach AIR 12)",
+        "Use facts, bullets, and flowcharts for answer readability (Swati Sharma AIR 15)"
+      ],
+      "url": "https://forumias.com/blog/download-kanika-goyal-ias-rank-9-upsc-cse-2022-mgp-test-copies/",
+      "materials": [
+        {
+          "label": "Kanika Goyal AIR 9 GS Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Kanika-Goyal-Rank-9-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Abhinav Siwach AIR 12 Sociology Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Abhinav-Siwach-Rank-12-MGP-Copy-1-Sociology.pdf"
+        },
+        {
+          "label": "Swati Sharma AIR 15 Strategy Video",
+          "url": "https://www.youtube.com/watch?v=stFf78aRT2A"
+        }
+      ]
+    },
+    {
+      "name": "Sarrthi IAS Mentor Blueprint (Dr. Shivin, Sajal Singh, M. Puri, Aditya Kalia)",
+      "rank": "Mentor System",
+      "year": 2026,
+      "optional": "Integrated GS + MMP+",
+      "focus": "Mains Ready by December framework combining Foundation Lectures (Polity, Economy, Modern History) with MMP+, Write Smart (structuring templates), LAWS (live timed writing), and The Shortlist PRO.",
+      "keyInsights": [
+        "Use PYQs as the strict boundary filter before starting any subject",
+        "Convert lecture handouts into 1-pager Mains templates (Sajal Sir framework)",
+        "Pair static GS-2/3 modules immediately with Write Smart & LAWS practice tests"
+      ],
+      "url": "https://sarrthiias.com/study-v2/study",
+      "materials": []
+    }
+  ],
+  "preparationPhases": [
+    {
+      "phase": "Phase 1: Foundation & NCERT Grid",
+      "months": "Months 1-3",
+      "sequence": [
+        "NCERT Class 6-12 Core (Polity, Geography, History, Economics)",
+        "Daily Newspaper Habit (30-45 mins max)",
+        "Optional Selection & Syllabus Deconstruction"
+      ],
+      "dailySplit": "4h Core Static + 1h Newspaper/Current + 2h Optional Intro",
+      "milestone": "1st reading of foundational NCERTs + complete familiarity with UPSC syllabus & 10-yr PYQ trends."
+    },
+    {
+      "phase": "Phase 2: Core Static Mastery & PYQ Mapping",
+      "months": "Months 4-7",
+      "sequence": [
+        "Indian Polity (Laxmikanth + M. Puri/Foundation)",
+        "Indian Economy (Aditya Kalia/Vivek Singh + NCERT)",
+        "Modern History (Spectrum + Himanshu Sir 29 Lecs)",
+        "Geography & Environment (G.C. Leong + Atlas + PMF/Shankar)"
+      ],
+      "dailySplit": "3.5h GS Foundation + 2.5h Optional Paper 1 & 2 + 1h PYQs & Current Affairs",
+      "milestone": "Complete core static books with 1st consolidation micro-notes + chapter-wise PYQ verification."
+    },
+    {
+      "phase": "Phase 3: Mains Execution (MMP+, Ethics, Essay & Optional Depth)",
+      "months": "Months 8-10",
+      "sequence": [
+        "MMP+ GS 3 (Internal Security, Agriculture, DM, Env, S&T)",
+        "MMP+ GS 2 (IR, Governance, Polity, Social Justice)",
+        "MMP+ GS 1 (Society, Culture, World History) & GS 4 (Ethics + Case Studies)",
+        "Essay + Write Smart + LAWS + Full Length Mains Tests"
+      ],
+      "dailySplit": "3h MMP+/Mains Value-Add + 2h Answer Writing/LAWS + 2h Optional Revision",
+      "milestone": "Mains Ready before Prelims sprint: 1-pager notes ready for GS 1-4, 20+ case studies, 6+ full essays, Optional 2x revised."
+    },
+    {
+      "phase": "Phase 4: Prelims 100-Day Sprint & CSAT Shield",
+      "months": "Final 90-100 Days pre-Prelims",
+      "sequence": [
+        "3-4 Full Cyclical Revisions of Static Core",
+        "The Shortlist PRO / PT365 Current Affairs Integration",
+        "30-Year Prelims GS + 15-Year CSAT PYQs",
+        "Full-Length Simulated Mocks + Mistake Notebook Calibration"
+      ],
+      "dailySplit": "4h Static Revision + 2h CA & Environment/S&T + 1.5h PYQs/Mock Analysis + 1h CSAT (alternate days)",
+      "milestone": "Consistent 105+ in GS mocks & 90+ cushion in CSAT mocks; zero backlog on core static."
+    }
+  ],
+  "subjectMatrix": [
+    {
+      "subject": "Indian Polity",
+      "order": 1,
+      "primaryBook": "M. Laxmikanth + Class XI NCERT",
+      "supplementary": "Bare Act, PRS Bills, SC Judgments",
+      "sarrthiModule": "Indian Polity (45 Lecs) + MMP+ GS-2 Polity (12 Lecs)",
+      "revisions": "5x",
+      "staticDynamic": "70% Static / 30% Dynamic",
+      "scoringTopics": "Parliament, FRs/DPSP, Federalism, Judiciary, RPA & Constitutional Bodies",
+      "toughConcepts": "Ordinance limits, Money vs Financial Bill, Art 356/Governor discretion, Anti-defection nuances"
+    },
+    {
+      "subject": "Indian Economy",
+      "order": 2,
+      "primaryBook": "Vivek Singh / Ramesh Singh + XII Macro NCERT",
+      "supplementary": "Economic Survey & Union Budget",
+      "sarrthiModule": "Indian Economy (56 Lecs) + MMP+ GS-3 Economy (7 Lecs)",
+      "revisions": "4x",
+      "staticDynamic": "60% Static / 40% Dynamic",
+      "scoringTopics": "Monetary Policy & RBI tools, Inflation, BoP/Forex, Budgeting, Investment Models",
+      "toughConcepts": "Bond yields vs interest rates, Capital vs Revenue receipts, WTO Amber Box subsidies, Money multiplier"
+    },
+    {
+      "subject": "Modern Indian History",
+      "order": 3,
+      "primaryBook": "Spectrum (Rajiv Ahir) + XII Themes III",
+      "supplementary": "Bipan Chandra (selective)",
+      "sarrthiModule": "Modern Indian History (29 Lecs, 47 Chapters)",
+      "revisions": "5x",
+      "staticDynamic": "95% Static / 5% Dynamic",
+      "scoringTopics": "1905-1947 Mass Movements, Constitutional Acts (1861-1935), Social Reforms, Peasant/Tribal Revolts",
+      "toughConcepts": "Pre-INC associations, Ideological evolution (Gandhi/Ambedkar/Left), Act-by-act dyarchy & provincial autonomy"
+    },
+    {
+      "subject": "Geography",
+      "order": 4,
+      "primaryBook": "NCERT XI & XII (4 books) + G.C. Leong + Oxford Atlas",
+      "supplementary": "Sarrthi Mapping Mangalwar & State Series",
+      "sarrthiModule": "Geography + Library Mapping Free PDFs",
+      "revisions": "4x",
+      "staticDynamic": "65% Static / 35% Dynamic",
+      "scoringTopics": "Monsoon & Climatology, Indian Rivers, World Places in News, Minerals & Industrial Location",
+      "toughConcepts": "Jet streams & ITCZ shifts, Indian Ocean Dipole/El Nino mechanics, Plate tectonics & critical mineral supply chains"
+    },
+    {
+      "subject": "Environment & Ecology",
+      "order": 5,
+      "primaryBook": "PMF IAS Environment / Shankar IAS + XII Bio (Ch 13-16)",
+      "supplementary": "MoEFCC, Ramsar/IUCN updates, Wildlife Acts",
+      "sarrthiModule": "MMP+ GS-3 Environment (2 Lecs) + CA Smart Quiz (171 Qs)",
+      "revisions": "4x",
+      "staticDynamic": "40% Static / 60% Dynamic",
+      "scoringTopics": "Protected Areas & Ramsar Wetlands, International Conventions (CBD/UNFCCC), Environmental Acts (WPA/BDA/FRA)",
+      "toughConcepts": "Carbon Border Adjustment (CBAM), Biodiversity Act vs FRA jurisdiction, Biogeochemical loops & species adaptations"
+    },
+    {
+      "subject": "Ancient, Medieval & Art/Culture",
+      "order": 6,
+      "primaryBook": "RS Sharma & Satish Chandra Old NCERTs + XI Fine Arts NCERT",
+      "supplementary": "Nitin Singhania (selective) + CCRT",
+      "sarrthiModule": "Library History PDFs + CA Art & Culture",
+      "revisions": "4x",
+      "staticDynamic": "90% Static / 10% Dynamic",
+      "scoringTopics": "Buddhism & Jainism, Temple Architecture, Ashokan Edicts, Vijayanagara, Bhakti-Sufi, Ancient Terms",
+      "toughConcepts": "Administrative/revenue terminology (e.g. Araghatta, Vishti, Iqta), Buddhist/Jain philosophical schools, Chronology of dynasties"
+    },
+    {
+      "subject": "Science & Technology",
+      "order": 7,
+      "primaryBook": "NCERT Basics + The Hindu/IE S&T + Monthly CA",
+      "supplementary": "ISRO/DRDO/PIB S&T Releases",
+      "sarrthiModule": "MMP+ GS-3 S&T + CA Smart Quiz (151 Qs)",
+      "revisions": "3x",
+      "staticDynamic": "25% Static / 75% Dynamic",
+      "scoringTopics": "Biotech (CRISPR, mRNA, Vaccines), Space Orbits/Missions, AI/Quantum/Semiconductors, IPR",
+      "toughConcepts": "T-cell/CAR-T immunity, Quantum entanglement & qubits, Satellite orbit mechanics, Gene drive & patent evergreening"
+    },
+    {
+      "subject": "International Relations (GS-2)",
+      "order": 8,
+      "primaryBook": "The Hindu/IE Foreign Affairs + MEA Annual Report",
+      "supplementary": "Rajiv Sikri (conceptual) + The Shortlist PRO",
+      "sarrthiModule": "MMP+ GS-2 IR (9 Lecs, 32 Notes)",
+      "revisions": "3x",
+      "staticDynamic": "25% Static / 75% Dynamic",
+      "scoringTopics": "Neighborhood First, India-US/China/Russia, Indo-Pacific/Quad, Global South, UN/WTO Reforms",
+      "toughConcepts": "Strategic autonomy vs minilateralism, WTO dispute settlement paralysis, West Asia IMEC corridors"
+    },
+    {
+      "subject": "Governance & Social Justice (GS-2)",
+      "order": 9,
+      "primaryBook": "2nd ARC Summaries + Laxmikanth Governance",
+      "supplementary": "Economic Survey Social chapters, NITI Aayog, PRS",
+      "sarrthiModule": "MMP+ GS-2 Governance (12 Lecs) & Social Justice (3 Lecs)",
+      "revisions": "3x",
+      "staticDynamic": "40% Static / 60% Dynamic",
+      "scoringTopics": "E-Governance & DPI, RTI/Social Audit, SHGs/NGOs, Health/Education/Vulnerable Welfare Schemes",
+      "toughConcepts": "Balancing efficiency vs privacy in DPI, Fiscal/administrative bottlenecks in PRIs, Evaluating scheme outcomes with data"
+    },
+    {
+      "subject": "Indian Society (GS-1)",
+      "order": 10,
+      "primaryBook": "NCERT XII Indian Society & Social Change",
+      "supplementary": "NFHS-5 / PLFS / Census highlights",
+      "sarrthiModule": "MMP+ GS-1 Society (9 Lecs with Sajal Sir)",
+      "revisions": "3x",
+      "staticDynamic": "55% Static / 45% Dynamic",
+      "scoringTopics": "Women Empowerment, Urbanization, Secularism vs Communalism, Globalization & Caste/Family shifts",
+      "toughConcepts": "Nuancing Indian vs Western secularism, Dual burden & feminization of agriculture/care work"
+    },
+    {
+      "subject": "Internal Security & DM (GS-3)",
+      "order": 11,
+      "primaryBook": "Ashok Kumar Internal Security + NDMA Guidelines",
+      "supplementary": "MHA Annual Report + Sendai Framework",
+      "sarrthiModule": "MMP+ GS-3 Internal Security (8 Lecs) & DM (2 Lecs)",
+      "revisions": "3x",
+      "staticDynamic": "50% Static / 50% Dynamic",
+      "scoringTopics": "LWE Dual Strategy, Border Management, Cyber Security/PMLA, Urban Floods/Landslides",
+      "toughConcepts": "Grey-zone & hybrid warfare, Crypto/darkweb money laundering, GLOF & Sendai resilience financing"
+    },
+    {
+      "subject": "Ethics, Integrity & Aptitude (GS-4)",
+      "order": 12,
+      "primaryBook": "Lexicon / D.K. Balaji + 2nd ARC 4th Report",
+      "supplementary": "Real-life IAS/IPS examples & Topper Case Copies",
+      "sarrthiModule": "MMP+ GS-4 Ethics (Peeyush Sir) + Practice Tests",
+      "revisions": "3x + 20 Cases",
+      "staticDynamic": "75% Conceptual / 25% Current Examples",
+      "scoringTopics": "Case Studies (120 marks), Probity/RTI/Citizen's Charter, Moral Thinkers, Foundational Values",
+      "toughConcepts": "Distinguishing ethical dilemma vs crisis of conscience, Avoiding vague preaching in case studies\u2014giving actionable legal-ethical steps"
+    },
+    {
+      "subject": "Essay Paper",
+      "order": 13,
+      "primaryBook": "PYQs (1997-2026) + Topper Essay Copies",
+      "supplementary": "Fodder Diary (Quotes, Anecdotes, Thinkers, Reports)",
+      "sarrthiModule": "MMP+ Essay (6 Lecs with Peeyush Sir) + Essay Practice Tests",
+      "revisions": "8-10 Timed Essays",
+      "staticDynamic": "40% Philosophical / 60% Broad GS",
+      "scoringTopics": "Philosophical Metaphors (Section A/B), Sustainable Growth, Justice/Democracy/Education",
+      "toughConcepts": "Deconstructing abstract quotes without drifting off-topic; weaving thesis-antithesis-synthesis seamlessly"
+    },
+    {
+      "subject": "CSAT (Prelims Paper II)",
+      "order": 14,
+      "primaryBook": "UPSC CSAT PYQs (2011-2026) + TMH/RS Aggarwal",
+      "supplementary": "Sarrthi Free RC (2021-2025) PYQ PDF",
+      "sarrthiModule": "CSAT + Library RC PYQs",
+      "revisions": "15+ Timed Papers",
+      "staticDynamic": "100% Skill & Accuracy",
+      "scoringTopics": "Inference/Assumption RCs, Number System, PnC/Probability, Syllogisms & Data Sufficiency",
+      "toughConcepts": "CAT-level Number System divisibility/remainders, Close-option RC inference traps"
+    }
+  ],
+  "paperAttemptStrategies": [
+    {
+      "paper": "Prelims GS (Paper I)",
+      "marks": "200 Marks | 100 Qs | 2 Hours | -0.66 Negative",
+      "passMethod": "3-Pass Iterative Attempt: Pass 1 (35-45 min, sure-shot 35-45 Qs) -> Pass 2 (45 min, 50-50 elimination & educated reasoning 35-40 Qs) -> Pass 3 (20 min, calibrated boundary Qs). Target 85-95 total attempts.",
+      "pitfallsAndTactics": "Watch extreme qualifiers ('only', 'all', 'none', 'always'), UPSC's 'How many pairs' & Statement-I/II assertion traps (2022-2026 trend). Never leave an easy static Polity/Economy question unverified; record mock error types (silly vs conceptual vs risk calibration).",
+      "staticDynamic": "55% Static Anchor / 45% Current-linked Conceptual"
+    },
+    {
+      "paper": "CSAT (Prelims Paper II)",
+      "marks": "200 Marks | 80 Qs | 2 Hours | Qualifying 33% (66.67)",
+      "passMethod": "3-Round Safety Protocol: Round 1 (First 45-50 min: cherry-pick short RCs, syllogisms, blood relations, basic arithmetic to lock 25-30 high-accuracy Qs) -> Round 2 (Next 45 min: moderate passages & number system/PnC) -> Round 3 (Final 20 min: verify total 45-55 safe attempts with >80% accuracy).",
+      "pitfallsAndTactics": "Never get ego-locked on one hard Maths puzzle beyond 2.5 minutes. Treat Reading Comprehension strictly within passage bounds\u2014external real-world truth is a trap. Practice Data Sufficiency & Number System rigorously.",
+      "staticDynamic": "100% Aptitude & Comprehension"
+    },
+    {
+      "paper": "Mains GS 1",
+      "marks": "250 Marks | 20 Qs (10x10m + 10x15m) | 3 Hours",
+      "passMethod": "Strict 7 min per 10-marker (150 words, 2 pages) and 11 min per 15-marker (250 words, 3 pages). Complete all 20 questions\u2014leaving 2 questions costs ~10-12 raw marks!",
+      "pitfallsAndTactics": "Use timeline/cause-effect chains in History, schematic India/World maps & cross-section diagrams in every Geography answer, and NFHS/Census stats + balanced socio-economic dimensions in Society.",
+      "staticDynamic": "70% Static / 30% Dynamic Data"
+    },
+    {
+      "paper": "Mains GS 2",
+      "marks": "250 Marks | 20 Qs | 3 Hours",
+      "passMethod": "Follow 7 min / 11 min pacing. Structure: Intro (Constitutional Article / Current Context) -> Body (Institutional Analysis, Bottlenecks, SC Cases / 2nd ARC / Committee recs) -> Conclusion (Reform + Constitutional Goal).",
+      "pitfallsAndTactics": "Avoid generic opinion essays. Every Polity/Governance answer needs exact Articles, SC rulings, or ARC/NITI recommendations; every IR answer needs bilateral/multilateral strategic dimensions + regional map.",
+      "staticDynamic": "40% Static / 60% Current Governance & IR"
+    },
+    {
+      "paper": "Mains GS 3",
+      "marks": "250 Marks | 20 Qs | 3 Hours",
+      "passMethod": "7 min / 11 min pacing. Use data-rich intros (Budget/Economic Survey/NCRB/IPCC) and multi-pillar frameworks (Upstream-Downstream for Agri, Legislative-Tech-Dev for Internal Security, Pre-During-Post for DM).",
+      "pitfallsAndTactics": "GS-3 marks compress easily unless differentiated with dated statistics, flowcharts, India border maps (Security), and specific scheme/policy names.",
+      "staticDynamic": "35% Static / 65% Budget, Survey & Policy"
+    },
+    {
+      "paper": "Mains GS 4 (Ethics)",
+      "marks": "250 Marks | ~12 Qs (Sec A 130m + Sec B 120m) | 3 Hours",
+      "passMethod": "Time split: 85 min for Section A (13x10m) + 95 min for Section B (6x20m Case Studies). Never rush the last 2 case studies!",
+      "pitfallsAndTactics": "Theory: Definition + Thinker/Quote + Real Administrative/Personal Example. Case Studies: Matrix of Stakeholders -> Ethical Issues/Dilemmas -> Options Evaluated (Pros/Cons) -> Chosen Course of Action (Short-term + Long-term Institutional Safeguards).",
+      "staticDynamic": "70% Conceptual / 30% Applied Dilemmas"
+    },
+    {
+      "paper": "Essay Paper",
+      "marks": "250 Marks | 2 Essays x 125 Marks (1000-1200 words each) | 3 Hours",
+      "passMethod": "90 min per essay: 15-20 min brainstorming & outline + 65 min structured writing + 5 min transition/proof check.",
+      "pitfallsAndTactics": "Pick topics you can sustain across 6-8 domains without repeating points. Hook with a vivid anecdote/story -> state clear Central Thesis -> explore Historical/Social/Economic/Political/Ethical/Ecological/Global angles -> include 1 Antithesis/Counter-view paragraph -> synthesize optimistically.",
+      "staticDynamic": "45% Philosophical / 55% Multidimensional GS"
+    },
+    {
+      "paper": "Optional & Qualifying Languages",
+      "marks": "Optional 500 Marks (2x250) + English/Language 300 each (25% Qualifying)",
+      "passMethod": "Treat Optional as the rank-maker (target 290-310+): integrate thinkers/scholars, inter-paper linkages (Paper 1 theory -> Paper 2 Indian context), and diagrams. Never neglect Qualifying Languages\u2014practice 2-3 past papers for precis, translation, and essays.",
+      "pitfallsAndTactics": "Avoid reading PhD textbooks for Optional; stick to syllabus line-by-line notes + 15-year Optional PYQs.",
+      "staticDynamic": "75% Core Theory / 25% Contemporary Scholarship"
+    }
+  ],
+  "legacyStrategyEntries": [
+    {
+      "title": "Learn the Art of UPSC Mains Answer Writing from UPSC 2025 Toppers | MGP Strategy Series",
+      "url": "https://forumias.com/blog/learn-the-art-of-upsc-mains-answer-writing-from-upsc-2025-toppers-mgp-strategy-series/",
+      "note": "Compare the published series by paper. The listing identifies sessions on Ethics, GS I and GS II.",
+      "date": "2026-06-01",
+      "materials": []
+    },
+    {
+      "title": "Swati Sharma IAS Topper Rank 15 | UPSC 2022 \u2013 Background, Preparation Strategy & Marksheet",
+      "url": "https://forumias.com/blog/download-swati-sharma-ias-rank-15-upsc-cse-2022-mgp-test-copies/",
+      "note": "Use facts, bullets or a flow chart to improve readability. Review mistakes from earlier attempts.",
+      "date": "2023-05-24",
+      "materials": [
+        {
+          "label": "Swati Sharma Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Swati-Sharma-Rank-15-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Swati Sharma Sample MGP Copy \u2013 Ethics Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Swati-Sharma-Rank-15-MGP-Copy-5-Ethics.pdf"
+        },
+        {
+          "label": "Swati Sharma Sample MGP Copy \u2013 Essay Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Swati-Sharma-Rank-15-MGP-Copy-7-Essay.pdf"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=stFf78aRT2A",
+          "label": "Linked video \u00b7 playback unverified"
+        }
+      ]
+    },
+    {
+      "title": "UPSC Topper Abhinav Siwach Rank 12 | UPSC CSE 2022 \u2013 Preparation Strategy & Journey",
+      "url": "https://forumias.com/blog/download-abhinav-siwach-cse-rank-12-upsc-cse-2022-mgp-test-copies/",
+      "note": "Use current examples in Mains. Practise comprehension and quantitative aptitude in CSAT.",
+      "date": "2023-05-24",
+      "materials": [
+        {
+          "label": "Abhinav Siwach Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Abhinav-Siwach-Rank-12-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Abhinav Siwach Sample MGP Copy \u2013 Ethics Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Abhinav-Siwach-Rank-12-MGP-Copy-8-Ethics.pdf"
+        },
+        {
+          "label": "Abhinav Siwach Sample MGP Copy \u2013 Essay Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Abhinav-Siwach-Rank-12-MGP-Copy-9-Essay.pdf"
+        },
+        {
+          "label": "Abhinav Siwach Sample MGP Copy \u2013 Sociology",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Abhinav-Siwach-Rank-12-MGP-Copy-1-Sociology.pdf"
+        }
+      ]
+    },
+    {
+      "title": "IAS Topper Kanika Goyal Rank 9 | UPSC CSE 2022 \u2013 Preparation Strategy & Optional Subject",
+      "url": "https://forumias.com/blog/download-kanika-goyal-ias-rank-9-upsc-cse-2022-mgp-test-copies/",
+      "note": "Shorten notes on successive revisions. Use PYQs to map what each syllabus point demands and test recall after each topic.",
+      "date": "2023-05-23",
+      "materials": [
+        {
+          "label": "Kanika Goyal Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Kanika-Goyal-Rank-9-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Kanika Goyal Sample MGP Copy \u2013 Ethics Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Kanika-Goyal-Rank-9-MGP-Copy-6-Ethics.pdf"
+        }
+      ]
+    },
+    {
+      "title": "Garima Lohia IAS Topper Rank 2 | UPSC CSE 2022 \u2013 Optional Subject, Preparation Strategy",
+      "url": "https://forumias.com/blog/download-garima-lohia-ias-rank-2-upsc-cse-2022-mgp-test-copies/",
+      "note": "Combine newspaper reading and foundation subjects with dedicated essay practice. Use a test series for timed writing.",
+      "date": "2023-05-23",
+      "materials": [
+        {
+          "label": "Garima Lohia Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Garima Lohia Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-2-GS-Paper.pdf"
+        },
+        {
+          "label": "Garima Lohia Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-3-GS-Paper.pdf"
+        },
+        {
+          "label": "Garima Lohia Sample MGP Copy \u2013 Ethics Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-4-Ethics.pdf"
+        },
+        {
+          "label": "Garima Lohia Sample MGP Copy \u2013 Essay Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Garima-Lohia-Rank-2-MGP-Copy-6-Essay.pdf"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=U9O3uEVeLzc",
+          "label": "Linked video \u00b7 playback unverified"
+        }
+      ]
+    },
+    {
+      "title": "[Download] \u2013 Shruti Sharma IAS Rank 1 (UPSC CSE 2021) \u2013 Sample MGP Test Copies + Testimonial",
+      "date": "2022-05-30",
+      "url": "https://forumias.com/blog/download-shruti-sharma-ias-rank-1-upsc-cse-2021-mgp-test-copies/",
+      "materials": [
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-GS-Copy-1-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-GS-Copy-2-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-GS-Copy-3-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-GS-Copy-4-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-GS-Copy-5-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 Ethics Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-Ethics-copy-6-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 Essay Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-Essay-Copy-7-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 Essay Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-IAS-Rank-1-Essay-Copy-8-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 Hindi Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-Rank-1Hindi-copy-1.pdf"
+        },
+        {
+          "label": "Shruti Sharma Sample MGP Copy \u2013 Hindi Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2022/06/Shruti-Sharma-Rank-1Hindi-copy-2.pdf"
+        }
+      ],
+      "note": "Study the linked candidate materials. Compare the structure, examples and time allocation of one answer with your own response."
+    },
+    {
+      "title": "Ishita Kishore IAS Topper Rank 1 (UPSC CSE 2022) \u2013 Answer sheets & Optional Subject",
+      "date": "2023-05-23",
+      "url": "https://forumias.com/blog/download-ishita-kishore-ias-rank-1-upsc-cse-2022-mgp-test-copies/",
+      "materials": [
+        {
+          "label": "Ishita Kishore Sample MGP Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Ishita-Kishore-Rank-1-MGP-Copy-1-GS-Paper.pdf"
+        },
+        {
+          "label": "Ishita Kishore Sample MGP Copy \u2013 Ethics Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Ishita-Kishore-Rank-1-MGP-Copy-7-Ethics.pdf"
+        },
+        {
+          "label": "Ishita Kishore Sample MGP Copy \u2013 Essay Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2023/05/Ishita-Kishore-Rank-1-MGP-Copy-8-Essay.pdf"
+        }
+      ],
+      "note": "Study the linked candidate materials. Compare the structure, examples and time allocation of one answer with your own response."
+    },
+    {
+      "title": "Aditya Srivastava AIR 1 UPSC 2023 Topper \u2013 Biography, State, Marksheet, Testimonial and Answer Copy",
+      "date": "2024-04-16",
+      "url": "https://forumias.com/blog/aditya-srivastava-air-1-upsc-2023-topper-biography-state-marksheet-testimonial-and-answer-copy/",
+      "materials": [
+        {
+          "label": "MGP Sample Answer Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2024/04/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy.pdf"
+        },
+        {
+          "label": "MGP Sample Answer Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2024/04/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf-2.pdf"
+        },
+        {
+          "label": "MGP Sample Answer Copy \u2013 GS Paper",
+          "url": "https://forumias.com/blog/wp-content/uploads/2024/04/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf2_-2.pdf"
+        }
+      ],
+      "note": "Study the linked candidate materials. Compare the structure, examples and time allocation of one answer with your own response."
+    },
+    {
+      "title": "Shakti Dubey, UPSC IAS 2024 Topper, AIR 1 \u2013 Testimonial, Biography, State, Marksheet, and Answer Copy",
+      "date": "2025-04-24",
+      "url": "https://forumias.com/blog/shakti-dubey-upsc-ias-2024-topper-air-1-biography-state-marksheet-and-answer-copy/",
+      "materials": [
+        {
+          "label": "Shakti Dubey, UPSC IAS 2024 Toppers, AIR 1, Sample MGP (GS) Copy",
+          "url": "https://forumias.com/blog/wp-content/uploads/2025/04/Shakti-Dubey-UPSC-2024-Rank-1-MGP-Sample-Copy-1.pdf"
+        },
+        {
+          "label": "Shakti Dubey, UPSC IAS 2024 Toppers, AIR 1, Sample MGP (QP)",
+          "url": "https://forumias.com/blog/wp-content/uploads/2025/04/MGP-2023-Open-Test-GS-Paper-3-QP.pdf"
+        }
+      ],
+      "note": "Study the linked candidate materials. Compare the structure, examples and time allocation of one answer with your own response."
+    }
+  ]
+}

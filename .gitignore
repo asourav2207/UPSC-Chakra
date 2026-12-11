@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.netlify/
+offline-library/
+*.log
+.DS_Store
+.env

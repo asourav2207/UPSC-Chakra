@@ -1,0 +1,36 @@
+name: UPSC Chakra Daily Sync
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # 06:00 AM IST daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout UPSC-Chakra
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Refresh Live Current Affairs, IE Digital Plus & PIB
+        run: node scripts/daily_sync.mjs
+
+      - name: Commit updated data snapshot if changed
+        run: |
+          git config user.name "upsc-chakra-bot"
+          git config user.email "bot@upsc-chakra.local"
+          git add src/data/current_affairs.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(daily-sync): refresh Indian Express, Hindu, PIB & MCQs"
+            git push
+          else
+            echo "No changes to commit."
+          fi

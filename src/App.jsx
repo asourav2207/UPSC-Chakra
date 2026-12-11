@@ -1,0 +1,820 @@
+import React, { useState, useEffect } from 'react';
+import {
+  LayoutDashboard,
+  BookOpen,
+  Database,
+  Settings,
+  Plus,
+  Menu,
+  X,
+  Bell,
+  Newspaper,
+  MessageSquareText,
+  Landmark,
+  RefreshCw,
+} from 'lucide-react';
+import syllabusData from './data/syllabus.json';
+import toppersData from './data/toppers.json';
+import analyticsData from './data/pyq_analytics.json';
+import roadmapData from './data/roadmap.json';
+import topperCopiesAnalysis from './data/topper_copies_analysis.json';
+import offlineIndexData from './data/offline_library.json';
+import topicDiscussionsData from './data/topic_discussions.json';
+import currentAffairsData from './data/current_affairs.json';
+import historyOptionalData from './data/history_optional.json';
+import {
+  STORAGE_KEY,
+  todayIST,
+  shiftDate,
+  fmtDate,
+  loadState,
+  rebalanceTasks,
+  computeMicroTopicCoverage,
+} from './utils/scheduler';
+import StudyDesk from './components/StudyDesk';
+import RoadmapView from './components/RoadmapView';
+import StudyPlanner from './components/StudyPlanner';
+import SyllabusMatrix from './components/SyllabusMatrix';
+import TopperPlaybook from './components/TopperPlaybook';
+import SarrthiCatalogue from './components/SarrthiCatalogue';
+import OfflineSyncHub from './components/OfflineSyncHub';
+import QuestionBank from './components/QuestionBank';
+import AnswerStudio from './components/AnswerStudio';
+import InsightsPredictor from './components/InsightsPredictor';
+import PaperArchive from './components/PaperArchive';
+import TopicDiscussionHub from './components/TopicDiscussionHub';
+import CurrentAffairsHub from './components/CurrentAffairsHub';
+import HistoryOptionalHub from './components/HistoryOptionalHub';
+import {
+  TaskModal,
+  RebalanceModal,
+  SettingsModal,
+  SpacedRevisionModal,
+  AttemptModal,
+} from './components/Modals';
+
+// Clean, uncluttered 6-tab primary architecture
+const NAV_ITEMS = [
+  { id: 'Desk', label: 'Today & Hourly Plan', icon: LayoutDashboard, group: 'Daily Execution' },
+  { id: 'CurrentAffairs', label: 'Current Affairs & MCQs', icon: Newspaper, group: 'Daily Execution' },
+  { id: 'Discussion', label: 'Topic Discussion Hub', icon: MessageSquareText, group: 'Knowledge & Strategy' },
+  { id: 'Syllabus', label: 'Syllabus, Courses & Vault', icon: BookOpen, group: 'Knowledge & Strategy' },
+  { id: 'Practice', label: 'PYQs & Mains Studio', icon: Database, group: 'Practice & Optional' },
+  { id: 'HistoryOpt', label: 'History Optional Hub', icon: Landmark, group: 'Practice & Optional' },
+];
+
+export default function App() {
+  const [state, setState] = useState(loadState);
+  const [page, setPage] = useState('Desk');
+  const [deskTab, setDeskTab] = useState('today'); // 'today' | 'roadmap' | 'planner'
+  const [syllabusTab, setSyllabusTab] = useState('matrix'); // 'matrix' | 'toppers' | 'sarrthi' | 'sync'
+  const [practiceTab, setPracticeTab] = useState('pyqs'); // 'pyqs' | 'studio' | 'insights' | 'papers'
+
+  const [day, setDay] = useState(todayIST);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [toast, setToast] = useState('');
+
+  const [questions, setQuestions] = useState(null);
+  const [sarrthi, setSarrthi] = useState(null);
+  const [papers, setPapers] = useState(null);
+  const [caLiveData, setCaLiveData] = useState(currentAffairsData);
+
+  const [pyqInitialPaper, setPyqInitialPaper] = useState('All');
+  const [pyqInitialMt, setPyqInitialMt] = useState('All');
+  const [sarrthiInitialSubj, setSarrthiInitialSubj] = useState('All');
+  const [discussionTopicId, setDiscussionTopicId] = useState('');
+  const [studioPrompt, setStudioPrompt] = useState(null);
+  const [offlineIndex, setOfflineIndex] = useState(offlineIndexData);
+
+  const [taskModal, setTaskModal] = useState(null);
+  const [rebalanceDate, setRebalanceDate] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [revisionOpen, setRevisionOpen] = useState(false);
+  const [attemptQ, setAttemptQ] = useState(null);
+
+  const notify = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 4500);
+  };
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const t = setTimeout(() => {
+      fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state }),
+      }).catch(() => {});
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [state]);
+
+  useEffect(() => {
+    import('./data/sarrthi.json').then((m) => setSarrthi(m.default));
+    import('./data/questions.json').then((m) => setQuestions(m.default));
+    import('./data/papers.json').then((m) => setPapers(m.default));
+  }, []);
+
+  // 15-second IST study block reminder checker
+  useEffect(() => {
+    const seen = new Set();
+    const timer = setInterval(() => {
+      const nowIST = new Intl.DateTimeFormat('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Kolkata',
+      }).format(new Date());
+      const tdy = todayIST();
+      for (const t of state.tasks) {
+        if (!t.done && t.date === tdy && t.time === nowIST && !seen.has(t.id + tdy + nowIST)) {
+          seen.add(t.id + tdy + nowIST);
+          notify(`IST Study Reminder: ${t.title}`);
+        }
+      }
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [state.tasks]);
+
+  const handleSaveTask = (taskData) => {
+    setState((prev) => {
+      if (taskData.id) {
+        return {
+          ...prev,
+          tasks: prev.tasks.map((t) =>
+            t.id === taskData.id ? { ...t, ...taskData, conflict: false } : t
+          ),
+        };
+      }
+      return {
+        ...prev,
+        tasks: [
+          ...prev.tasks,
+          {
+            ...taskData,
+            id: crypto.randomUUID(),
+            first: taskData.date,
+            done: false,
+            conflict: false,
+          },
+        ],
+      };
+    });
+    notify('Study block saved to your desk');
+  };
+
+  const handleDeleteTask = (id) => {
+    setState((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
+    notify('Study block removed');
+  };
+
+  const handleToggleTask = (id) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+    }));
+  };
+
+  const handleRebalance = (date, newMinutes, mtgRange) => {
+    const { nextState, conflicts, movedCount } = rebalanceTasks(state, date, newMinutes, mtgRange);
+    setState(nextState);
+    if (conflicts > 0) {
+      notify(`Transferred ${movedCount} block(s); ${conflicts} hit your ${state.cap}d carry-over limit and need rescoping.`);
+    } else {
+      notify(`Schedule rebalanced cleanly (${movedCount} block(s) shifted within capacity).`);
+    }
+  };
+
+  const handleBuildTopperWeek = (startDate) => {
+    const blocks = [
+      'Polity • Laxmikanth Parliament & FRs + 5 PYQs',
+      'Economy • RBI Monetary Tools & Budget + Lecture Review',
+      'Geography • Monsoon & Mapping Mangalwar Drill',
+      'Mains GS • Write 2 Timed Answers (150w/250w) + Review',
+      'CSAT • Timed 30m Number System & RC Inference Set',
+      'Current Affairs • The Shortlist PRO + Static Linking',
+      'Sunday Loop • Active Recall Revision & Mistake Log',
+    ];
+    let added = 0;
+    setState((prev) => {
+      const next = [...prev.tasks];
+      blocks.forEach((title, i) => {
+        const d = shiftDate(startDate, i);
+        const ref = `topperweek:${d}:${i}`;
+        if (!next.some((t) => t.ref === ref)) {
+          next.push({
+            id: crypto.randomUUID(),
+            title,
+            date: d,
+            first: d,
+            due: shiftDate(d, prev.cap),
+            time: prev.time || '08:00',
+            min: 60,
+            ref,
+            done: false,
+          });
+          added++;
+        }
+      });
+      return { ...prev, tasks: next };
+    });
+    notify(`Added ${added} Topper-aligned study blocks across 7 days`);
+  };
+
+  const handleScheduleBatchItem = (d, idx, name) => {
+    const today = todayIST();
+    const targetD = d < today ? today : d;
+    setTaskModal({
+      title: name,
+      date: targetD,
+      due: shiftDate(targetD, state.cap),
+      min: 90,
+      time: state.time || '08:00',
+      ref: `schedule:${d}:${idx}`,
+    });
+  };
+
+  const handleAddSpacedRevision = (title, firstDate, min) => {
+    setState((prev) => {
+      const added = [1, 7, 21].map((offset) => {
+        const d = shiftDate(firstDate, offset);
+        return {
+          id: crypto.randomUUID(),
+          title: `Recall (Day +${offset}): ${title}`,
+          date: d,
+          first: d,
+          due: shiftDate(d, prev.cap),
+          time: prev.time || '08:00',
+          min,
+          ref: `rev:${firstDate}:${offset}`,
+          done: false,
+        };
+      });
+      return { ...prev, tasks: [...prev.tasks, ...added] };
+    });
+    notify('Scheduled 1-7-21 spaced recall sessions');
+  };
+
+  const handleToggleMicroTopic = (id) => {
+    setState((prev) => ({
+      ...prev,
+      masteredMicroTopics: prev.masteredMicroTopics.includes(id)
+        ? prev.masteredMicroTopics.filter((x) => x !== id)
+        : [...prev.masteredMicroTopics, id],
+    }));
+  };
+
+  const handleToggleOfficial = (idx) => {
+    setState((prev) => ({
+      ...prev,
+      masteredOfficial: prev.masteredOfficial.includes(idx)
+        ? prev.masteredOfficial.filter((x) => x !== idx)
+        : [...prev.masteredOfficial, idx],
+    }));
+  };
+
+  const handleToggleSarrthiItem = (k) => {
+    setState((prev) => ({
+      ...prev,
+      completedSarrthi: prev.completedSarrthi.includes(k)
+        ? prev.completedSarrthi.filter((x) => x !== k)
+        : [...prev.completedSarrthi, k],
+    }));
+  };
+
+  const handleSaveAttempt = (qid, rating) => {
+    setState((prev) => ({
+      ...prev,
+      attempts: { ...(prev.attempts || {}), [qid]: rating },
+      history: [...(prev.history || []), { id: qid, date: todayIST(), rating }],
+    }));
+    notify(`Logged PYQ attempt as "${rating}"`);
+  };
+
+  const handleToggleRoadmapSlot = (slotId) => {
+    setState((prev) => ({
+      ...prev,
+      roadmapDone: { ...(prev.roadmapDone || {}), [slotId]: !prev.roadmapDone?.[slotId] },
+    }));
+  };
+
+  const handleTransferMissedDay = (rmDay) => {
+    const today = todayIST();
+    const pending = (rmDay.slots || []).filter((s) => !state.roadmapDone?.[s.slotId]);
+    if (!pending.length) {
+      notify('All hourly blocks for this day are already completed.');
+      return;
+    }
+    setState((prev) => {
+      const next = [...prev.tasks];
+      for (const s of pending) {
+        const ref = `roadmap:${s.slotId}`;
+        if (!next.some((t) => t.ref === ref)) {
+          next.push({
+            id: crypto.randomUUID(),
+            title: `${s.subject} · ${s.title}`,
+            date: today,
+            first: rmDay.date,
+            due: shiftDate(today, prev.cap),
+            time: prev.time || '08:00',
+            min: s.durationMin || 60,
+            ref,
+            done: false,
+          });
+        }
+      }
+      return { ...prev, tasks: next };
+    });
+    notify(`Transferred ${pending.length} incomplete Day ${rmDay.dayNum} slot(s) into Weekly Planner.`);
+  };
+
+  const handleTogglePillar = (key) => {
+    setState((prev) => ({
+      ...prev,
+      pillarDone: { ...(prev.pillarDone || {}), [key]: !prev.pillarDone?.[key] },
+    }));
+  };
+
+  const handleToggleHistPillar = (key) => {
+    setState((prev) => ({
+      ...prev,
+      histPillarDone: { ...(prev.histPillarDone || {}), [key]: !prev.histPillarDone?.[key] },
+    }));
+  };
+
+  const handleToggleCaRead = (caId, mtId) => {
+    setState((prev) => {
+      const nextRead = { ...(prev.caRead || {}), [caId]: !prev.caRead?.[caId] };
+      const nextPillar = { ...(prev.pillarDone || {}) };
+      if (mtId && nextRead[caId]) {
+        nextPillar[`${mtId}:practice`] = true;
+      }
+      return { ...prev, caRead: nextRead, pillarDone: nextPillar };
+    });
+  };
+
+  const handleSelectMcqOption = (qid, optKey) => {
+    setState((prev) => ({
+      ...prev,
+      mcqSelections: { ...(prev.mcqSelections || {}), [qid]: optKey },
+    }));
+  };
+
+  const handleSaveMainsDraft = (draft) => {
+    setState((prev) => ({
+      ...prev,
+      mainsDrafts: [draft, ...(prev.mainsDrafts || [])].slice(0, 40),
+    }));
+    notify(`Saved ${draft.subject} draft (${draft.score}/10 band, ${draft.words} words)`);
+  };
+
+  // Cross-workspace smart navigation helpers (maps legacy page names seamlessly)
+  const navigate = (targetPage) => {
+    if (targetPage === 'Roadmap') { setPage('Desk'); setDeskTab('roadmap'); }
+    else if (targetPage === 'Planner') { setPage('Desk'); setDeskTab('planner'); }
+    else if (targetPage === 'Toppers') { setPage('Syllabus'); setSyllabusTab('toppers'); }
+    else if (targetPage === 'Sarrthi') { setPage('Syllabus'); setSyllabusTab('sarrthi'); }
+    else if (targetPage === 'Sync') { setPage('Syllabus'); setSyllabusTab('sync'); }
+    else if (targetPage === 'PYQs') { setPage('Practice'); setPracticeTab('pyqs'); }
+    else if (targetPage === 'Studio') { setPage('Practice'); setPracticeTab('studio'); }
+    else if (targetPage === 'Insights') { setPage('Practice'); setPracticeTab('insights'); }
+    else if (targetPage === 'Papers') { setPage('Practice'); setPracticeTab('papers'); }
+    else setPage(targetPage);
+    setMobileNavOpen(false);
+    window.scrollTo(0, 0);
+  };
+
+  const openDrillPyqs = (paper, mtId) => {
+    setPyqInitialPaper(paper || 'All');
+    setPyqInitialMt(mtId || 'All');
+    navigate('PYQs');
+  };
+
+  const openSarrthiSubject = (subj) => {
+    setSarrthiInitialSubj(subj || 'All');
+    navigate('Sarrthi');
+  };
+
+  const openDiscussion = (mtId) => {
+    setDiscussionTopicId(mtId || '');
+    navigate('Discussion');
+  };
+
+  const handleWriteMainsAnswer = (q) => {
+    setStudioPrompt(q);
+    navigate('Studio');
+  };
+
+  const activeNav = NAV_ITEMS.find((n) => n.id === page);
+  const pendingCount = state.tasks.filter((t) => !t.done).length;
+  const overallSixPillarPct = Math.round(
+    syllabusData.microTopics.reduce((acc, m) => acc + computeMicroTopicCoverage(m, state).overall, 0) /
+      Math.max(1, syllabusData.microTopics.length)
+  );
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
+        <div className="brand-box">
+          <div className="brand-mark">च</div>
+          <div>
+            <div className="brand-title">UPSC Chakra</div>
+            <div className="brand-sub">यूपीएससी चक्र · संकल्प व सिद्धि</div>
+          </div>
+          <button
+            className="btn btn-ghost btn-sm mobile-menu-btn"
+            style={{ marginLeft: 'auto' }}
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="nav-scroll">
+          {['Daily Execution', 'Knowledge & Strategy', 'Practice & Optional'].map((grp) => (
+            <React.Fragment key={grp}>
+              <div className="nav-section-label">{grp}</div>
+              {NAV_ITEMS.filter((n) => n.group === grp).map((n) => {
+                const Icon = n.icon;
+                const badge =
+                  n.id === 'Desk'
+                    ? pendingCount || null
+                    : n.id === 'CurrentAffairs'
+                    ? caLiveData?.items?.length || 0
+                    : n.id === 'Discussion'
+                    ? topicDiscussionsData?.topics?.length
+                    : n.id === 'Practice'
+                    ? questions?.length?.toLocaleString()
+                    : n.id === 'HistoryOpt'
+                    ? historyOptionalData?.pyqs?.length || 'OPT'
+                    : null;
+                return (
+                  <button
+                    key={n.id}
+                    className={`nav-btn ${page === n.id ? 'active' : ''}`}
+                    onClick={() => navigate(n.id)}
+                  >
+                    <Icon size={17} />
+                    <span>{n.label}</span>
+                    {badge !== null && badge !== undefined && <span className="nav-badge">{badge}</span>}
+                  </button>
+                );
+              })}
+            </React.Fragment>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="readiness-pill">
+            <span style={{ color: 'var(--muted)' }}>6-Pillar Coverage</span>
+            <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}>{overallSixPillarPct}%</strong>
+          </div>
+          <div className="readiness-pill">
+            <span style={{ color: 'var(--muted)' }}>Carry-Over Cap</span>
+            <strong style={{ fontFamily: 'var(--font-mono)' }}>{state.cap} days</strong>
+          </div>
+          <button className="btn" style={{ width: '100%', justifyContent: 'center' }} onClick={() => setSettingsOpen(true)}>
+            <Settings size={15} /> Routine Guardrails
+          </button>
+        </div>
+      </aside>
+
+      <div className="main-wrap">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button className="btn btn-ghost btn-sm mobile-menu-btn" onClick={() => setMobileNavOpen(true)}>
+              <Menu size={20} />
+            </button>
+            <div>
+              <div className="topbar-crumb">
+                {page === 'Desk'
+                  ? fmtDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                  : activeNav?.group}
+              </div>
+              <div className="topbar-title">{activeNav?.label}</div>
+            </div>
+          </div>
+
+          <div className="topbar-actions">
+            <button className="btn btn-sm" onClick={() => navigate('Sync')}>
+              <RefreshCw size={14} /> Live Sync &amp; Vault
+            </button>
+            <button className="btn btn-sm" onClick={() => setRebalanceDate(day)}>
+              Busy Day Transfer
+            </button>
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={() => setTaskModal({ title: '', date: day, due: shiftDate(day, state.cap), min: 60, time: state.time || '08:00' })}
+            >
+              <Plus size={15} /> Study Block
+            </button>
+          </div>
+        </header>
+
+        <main className="page-body">
+          {/* 1. Today, Hourly Roadmap & Weekly Planner */}
+          {page === 'Desk' && (
+            <div>
+              <div className="subnav-pills">
+                <button className={`subnav-pill ${deskTab === 'today' ? 'active' : ''}`} onClick={() => setDeskTab('today')}>
+                  Today’s Execution
+                </button>
+                <button className={`subnav-pill ${deskTab === 'roadmap' ? 'active' : ''}`} onClick={() => setDeskTab('roadmap')}>
+                  Topper Hourly Roadmap ({roadmapData.totalDays}d · Starts Tomorrow)
+                </button>
+                <button className={`subnav-pill ${deskTab === 'planner' ? 'active' : ''}`} onClick={() => setDeskTab('planner')}>
+                  Weekly Planner &amp; Backlog
+                </button>
+              </div>
+
+              {deskTab === 'today' && (
+                <StudyDesk
+                  day={day}
+                  setDay={setDay}
+                  state={state}
+                  sarrthi={sarrthi}
+                  syllabus={syllabusData}
+                  roadmap={roadmapData}
+                  questionsCount={questions?.length || 5220}
+                  onToggleTask={handleToggleTask}
+                  onOpenTaskModal={(t) => setTaskModal(t)}
+                  onOpenRebalance={(d) => setRebalanceDate(d)}
+                  onNavigate={navigate}
+                  onScheduleBatchItem={handleScheduleBatchItem}
+                />
+              )}
+
+              {deskTab === 'roadmap' && (
+                <RoadmapView
+                  roadmap={roadmapData}
+                  state={state}
+                  onToggleSlot={handleToggleRoadmapSlot}
+                  onJumpToPyq={(mtId) => openDrillPyqs('All', mtId)}
+                  onTransferMissedDay={handleTransferMissedDay}
+                />
+              )}
+
+              {deskTab === 'planner' && (
+                <StudyPlanner
+                  day={day}
+                  state={state}
+                  sarrthi={sarrthi}
+                  onToggleTask={handleToggleTask}
+                  onOpenTaskModal={(t) => setTaskModal(t)}
+                  onOpenRebalance={(d) => setRebalanceDate(d)}
+                  onOpenRevisionModal={() => setRevisionOpen(true)}
+                  onBuildTopperWeek={handleBuildTopperWeek}
+                  onScheduleBatchItem={handleScheduleBatchItem}
+                  onImportBackup={(b) => {
+                    setState((prev) => ({ ...prev, ...b }));
+                    notify('Restored study state from backup');
+                  }}
+                />
+              )}
+            </div>
+          )}
+
+          {/* 2. Current Affairs & Prospective MCQs */}
+          {page === 'CurrentAffairs' && (
+            <CurrentAffairsHub
+              caData={caLiveData}
+              state={state}
+              onToggleCaRead={handleToggleCaRead}
+              onSelectCaMcq={handleSelectMcqOption}
+              onRefreshCa={setCaLiveData}
+              onOpenTopicDiscussion={openDiscussion}
+              notify={notify}
+            />
+          )}
+
+          {/* 3. Topic Discussion Hub */}
+          {page === 'Discussion' && (
+            <TopicDiscussionHub
+              discussions={topicDiscussionsData}
+              initialTopicId={discussionTopicId}
+              onDrillPyqs={openDrillPyqs}
+            />
+          )}
+
+          {/* 4. Syllabus, Topper Playbook, Sarrthi & Live Sync */}
+          {page === 'Syllabus' && (
+            <div>
+              <div className="subnav-pills">
+                <button className={`subnav-pill ${syllabusTab === 'matrix' ? 'active' : ''}`} onClick={() => setSyllabusTab('matrix')}>
+                  Syllabus &amp; 6-Pillar Matrix
+                </button>
+                <button className={`subnav-pill ${syllabusTab === 'toppers' ? 'active' : ''}`} onClick={() => setSyllabusTab('toppers')}>
+                  Topper Strategy Playbook
+                </button>
+                <button className={`subnav-pill ${syllabusTab === 'sarrthi' ? 'active' : ''}`} onClick={() => setSyllabusTab('sarrthi')}>
+                  Course 360° Catalogue ({sarrthi?.items?.length || 914})
+                </button>
+                <button className={`subnav-pill ${syllabusTab === 'sync' ? 'active' : ''}`} onClick={() => setSyllabusTab('sync')}>
+                  Live Sync &amp; Offline Vault ({offlineIndex?.totalFiles || 0})
+                </button>
+              </div>
+
+              {syllabusTab === 'matrix' && (
+                <SyllabusMatrix
+                  syllabus={syllabusData}
+                  state={state}
+                  onToggleMicroTopic={handleToggleMicroTopic}
+                  onToggleOfficial={handleToggleOfficial}
+                  onTogglePillar={handleTogglePillar}
+                  onOpenDiscussion={openDiscussion}
+                  onSchedule={(title, ref) =>
+                    setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 60, time: state.time || '08:00', ref })
+                  }
+                  onDrillPyqs={openDrillPyqs}
+                  onOpenSarrthiSubject={openSarrthiSubject}
+                />
+              )}
+
+              {syllabusTab === 'toppers' && (
+                <TopperPlaybook
+                  toppers={toppersData}
+                  onOpenRevisionModal={() => setRevisionOpen(true)}
+                  onSchedule={(title, ref) =>
+                    setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 60, time: state.time || '08:00', ref })
+                  }
+                />
+              )}
+
+              {syllabusTab === 'sarrthi' && (
+                sarrthi ? (
+                  <SarrthiCatalogue
+                    sarrthi={sarrthi}
+                    state={state}
+                    initialSubject={sarrthiInitialSubj}
+                    onToggleSarrthiItem={handleToggleSarrthiItem}
+                    onSchedule={(title, ref) =>
+                      setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 90, time: state.time || '08:00', ref })
+                    }
+                    onDrillPyqs={openDrillPyqs}
+                  />
+                ) : (
+                  <div className="card">Loading 914 aligned course modules...</div>
+                )
+              )}
+
+              {syllabusTab === 'sync' && (
+                <OfflineSyncHub
+                  offlineIndex={offlineIndex}
+                  onRefreshOffline={setOfflineIndex}
+                  onSarrthiUpdated={setSarrthi}
+                  notify={notify}
+                />
+              )}
+            </div>
+          )}
+
+          {/* 5. PYQ Bank, Mains QCA Studio, Predictor & Official Papers */}
+          {page === 'Practice' && (
+            <div>
+              <div className="subnav-pills">
+                <button className={`subnav-pill ${practiceTab === 'pyqs' ? 'active' : ''}`} onClick={() => setPracticeTab('pyqs')}>
+                  30-Yr PYQ Test Bank ({questions?.length?.toLocaleString() || '5,220'})
+                </button>
+                <button className={`subnav-pill ${practiceTab === 'studio' ? 'active' : ''}`} onClick={() => setPracticeTab('studio')}>
+                  Mains QCA &amp; Topper Copies
+                </button>
+                <button className={`subnav-pill ${practiceTab === 'insights' ? 'active' : ''}`} onClick={() => setPracticeTab('insights')}>
+                  2027 Predictor &amp; Trends
+                </button>
+                <button className={`subnav-pill ${practiceTab === 'papers' ? 'active' : ''}`} onClick={() => setPracticeTab('papers')}>
+                  Official Paper Archive
+                </button>
+              </div>
+
+              {practiceTab === 'pyqs' && (
+                questions && papers ? (
+                  <QuestionBank
+                    questions={questions}
+                    papers={papers}
+                    syllabus={syllabusData}
+                    topicDiscussions={topicDiscussionsData}
+                    state={state}
+                    initialPaper={pyqInitialPaper}
+                    initialMicroTopic={pyqInitialMt}
+                    onOpenAttempt={(q) => setAttemptQ(q)}
+                    onSelectMcqOption={handleSelectMcqOption}
+                    onWriteMainsAnswer={handleWriteMainsAnswer}
+                    onOpenDiscussion={openDiscussion}
+                    onSchedule={(title, ref) =>
+                      setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 30, time: state.time || '08:00', ref })
+                    }
+                  />
+                ) : (
+                  <div className="card">Loading 5,220 classified UPSC PYQs (1997–2026)...</div>
+                )
+              )}
+
+              {practiceTab === 'studio' && (
+                <AnswerStudio
+                  analysis={topperCopiesAnalysis}
+                  questions={questions || []}
+                  state={state}
+                  initialPrompt={studioPrompt}
+                  onSaveDraft={handleSaveMainsDraft}
+                />
+              )}
+
+              {practiceTab === 'insights' && (
+                questions ? (
+                  <InsightsPredictor
+                    analytics={analyticsData}
+                    questions={questions}
+                    state={state}
+                    onSchedule={(title, ref) =>
+                      setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 45, time: state.time || '08:00', ref })
+                    }
+                    onDrillPyqs={openDrillPyqs}
+                  />
+                ) : (
+                  <div className="card">Loading 30-year progression &amp; 2027 forecast engine...</div>
+                )
+              )}
+
+              {practiceTab === 'papers' && (
+                papers ? (
+                  <PaperArchive
+                    papers={papers}
+                    onSchedule={(title, ref) =>
+                      setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 120, time: state.time || '08:00', ref })
+                    }
+                  />
+                ) : (
+                  <div className="card">Loading 1,236 official UPSC paper records...</div>
+                )
+              )}
+            </div>
+          )}
+
+          {/* 6. History Optional Hub */}
+          {page === 'HistoryOpt' && (
+            <HistoryOptionalHub
+              historyData={historyOptionalData}
+              state={state}
+              onToggleHistPillar={handleToggleHistPillar}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Modals */}
+      {taskModal && (
+        <TaskModal
+          initial={taskModal}
+          day={day}
+          state={state}
+          onSave={handleSaveTask}
+          onDelete={handleDeleteTask}
+          onClose={() => setTaskModal(null)}
+        />
+      )}
+
+      {rebalanceDate && (
+        <RebalanceModal
+          day={rebalanceDate}
+          state={state}
+          onRebalance={handleRebalance}
+          onClose={() => setRebalanceDate(null)}
+        />
+      )}
+
+      {settingsOpen && (
+        <SettingsModal
+          state={state}
+          onSave={(upd) => {
+            setState((prev) => ({ ...prev, ...upd }));
+            notify('Routine & carry-over guardrails updated');
+          }}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {revisionOpen && (
+        <SpacedRevisionModal
+          day={day}
+          onAddSeries={handleAddSpacedRevision}
+          onClose={() => setRevisionOpen(false)}
+        />
+      )}
+
+      {attemptQ && (
+        <AttemptModal
+          question={attemptQ}
+          currentRating={state.attempts?.[attemptQ.id]}
+          onSave={handleSaveAttempt}
+          onClose={() => setAttemptQ(null)}
+        />
+      )}
+
+      {toast && (
+        <div className="toast" role="status">
+          <Bell size={16} color="#a5b4fc" />
+          <span>{toast}</span>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,985 @@
+{
+  "generatedSummary": "Empirical synthesis of 52 downloaded evaluated scripts across 16 UPSC Toppers (2018-2025: AIR 1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 15, 37) + UPSC QCA standards.",
+  "totalTopperPdfs": 52,
+  "distinctToppers": 16,
+  "subjects": [
+    {
+      "id": "GS 1",
+      "paper": "GS Paper 1 (History, Culture, Society, Geography)",
+      "targetTime10": "7 min (150 words / ~1.5 pages)",
+      "targetTime15": "10.5 min (250 words / ~2.5 pages)",
+      "topScoringBand": "110 - 125 / 250 (Top 5% National Benchmark)",
+      "introFormula": "2-line chronological or spatial anchor (exact century/year, Dynasty/Treaty, or quote like Nehru \"Discovery of India\" / UNESCO site). Zero philosophical fluff.",
+      "bodyArchitecture": [
+        "Mirror exact directive nouns in boxed Roman/capitalized sub-headings (e.g. I. Economic Life, II. Social Life, III. Religious Life).",
+        "Every single bullet pairs a claim with a concrete archaeological site, ruler, region, or NFHS/Census stat — never generic statements.",
+        "Add one horizontal historical timeline or quick freehand India map with 3-4 pinpointed sites/belts per 15-mark question."
+      ],
+      "visualDevice": "Horizontal Era Timeline (e.g. Rig Vedic -> Mahajanapada -> Chola Sabha -> 1947) or Freehand India Map (IVC sites, Industrial Corridors, Monsoon Jets).",
+      "conclusionFormula": "2-line continuity or contemporary resonance anchor linking historical trait to constitutional ethos or present socio-economic development.",
+      "examinerTriggers": [
+        "Specific site names (Kalibangan plough marks, Lothal stadium/dockyard, Mohenjodaro seals)",
+        "Historian/text citations (Nehru Discovery of India, Al-Biruni, Shanti Parva Mahabharata)",
+        "Sub-regional diversity balance (North + South + North-East examples in Society/Culture)"
+      ],
+      "commonPenalties": [
+        "Writing story-like paragraphs longer than 4 lines without subheadings",
+        "Missing dates/locations in History or missing maps/diagrams in Geography answers",
+        "Addressing only 1 part of a multi-part question (e.g. writing 70% on social life and rushing religious life)"
+      ],
+      "exemplarExcerpt": {
+        "topper": "Ishita Kishore (AIR 1, 2022) & Pakshal Secretry (AIR 8, 2025)",
+        "question": "Harappan archaeological evidences (GS1) & India as \"Mother of Democracy\" (GS1)",
+        "snippet": "Ishita Kishore opens in 2 lines defining IVC urbanism, then breaks the answer into boxed headers: \"I. Economic life -> (1) Agriculture from plough marks in Kalibangan (2) Seals reflect barter in Mohenjodaro (3) Granaries in Harappa\"; \"II. Social life -> (1) Stadium in Lothal (2) Upper & Lower Citadel hierarchy\". Pakshal Secretry opens with Nehru's \"Discovery of India\" and draws a horizontal 4-box arrow timeline: Rig Vedic Sabha/Samiti -> Vaishali Mahajanapada -> Chola Kudavolai -> 1947 Modern Democracy."
+      },
+      "copies": [
+        {
+          "category": "toppers",
+          "filename": "Abhinav-Siwach-Rank-12-MGP-Copy-1-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Abhinav-Siwach-Rank-12-MGP-Copy-1-GS-Paper.pdf",
+          "sizeBytes": 17193935,
+          "sizeMB": 16.4,
+          "topper": "Abhinav Siwach",
+          "rank": "AIR 12",
+          "year": "2022",
+          "paper": "GS 1",
+          "title": "MGP 2022 GS 1 (National Movement & British Policy)",
+          "source": "Topper Evaluated Copy (Abhinav Siwach, AIR 12)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Garima-Lohia-Rank-2-MGP-Copy-1-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Garima-Lohia-Rank-2-MGP-Copy-1-GS-Paper.pdf",
+          "sizeBytes": 12039660,
+          "sizeMB": 11.48,
+          "topper": "Garima Lohia",
+          "rank": "AIR 2",
+          "year": "2022",
+          "paper": "GS 1",
+          "title": "MGP 2022 GS 1 (1857-1947 Policy & Socio-Cultural Shifts)",
+          "source": "Topper Evaluated Copy (Garima Lohia, AIR 2)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Ishita-Kishore-Rank-1-MGP-Copy-1-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Ishita-Kishore-Rank-1-MGP-Copy-1-GS-Paper.pdf",
+          "sizeBytes": 14843364,
+          "sizeMB": 14.16,
+          "topper": "Ishita Kishore",
+          "rank": "AIR 1",
+          "year": "2022",
+          "paper": "GS 1",
+          "title": "MGP 2022 GS 1 (Harappan Civilisation Site-Evidence Matrix)",
+          "source": "Topper Evaluated Copy (Ishita Kishore, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Mains-Diagnostic-Test-MDT-2.pdf",
+          "url": "/offline-library/toppers/Mains-Diagnostic-Test-MDT-2.pdf",
+          "sizeBytes": 993296,
+          "sizeMB": 0.95,
+          "topper": "ForumIAS MDT-2 Reference",
+          "rank": "Reference",
+          "year": "2024",
+          "paper": "GS 1",
+          "title": "Mains Diagnostic Test MDT-2 Practice Booklet",
+          "source": "Topper Evaluated Copy (ForumIAS MDT-2 Reference, Reference)"
+        },
+        {
+          "category": "toppers",
+          "filename": "PAKSHAL-SECRETRY-UPSC-IAS-2025-Toppers-AIR-8-Sample-MGP-Copy-1.pdf",
+          "url": "/offline-library/toppers/PAKSHAL-SECRETRY-UPSC-IAS-2025-Toppers-AIR-8-Sample-MGP-Copy-1.pdf",
+          "sizeBytes": 12449023,
+          "sizeMB": 11.87,
+          "topper": "Pakshal Secretry",
+          "rank": "AIR 8",
+          "year": "2025",
+          "paper": "GS 1",
+          "title": "MGP 2025 GS 1 (Discovery of India + Rig Vedic to 1947 Timeline)",
+          "source": "Topper Evaluated Copy (Pakshal Secretry, AIR 8)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-GS-Copy-1-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-GS-Copy-1-1.pdf",
+          "sizeBytes": 13491096,
+          "sizeMB": 12.87,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 1",
+          "title": "MGP GS 1 Copy #1 (Third Battle of Panipat 1761 & Modern History)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-GS-Copy-3-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-GS-Copy-3-1.pdf",
+          "sizeBytes": 13114407,
+          "sizeMB": 12.51,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 1",
+          "title": "MGP GS 1 Copy #3 (Individual Satyagraha & Quit India Movement)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Swati-Sharma-Rank-15-MGP-Copy-1-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Swati-Sharma-Rank-15-MGP-Copy-1-GS-Paper.pdf",
+          "sizeBytes": 8010899,
+          "sizeMB": 7.64,
+          "topper": "Swati Sharma",
+          "rank": "AIR 15",
+          "year": "2022",
+          "paper": "GS 1",
+          "title": "MGP 2022 GS 1 (Gandhian Ideology & Mass Democracy)",
+          "source": "Topper Evaluated Copy (Swati Sharma, AIR 15)"
+        },
+        {
+          "category": "toppers",
+          "filename": "UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-1.pdf",
+          "url": "/offline-library/toppers/UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-1.pdf",
+          "sizeBytes": 20272085,
+          "sizeMB": 19.33,
+          "topper": "Ujjwal Priyank",
+          "rank": "AIR 10",
+          "year": "2025",
+          "paper": "GS 1",
+          "title": "MGP 2025 GS 1 Copy #1",
+          "source": "Topper Evaluated Copy (Ujjwal Priyank, AIR 10)"
+        },
+        {
+          "category": "toppers",
+          "filename": "V-Sanjana-Simha-AIR-37-GS-Paper-1.pdf",
+          "url": "/offline-library/toppers/V-Sanjana-Simha-AIR-37-GS-Paper-1.pdf",
+          "sizeBytes": 11309978,
+          "sizeMB": 10.79,
+          "topper": "V. Sanjana Simha",
+          "rank": "AIR 37",
+          "year": "2021",
+          "paper": "GS 1",
+          "title": "MGP 2021 GS 1 Paper",
+          "source": "Topper Evaluated Copy (V. Sanjana Simha, AIR 37)"
+        }
+      ]
+    },
+    {
+      "id": "GS 2",
+      "paper": "GS Paper 2 (Polity, Constitution, Governance, IR)",
+      "targetTime10": "7 min (150 words / ~1.5 pages)",
+      "targetTime15": "10.5 min (250 words / ~2.5 pages)",
+      "topScoringBand": "118 - 135 / 250 (Toppers convert Polity Precision into high scores)",
+      "introFormula": "Constitutional Article / Committee quote / Scholarly epithet (e.g. \"According to N. Palkhivala, the Preamble is the political horoscope of India\", or Article 25 definition).",
+      "bodyArchitecture": [
+        "Rule of Trinity in every GS2 bullet: Point -> Constitutional Article / Statutory Act -> Landmark Supreme Court Judgement / Committee.",
+        "Include explicit balanced counter-arguments / limitations using a separate \"Challenges / Restricts Autonomy\" sub-header.",
+        "Cite 2nd ARC, Punchhi/Sarkaria Commission, Law Commission, or UNDP Good Governance pillars for Governance answers; Doctrine + Connectivity + Strategic Autonomy for IR."
+      ],
+      "visualDevice": "Institutional Hub-and-Spoke Diagram (e.g. Checks & Balances triangle or UNDP 8-pillar wheel) or 2-column \"Constitutional Ideal vs Ground Gap\" table.",
+      "conclusionFormula": "Forward-looking Constitutional Constitutionality anchor (e.g. \"Sabka Saath, Sabka Vikas\", \"Transformative Constitutionalism\" / Living Tree Doctrine).",
+      "examinerTriggers": [
+        "Exact Article numbers (Art 14, 19-22, 25, 148 CAG, 326) + exact year of SC ruling",
+        "Landmark judgments (Kesavananda Bharati 1973, Maneka Gandhi 1978, Minerva Mills 1980, Indira Nehru Gandhi v Raj Narain, Sabarimala)",
+        "Contemporary schemes/bills (PM-JANMAN, Bharatiya Sakshya Adhiniyam, Jan Vishwas Act)"
+      ],
+      "commonPenalties": [
+        "Writing generic newspaper editorials without Constitutional Articles or SC case law",
+        "Taking one-sided activist stances on \"Critically Evaluate\" / \"To what extent\" prompts",
+        "Forgetting Institutional Way Forward in Governance questions"
+      ],
+      "exemplarExcerpt": {
+        "topper": "Aditya Srivastava (AIR 1, 2023), Akansh Dhull (AIR 3, 2025), Ujjwal Priyank (AIR 10, 2025)",
+        "question": "Fundamental Rights as North Star / Basic Structure 5 Decades / 75 Years of Preamble",
+        "snippet": "Aditya Srivastava maps each bullet directly to Articles & Cases: \"Article 14 & 19-22 -> Maneka Gandhi due process -> Living Tree doctrine expanding Art 17 in Sabarimala\". Akansh Dhull grounds Basic Structure in \"Kesavananda Bharati (1973) -> Raj Narain case (free & fair elections) -> Minerva Mills (FR > DPSP balance)\". Ujjwal Priyank opens with N. Palkhivala and links Preamble secularism to Sarva Dharma Sambhav & equality of opportunity to PM-JANMAN."
+      },
+      "copies": [
+        {
+          "category": "toppers",
+          "filename": "AKANSH-DHULL-UPSC-IAS-2025-Toppers-AIR-3-Sample-MGP-Copy-1.pdf",
+          "url": "/offline-library/toppers/AKANSH-DHULL-UPSC-IAS-2025-Toppers-AIR-3-Sample-MGP-Copy-1.pdf",
+          "sizeBytes": 16757258,
+          "sizeMB": 15.98,
+          "topper": "Akansh Dhull",
+          "rank": "AIR 3",
+          "year": "2025",
+          "paper": "GS 2",
+          "title": "MGP Open Test GS 2 (Basic Structure, Kesavananda, Minerva Mills)",
+          "source": "Topper Evaluated Copy (Akansh Dhull, AIR 3)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf-2.pdf",
+          "url": "/offline-library/toppers/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf-2.pdf",
+          "sizeBytes": 11307241,
+          "sizeMB": 10.78,
+          "topper": "Aditya Srivastava",
+          "rank": "AIR 1",
+          "year": "2023",
+          "paper": "GS 2",
+          "title": "MGP GS 2 (Article 25 & Doctrine of Essentiality)",
+          "source": "Topper Evaluated Copy (Aditya Srivastava, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy.pdf",
+          "url": "/offline-library/toppers/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy.pdf",
+          "sizeBytes": 15538324,
+          "sizeMB": 14.82,
+          "topper": "Aditya Srivastava",
+          "rank": "AIR 1",
+          "year": "2023",
+          "paper": "GS 2",
+          "title": "MGP GS 2 (Fundamental Rights as North Star, Maneka & Sabarimala)",
+          "source": "Topper Evaluated Copy (Aditya Srivastava, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Garima-Lohia-Rank-2-MGP-Copy-2-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Garima-Lohia-Rank-2-MGP-Copy-2-GS-Paper.pdf",
+          "sizeBytes": 14073248,
+          "sizeMB": 13.42,
+          "topper": "Garima Lohia",
+          "rank": "AIR 2",
+          "year": "2022",
+          "paper": "GS 2",
+          "title": "MGP 2022 GS 2 (UNDP 8 Pillars & CAG Bulwark by Ambedkar)",
+          "source": "Topper Evaluated Copy (Garima Lohia, AIR 2)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-GS-Copy-2-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-GS-Copy-2-1.pdf",
+          "sizeBytes": 14236248,
+          "sizeMB": 13.58,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 2",
+          "title": "MGP GS 2 Copy #2 (Elections vs Vibrant Democracy)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-GS-Copy-4-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-GS-Copy-4-1.pdf",
+          "sizeBytes": 14198014,
+          "sizeMB": 13.54,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 2",
+          "title": "MGP GS 2 Copy #4 (Freedom of Speech & Reasonable Restrictions)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "UJJWAL-PRIYANK-AIR-10-GS-Paper-2.pdf",
+          "url": "/offline-library/toppers/UJJWAL-PRIYANK-AIR-10-GS-Paper-2.pdf",
+          "sizeBytes": 20237036,
+          "sizeMB": 19.3,
+          "topper": "Ujjwal Priyank",
+          "rank": "AIR 10",
+          "year": "2025",
+          "paper": "GS 2",
+          "title": "MGP 2025 GS 2 (Palkhivala Preamble Quote, Sarva Dharma Sambhav, PM-JANMAN)",
+          "source": "Topper Evaluated Copy (Ujjwal Priyank, AIR 10)"
+        }
+      ]
+    },
+    {
+      "id": "GS 3",
+      "paper": "GS Paper 3 (Economy, Agriculture, Env, S&T, Internal Security)",
+      "targetTime10": "6.5 - 7 min (Strict completion essential — longest paper!)",
+      "targetTime15": "10 min (250 words — data & sectoral breadth over prose)",
+      "topScoringBand": "105 - 120 / 250 (Historically tightest marking — data & multi-sector hits win)",
+      "introFormula": "Fresh official number, index, or statutory act in line 1 (e.g. \"April 2025 monthly PLFS urban unemployment at 5.1%\", \"CMIE 8% unemployment\", \"Jan Vishwas Act 2023 decriminalising 180+ provisions\").",
+      "bodyArchitecture": [
+        "Think in Dimensions: Fiscal -> Infrastructural -> Supply Chain / Skilling -> Ecological -> Regulatory.",
+        "Always separate Interdependence / Linkage sections visually (e.g. Rural <-> Urban cyclical flow diagram).",
+        "Include Budget / Economic Survey / NITI Aayog / RBI / UNFCCC-COP benchmarks and specific legislative hooks."
+      ],
+      "visualDevice": "Causal Multiplier Flowchart (e.g. Rural Farm Distress -> Migration -> Urban Informal Stress) or Sectoral Matrix.",
+      "conclusionFormula": "Quantified Viksit Bharat@2047 / SDG / Net-Zero 2070 target or Institutional recommendation (e.g. PM Gati Shakti + Third-Party Safety Audit).",
+      "examinerTriggers": [
+        "Exact macro indicators (PLFS LFPR/UR, RBI inflation band, Logistics cost % of GDP)",
+        "Recent statutory/policy hooks (Jan Vishwas Act 2023, PM Gati Shakti, PLI, CERT-In)",
+        "Balanced Trade-off evaluation (Growth vs Safety / Productivity vs Sustainability)"
+      ],
+      "commonPenalties": [
+        "Generic macroeconomic essays with zero numbers or scheme names",
+        "Leaving Environment / Security sub-questions incomplete due to poor time discipline",
+        "Missing the second half of linkage prompts (e.g. describing rural unemployment without showing urban feedback loops)"
+      ],
+      "exemplarExcerpt": {
+        "topper": "Shakti Dubey (AIR 1, 2024), Ujjwal Priyank (AIR 10, 2025), Akansh Dhull (AIR 3, 2025)",
+        "question": "Ease of Doing Business / PLFS Monthly Labour Data / Jan Vishwas Act",
+        "snippet": "Shakti Dubey immediately enumerates 4 structural pillars of Ease of Doing Business ((1) compliance reduction, (2) logistics & infrastructure, (3) tax compliance, (4) user-friendly procedures) and cites Jan Vishwas Act 2023 consolidating 16,000+ compliances. Ujjwal Priyank anchors Q1 directly with April 2025 monthly PLFS 5.1% urban unemployment data and explains shorter recall-period accuracy."
+      },
+      "copies": [
+        {
+          "category": "toppers",
+          "filename": "AKANSH-DHULL-UPSC-IAS-2025-Toppers-AIR-3-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/AKANSH-DHULL-UPSC-IAS-2025-Toppers-AIR-3-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 17778300,
+          "sizeMB": 16.95,
+          "topper": "Akansh Dhull",
+          "rank": "AIR 3",
+          "year": "2025",
+          "paper": "GS 3",
+          "title": "MGP Open Test GS 3 (Jan Vishwas Act 2023, Regulatory Reform)",
+          "source": "Topper Evaluated Copy (Akansh Dhull, AIR 3)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf2_-2.pdf",
+          "url": "/offline-library/toppers/Aditya-Srivastava-Rank-1-UPSC-Topper-MGP-Sample-Copy-2.pdf2_-2.pdf",
+          "sizeBytes": 14133949,
+          "sizeMB": 13.48,
+          "topper": "Aditya Srivastava",
+          "rank": "AIR 1",
+          "year": "2023",
+          "paper": "GS 3",
+          "title": "MGP GS 3 (CMIE 8% Data, Rural-Urban Employment Interdependence)",
+          "source": "Topper Evaluated Copy (Aditya Srivastava, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Garima-Lohia-Rank-2-MGP-Copy-3-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Garima-Lohia-Rank-2-MGP-Copy-3-GS-Paper.pdf",
+          "sizeBytes": 17456726,
+          "sizeMB": 16.65,
+          "topper": "Garima Lohia",
+          "rank": "AIR 2",
+          "year": "2022",
+          "paper": "GS 3",
+          "title": "MGP 2022 GS 3 (Tribunals, Economy & Infrastructure)",
+          "source": "Topper Evaluated Copy (Garima Lohia, AIR 2)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Kanika-Goyal-Rank-9-MGP-Copy-1-GS-Paper.pdf",
+          "url": "/offline-library/toppers/Kanika-Goyal-Rank-9-MGP-Copy-1-GS-Paper.pdf",
+          "sizeBytes": 16737767,
+          "sizeMB": 15.96,
+          "topper": "Kanika Goyal",
+          "rank": "AIR 9",
+          "year": "2022",
+          "paper": "GS 3",
+          "title": "MGP 2022 GS 3 (LFPR 2021-22 Data & Employment Linkages)",
+          "source": "Topper Evaluated Copy (Kanika Goyal, AIR 9)"
+        },
+        {
+          "category": "toppers",
+          "filename": "MGP-2023-Open-Test-GS-Paper-3-QP.pdf",
+          "url": "/offline-library/toppers/MGP-2023-Open-Test-GS-Paper-3-QP.pdf",
+          "sizeBytes": 972982,
+          "sizeMB": 0.93,
+          "topper": "ForumIAS MGP Reference",
+          "rank": "Reference",
+          "year": "2023",
+          "paper": "GS 3",
+          "title": "MGP 2023 Open Test GS Paper 3 Question Paper & Benchmarks",
+          "source": "Topper Evaluated Copy (ForumIAS MGP Reference, Reference)"
+        },
+        {
+          "category": "toppers",
+          "filename": "RAGHAV-JHUNJHUNWALA-UPSC-IAS-2025-Toppers-AIR-4-Sample-MGP-Copy-1.pdf",
+          "url": "/offline-library/toppers/RAGHAV-JHUNJHUNWALA-UPSC-IAS-2025-Toppers-AIR-4-Sample-MGP-Copy-1.pdf",
+          "sizeBytes": 14621933,
+          "sizeMB": 13.94,
+          "topper": "Raghav Jhunjhunwala",
+          "rank": "AIR 4",
+          "year": "2025",
+          "paper": "GS 3",
+          "title": "MGP 2025 GS 3 (Infrastructure Safety vs Economic Growth)",
+          "source": "Topper Evaluated Copy (Raghav Jhunjhunwala, AIR 4)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shakti-Dubey-UPSC-2024-Rank-1-MGP-Sample-Copy-1.pdf",
+          "url": "/offline-library/toppers/Shakti-Dubey-UPSC-2024-Rank-1-MGP-Sample-Copy-1.pdf",
+          "sizeBytes": 18753896,
+          "sizeMB": 17.89,
+          "topper": "Shakti Dubey",
+          "rank": "AIR 1",
+          "year": "2024",
+          "paper": "GS 3",
+          "title": "MGP GS 3 (Ease of Doing Business & Jan Vishwas 16,000+ Laws)",
+          "source": "Topper Evaluated Copy (Shakti Dubey, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-GS-Copy-5-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-GS-Copy-5-1.pdf",
+          "sizeBytes": 14004947,
+          "sizeMB": 13.36,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 3",
+          "title": "MGP GS 3 Copy #5 (Cryptocurrency & Macroeconomic Stability)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "UJJWAL-PRIYANK-AIR-10-GS-Paper-3.pdf",
+          "url": "/offline-library/toppers/UJJWAL-PRIYANK-AIR-10-GS-Paper-3.pdf",
+          "sizeBytes": 19760175,
+          "sizeMB": 18.84,
+          "topper": "Ujjwal Priyank",
+          "rank": "AIR 10",
+          "year": "2025",
+          "paper": "GS 3",
+          "title": "MGP 2025 GS 3 (April 2025 PLFS 5.1% Monthly Labour Data)",
+          "source": "Topper Evaluated Copy (Ujjwal Priyank, AIR 10)"
+        }
+      ]
+    },
+    {
+      "id": "GS 4 Theory",
+      "paper": "GS Paper 4 Section A (Ethics Theory & Thinkers)",
+      "targetTime10": "6.5 - 7 min (Leave 85-90 mins for 6 Case Studies in Section B!)",
+      "targetTime15": "10 min (Crisp definition + Thinker + Example per concept)",
+      "topScoringBand": "120 - 140 / 250 (Highest ROI GS paper)",
+      "introFormula": "Concise ethical definition + classical thinker / Indian scripture hook in 2 lines (e.g. John Locke \"Tabula Rasa\", Kant Deontology, Bentham/J.S. Mill Utilitarianism, Jain Anekantavada, Gandhi's Ramarajya).",
+      "bodyArchitecture": [
+        "Every theoretical claim MUST carry a real-life public administration OR everyday example (e.g. BSA digital video evidence, Himmat App women safety, EIA public hearings, Zakat & Langar in interfaith harmony).",
+        "Draw a compact 3-box causal flowchart showing how values/attitudes translate into administrative behavior.",
+        "Synthesize Western philosophy with Indian Ethical Traditions (Nishkama Karma, Vasudhaiva Kutumbakam, Constitutional Morality)."
+      ],
+      "visualDevice": "3-Box Value-to-Action Causal Loop (Unconscious Bias -> Parenting Cues -> Adult Gendered Behavior) or Virtue Triad.",
+      "conclusionFormula": "Actionable virtue/institutional closing anchored in Gandhi's 7 Sins, Nolan Committee 7 Principles, or Constitutional Empathy.",
+      "examinerTriggers": [
+        "Philosopher/Thinker citations matched accurately to context (J.S. Mill Liberty vs Utilitarianism — Garima Lohia)",
+        "Micro-examples from everyday life & administration (pink vs blue conditioning, Himmat App, Phoolwalon ki Sair)",
+        "Explicit value keywords: Integrity, Objectivity, Probity, Emotional Intelligence, Compassion"
+      ],
+      "commonPenalties": [
+        "Repeating the same abstract textbook definitions across multiple sub-questions without examples",
+        "Using overly preachy/sermonizing tone instead of balanced ethical reasoning",
+        "Running out of time before Section B Case Studies"
+      ],
+      "exemplarExcerpt": {
+        "topper": "Shruti Sharma (AIR 1, 2021), A.R. Rajah Mohaideen (AIR 7, 2025), Ishan Bhatnagar (AIR 5, 2025)",
+        "question": "Religion as peace vs chaos / Unconscious Parenting Biases / Digital Surveillance Ethics",
+        "snippet": "Shruti Sharma cites Jainism Anekantavada, Phoolwalon ki Sair festival, Islamic Zakat, Sikh Langar & Gandhi's Ramarajya to balance faith ethics. A.R. Rajah Mohaideen opens with John Locke's \"Tabula Rasa\" and draws a clean arrow chain from parenting bias to gendered behavior (pink/blue color coding & chore division). Ishan Bhatnagar evaluates digital surveillance via BSA video evidence, NCB tracking, and Delhi Himmat App against privacy concerns."
+      },
+      "copies": [
+        {
+          "category": "toppers",
+          "filename": "11076_1910008017.pdf",
+          "url": "/offline-library/toppers/11076_1910008017.pdf",
+          "sizeBytes": 4427403,
+          "sizeMB": 4.22,
+          "topper": "Abhinav Choudhary",
+          "rank": "AIR 238",
+          "year": "2018",
+          "paper": "GS 4 Ethics",
+          "title": "Sectional GS 4G (Attitude, EI & Ethics)",
+          "source": "Topper Evaluated Copy (Abhinav Choudhary, AIR 238)"
+        },
+        {
+          "category": "toppers",
+          "filename": "A-R-RAJAH-MOHAIDEEN-UPSC-IAS-2025-Toppers-AIR-7-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/A-R-RAJAH-MOHAIDEEN-UPSC-IAS-2025-Toppers-AIR-7-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 8245922,
+          "sizeMB": 7.86,
+          "topper": "A. R. Rajah Mohaideen",
+          "rank": "AIR 7",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "RCA-JMI MGP 2025 Ethics (Locke Tabula Rasa + 3-box Flowcharts)",
+          "source": "Topper Evaluated Copy (A. R. Rajah Mohaideen, AIR 7)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Abhinav-Siwach-Rank-12-MGP-Copy-8-Ethics.pdf",
+          "url": "/offline-library/toppers/Abhinav-Siwach-Rank-12-MGP-Copy-8-Ethics.pdf",
+          "sizeBytes": 18448365,
+          "sizeMB": 17.59,
+          "topper": "Abhinav Siwach",
+          "rank": "AIR 12",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics Sectional (Schools of Moral Philosophy)",
+          "source": "Topper Evaluated Copy (Abhinav Siwach, AIR 12)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Garima-Lohia-Rank-2-MGP-Copy-4-Ethics.pdf",
+          "url": "/offline-library/toppers/Garima-Lohia-Rank-2-MGP-Copy-4-Ethics.pdf",
+          "sizeBytes": 19425606,
+          "sizeMB": 18.53,
+          "topper": "Garima Lohia",
+          "rank": "AIR 2",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics (J.S. Mill Liberty vs Utilitarian Projects)",
+          "source": "Topper Evaluated Copy (Garima Lohia, AIR 2)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Ishan-Bhatnagar-GS-Copy.pdf",
+          "url": "/offline-library/toppers/Ishan-Bhatnagar-GS-Copy.pdf",
+          "sizeBytes": 5537802,
+          "sizeMB": 5.28,
+          "topper": "Ishan Bhatnagar",
+          "rank": "AIR 5",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2025 Ethics (Digital Surveillance Ethics, BSA, NCB, Himmat App)",
+          "source": "Topper Evaluated Copy (Ishan Bhatnagar, AIR 5)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Ishita-Kishore-Rank-1-MGP-Copy-7-Ethics.pdf",
+          "url": "/offline-library/toppers/Ishita-Kishore-Rank-1-MGP-Copy-7-Ethics.pdf",
+          "sizeBytes": 16643161,
+          "sizeMB": 15.87,
+          "topper": "Ishita Kishore",
+          "rank": "AIR 1",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics (Ethical Governance & Welfare State)",
+          "source": "Topper Evaluated Copy (Ishita Kishore, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Kanika-Goyal-Rank-9-MGP-Copy-6-Ethics.pdf",
+          "url": "/offline-library/toppers/Kanika-Goyal-Rank-9-MGP-Copy-6-Ethics.pdf",
+          "sizeBytes": 20997397,
+          "sizeMB": 20.02,
+          "topper": "Kanika Goyal",
+          "rank": "AIR 9",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics (Schools of Moral Decision-Making)",
+          "source": "Topper Evaluated Copy (Kanika Goyal, AIR 9)"
+        },
+        {
+          "category": "toppers",
+          "filename": "PAKSHAL-SECRETRY-UPSC-IAS-2025-Toppers-AIR-8-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/PAKSHAL-SECRETRY-UPSC-IAS-2025-Toppers-AIR-8-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 14417756,
+          "sizeMB": 13.75,
+          "topper": "Pakshal Secretry",
+          "rank": "AIR 8",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2025 GS 4 Ethics (Simone de Beauvoir Quote & Parenting Ethics)",
+          "source": "Topper Evaluated Copy (Pakshal Secretry, AIR 8)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-Ethics-copy-6-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-Ethics-copy-6-1.pdf",
+          "sizeBytes": 16243555,
+          "sizeMB": 15.49,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 4 Ethics",
+          "title": "MGP Ethics Copy #6 (Divine Command, Anekantavada, Gandhi Ramarajya)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Swati-Sharma-Rank-15-MGP-Copy-5-Ethics.pdf",
+          "url": "/offline-library/toppers/Swati-Sharma-Rank-15-MGP-Copy-5-Ethics.pdf",
+          "sizeBytes": 9002906,
+          "sizeMB": 8.59,
+          "topper": "Swati Sharma",
+          "rank": "AIR 15",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics Sectional",
+          "source": "Topper Evaluated Copy (Swati Sharma, AIR 15)"
+        },
+        {
+          "category": "toppers",
+          "filename": "UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 24434679,
+          "sizeMB": 23.3,
+          "topper": "Ujjwal Priyank",
+          "rank": "AIR 10",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2025 GS 4 Copy #2 (Unconscious Parenting Biases)",
+          "source": "Topper Evaluated Copy (Ujjwal Priyank, AIR 10)"
+        }
+      ]
+    },
+    {
+      "id": "GS 4 Case Studies",
+      "paper": "GS Paper 4 Section B (Administrative & Ethical Case Studies)",
+      "targetTime10": "14 - 15 min per Case Study (20 Marks, ~250-300 words, 3-4 pages)",
+      "targetTime15": "15 min strict ceiling per Case Study (6 cases x 15m = 90 mins)",
+      "topScoringBand": "75 - 85 / 120 in Section B alone",
+      "introFormula": "3-line Executive Situation Diagnosis naming your exact Role/Designation + Core Ethical Dilemma (e.g. Statutory Duty vs Compassionate Welfare, Privacy vs Public Order).",
+      "bodyArchitecture": [
+        "Mandatory Stakeholder Matrix (Affected Citizens, Vulnerable Groups, Subordinates, Political Executive, Yourself as Fiduciary, Environment/Future Generations).",
+        "Ethical Principles & Legal Statutes Box (Rule of Law, Natural Justice, Proportional Response, Article 21, Whistleblower Act / RTI).",
+        "Evaluate Options Systematically (Merits & Demerits of Option A/B/C), reject unethical shortcuts cleanly, then give a 3-horizon Course of Action (Immediate 24h Stabilization -> Short-term Investigation/Relief -> Long-term Systemic Prevention)."
+      ],
+      "visualDevice": "Stakeholder Interest-Conflict Matrix (2x2 or Bulleted Box) + 3-Horizon Timeline (Immediate / Medium / Institutional Reform).",
+      "conclusionFormula": "Ethical stewardship pledge citing Kautilya Arthashastra (\"Praja Sukhe Sukham Rajnah\") or Weberian Neutrality with Gandhi's Talisman.",
+      "examinerTriggers": [
+        "Feasible legal/administrative mechanics (show-cause notice, speaking order, SOP audit, grievance redressal camp)",
+        "Gandhi's Talisman applied specifically to the poorest stakeholder in the prompt",
+        "Balanced rejection of extremes (neither passive complicity nor impulsive illegality)"
+      ],
+      "commonPenalties": [
+        "Giving idealistic/Bollywood hero solutions that violate SOPs or Constitutional procedure",
+        "Ignoring secondary stakeholders (whistleblowers, junior staff, media, future taxpayers)",
+        "Spending 20+ minutes on Case Study 1 and rushing Case Studies 5 & 6"
+      ],
+      "exemplarExcerpt": {
+        "topper": "Garima Lohia (AIR 2, 2022) & Ishita Kishore (AIR 1, 2022)",
+        "question": "Utilitarian Infrastructure Displacement & Welfare State Ethical Dilemmas",
+        "snippet": "Garima Lohia challenges crude majoritarian utilitarianism in dam displacement using J.S. Mill's revised utilitarianism where individual liberty and fair rehabilitation are non-negotiable prerequisites for true collective welfare. Ishita Kishore frames every welfare case study around transparency, empathy, grievance redressal, and rule-bound probity."
+      },
+      "copies": [
+        {
+          "category": "toppers",
+          "filename": "11076_1910008017.pdf",
+          "url": "/offline-library/toppers/11076_1910008017.pdf",
+          "sizeBytes": 4427403,
+          "sizeMB": 4.22,
+          "topper": "Abhinav Choudhary",
+          "rank": "AIR 238",
+          "year": "2018",
+          "paper": "GS 4 Ethics",
+          "title": "Sectional GS 4G (Attitude, EI & Ethics)",
+          "source": "Topper Evaluated Copy (Abhinav Choudhary, AIR 238)"
+        },
+        {
+          "category": "toppers",
+          "filename": "A-R-RAJAH-MOHAIDEEN-UPSC-IAS-2025-Toppers-AIR-7-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/A-R-RAJAH-MOHAIDEEN-UPSC-IAS-2025-Toppers-AIR-7-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 8245922,
+          "sizeMB": 7.86,
+          "topper": "A. R. Rajah Mohaideen",
+          "rank": "AIR 7",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "RCA-JMI MGP 2025 Ethics (Locke Tabula Rasa + 3-box Flowcharts)",
+          "source": "Topper Evaluated Copy (A. R. Rajah Mohaideen, AIR 7)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Abhinav-Siwach-Rank-12-MGP-Copy-8-Ethics.pdf",
+          "url": "/offline-library/toppers/Abhinav-Siwach-Rank-12-MGP-Copy-8-Ethics.pdf",
+          "sizeBytes": 18448365,
+          "sizeMB": 17.59,
+          "topper": "Abhinav Siwach",
+          "rank": "AIR 12",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics Sectional (Schools of Moral Philosophy)",
+          "source": "Topper Evaluated Copy (Abhinav Siwach, AIR 12)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Garima-Lohia-Rank-2-MGP-Copy-4-Ethics.pdf",
+          "url": "/offline-library/toppers/Garima-Lohia-Rank-2-MGP-Copy-4-Ethics.pdf",
+          "sizeBytes": 19425606,
+          "sizeMB": 18.53,
+          "topper": "Garima Lohia",
+          "rank": "AIR 2",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics (J.S. Mill Liberty vs Utilitarian Projects)",
+          "source": "Topper Evaluated Copy (Garima Lohia, AIR 2)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Ishan-Bhatnagar-GS-Copy.pdf",
+          "url": "/offline-library/toppers/Ishan-Bhatnagar-GS-Copy.pdf",
+          "sizeBytes": 5537802,
+          "sizeMB": 5.28,
+          "topper": "Ishan Bhatnagar",
+          "rank": "AIR 5",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2025 Ethics (Digital Surveillance Ethics, BSA, NCB, Himmat App)",
+          "source": "Topper Evaluated Copy (Ishan Bhatnagar, AIR 5)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Ishita-Kishore-Rank-1-MGP-Copy-7-Ethics.pdf",
+          "url": "/offline-library/toppers/Ishita-Kishore-Rank-1-MGP-Copy-7-Ethics.pdf",
+          "sizeBytes": 16643161,
+          "sizeMB": 15.87,
+          "topper": "Ishita Kishore",
+          "rank": "AIR 1",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics (Ethical Governance & Welfare State)",
+          "source": "Topper Evaluated Copy (Ishita Kishore, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Kanika-Goyal-Rank-9-MGP-Copy-6-Ethics.pdf",
+          "url": "/offline-library/toppers/Kanika-Goyal-Rank-9-MGP-Copy-6-Ethics.pdf",
+          "sizeBytes": 20997397,
+          "sizeMB": 20.02,
+          "topper": "Kanika Goyal",
+          "rank": "AIR 9",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics (Schools of Moral Decision-Making)",
+          "source": "Topper Evaluated Copy (Kanika Goyal, AIR 9)"
+        },
+        {
+          "category": "toppers",
+          "filename": "PAKSHAL-SECRETRY-UPSC-IAS-2025-Toppers-AIR-8-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/PAKSHAL-SECRETRY-UPSC-IAS-2025-Toppers-AIR-8-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 14417756,
+          "sizeMB": 13.75,
+          "topper": "Pakshal Secretry",
+          "rank": "AIR 8",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2025 GS 4 Ethics (Simone de Beauvoir Quote & Parenting Ethics)",
+          "source": "Topper Evaluated Copy (Pakshal Secretry, AIR 8)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-Ethics-copy-6-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-Ethics-copy-6-1.pdf",
+          "sizeBytes": 16243555,
+          "sizeMB": 15.49,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "GS 4 Ethics",
+          "title": "MGP Ethics Copy #6 (Divine Command, Anekantavada, Gandhi Ramarajya)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Swati-Sharma-Rank-15-MGP-Copy-5-Ethics.pdf",
+          "url": "/offline-library/toppers/Swati-Sharma-Rank-15-MGP-Copy-5-Ethics.pdf",
+          "sizeBytes": 9002906,
+          "sizeMB": 8.59,
+          "topper": "Swati Sharma",
+          "rank": "AIR 15",
+          "year": "2022",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2022 Ethics Sectional",
+          "source": "Topper Evaluated Copy (Swati Sharma, AIR 15)"
+        },
+        {
+          "category": "toppers",
+          "filename": "UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 24434679,
+          "sizeMB": 23.3,
+          "topper": "Ujjwal Priyank",
+          "rank": "AIR 10",
+          "year": "2025",
+          "paper": "GS 4 Ethics",
+          "title": "MGP 2025 GS 4 Copy #2 (Unconscious Parenting Biases)",
+          "source": "Topper Evaluated Copy (Ujjwal Priyank, AIR 10)"
+        }
+      ]
+    },
+    {
+      "id": "Essay",
+      "paper": "Essay Paper (Section A Philosophical + Section B Socio-Economic)",
+      "targetTime10": "90 mins per Essay (1,000 - 1,200 words: 10m brainstorm + 70m write + 10m polish)",
+      "targetTime15": "Strict 1.5h split — never overrun Essay 1 into Essay 2!",
+      "topScoringBand": "135 - 150 / 250 (Game-changer paper across top 10 ranks)",
+      "introFormula": "10-12 line vivid Story, Historical Vignette, or Dialectical Anecdote before explicitly unpacking the prompt's core metaphor in a sharp Thesis Statement.",
+      "bodyArchitecture": [
+        "PESTEL-H-T-E Ladder: Cover Historical, Political, Economic, Social, Ethical, Technological, Ecological, and International spheres seamlessly in prose paragraphs (NO GS bullet lists!).",
+        "Dedicate 2 substantive paragraphs to the Counter-Perspective / Antithesis (\"When does the inverse hold? / Limits of the premise\") before resolving into a mature Synthesis.",
+        "Use short evocative transitional mini-headings or bolded topic sentences every 250 words to prevent walls of text."
+      ],
+      "visualDevice": "No flowcharts/diagrams in Essay! Use structural clarity: Narrative Anecdote -> Thesis -> Multi-Sphere Exploration -> Antithesis -> Synthesis -> Full-Circle Ending.",
+      "conclusionFormula": "Full-circle callback to your opening anecdote/vignette + poetic forward-looking vision (\"Amrit Kaal\", Tagore's \"Where the mind is without fear\", or philosophical harmony).",
+      "examinerTriggers": [
+        "Deconstructing EVERY nuance/word of philosophical prompts instead of writing a rehearsed GS topic",
+        "Seamless inter-paragraph transitions (\"While history illustrates..., contemporary geopolitics reveals...\")",
+        "Original anecdotes, literary references, global & Indian historical parallels beyond cliché quotes"
+      ],
+      "commonPenalties": [
+        "Using GS-style numbered bullet lists and heavy boxes inside an Essay",
+        "Ignoring half of a paired prompt (e.g. writing only on \"Geography\" and forgetting \"history need not\")",
+        "Ending abruptly with a rushed 3-line summary due to poor 90-min time budgeting"
+      ],
+      "exemplarExcerpt": {
+        "topper": "Ishita Kishore (AIR 1, 2022), Shruti Sharma (AIR 1, 2021), Ishan Bhatnagar (AIR 5, 2025)",
+        "question": "Historical ripples / Philosophical & Technological Transition Essays",
+        "snippet": "Ishita Kishore opens her ripple-effect essay directly with a 1-paragraph historical vignette: \"THE PILL: In 1960, US FDA approved the birth control pill, freeing women from childbearing constraints...\" before showing how one scientific inflection rippled across female education, labour force, and social autonomy. Garima Lohia, Abhinav Siwach, Ujjwal Priyank & Raghav Jhunjhunwala consistently run 10-minute rough brainstorm trees mapping Temporal x Sectoral dimensions before writing word 1."
+      },
+      "copies": [
+        {
+          "category": "toppers",
+          "filename": "A-R-RAJAH-MOHAIDEEN-UPSC-IAS-2025-Toppers-AIR-7-Sample-MGP-Copy-3.pdf",
+          "url": "/offline-library/toppers/A-R-RAJAH-MOHAIDEEN-UPSC-IAS-2025-Toppers-AIR-7-Sample-MGP-Copy-3.pdf",
+          "sizeBytes": 5445243,
+          "sizeMB": 5.19,
+          "topper": "A. R. Rajah Mohaideen",
+          "rank": "AIR 7",
+          "year": "2025",
+          "paper": "Essay",
+          "title": "RCA-JMI MGP 2025 Essay (Servant Leadership & Federalism)",
+          "source": "Topper Evaluated Copy (A. R. Rajah Mohaideen, AIR 7)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Abhinav-Siwach-Rank-12-MGP-Copy-9-Essay.pdf",
+          "url": "/offline-library/toppers/Abhinav-Siwach-Rank-12-MGP-Copy-9-Essay.pdf",
+          "sizeBytes": 19836181,
+          "sizeMB": 18.92,
+          "topper": "Abhinav Siwach",
+          "rank": "AIR 12",
+          "year": "2022",
+          "paper": "Essay",
+          "title": "MGP 2022 Essay Test #1 (Geography vs History)",
+          "source": "Topper Evaluated Copy (Abhinav Siwach, AIR 12)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Garima-Lohia-Rank-2-MGP-Copy-6-Essay.pdf",
+          "url": "/offline-library/toppers/Garima-Lohia-Rank-2-MGP-Copy-6-Essay.pdf",
+          "sizeBytes": 7932908,
+          "sizeMB": 7.57,
+          "topper": "Garima Lohia",
+          "rank": "AIR 2",
+          "year": "2022",
+          "paper": "Essay",
+          "title": "MGP 2022 Essay (\"Cast a stone across water\")",
+          "source": "Topper Evaluated Copy (Garima Lohia, AIR 2)"
+        },
+        {
+          "category": "toppers",
+          "filename": "ISHAN-BHATNAGAR-UPSC-IAS-2025-Toppers-AIR-5-Sample-MGP-Copy-2-1.pdf",
+          "url": "/offline-library/toppers/ISHAN-BHATNAGAR-UPSC-IAS-2025-Toppers-AIR-5-Sample-MGP-Copy-2-1.pdf",
+          "sizeBytes": 2204056,
+          "sizeMB": 2.1,
+          "topper": "Ishan Bhatnagar",
+          "rank": "AIR 5",
+          "year": "2025",
+          "paper": "Essay",
+          "title": "MGP 2025 Essay (Glaciers as Climate Canaries)",
+          "source": "Topper Evaluated Copy (Ishan Bhatnagar, AIR 5)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Ishita-Kishore-Rank-1-MGP-Copy-8-Essay.pdf",
+          "url": "/offline-library/toppers/Ishita-Kishore-Rank-1-MGP-Copy-8-Essay.pdf",
+          "sizeBytes": 9909065,
+          "sizeMB": 9.45,
+          "topper": "Ishita Kishore",
+          "rank": "AIR 1",
+          "year": "2022",
+          "paper": "Essay",
+          "title": "MGP 2022 Essay (\"THE PILL\" 1960 FDA Vignette Opening)",
+          "source": "Topper Evaluated Copy (Ishita Kishore, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "RAGHAV-JHUNJHUNWALA-UPSC-IAS-2025-Toppers-AIR-4-Sample-MGP-Copy-2.pdf",
+          "url": "/offline-library/toppers/RAGHAV-JHUNJHUNWALA-UPSC-IAS-2025-Toppers-AIR-4-Sample-MGP-Copy-2.pdf",
+          "sizeBytes": 8612278,
+          "sizeMB": 8.21,
+          "topper": "Raghav Jhunjhunwala",
+          "rank": "AIR 4",
+          "year": "2025",
+          "paper": "Essay",
+          "title": "MGP Essay Test FLT #3",
+          "source": "Topper Evaluated Copy (Raghav Jhunjhunwala, AIR 4)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-Essay-Copy-7-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-Essay-Copy-7-1.pdf",
+          "sizeBytes": 7613187,
+          "sizeMB": 7.26,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "Essay",
+          "title": "MGP Essay Copy #7 (Philosophical & Socio-Economic Synthesis)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Shruti-Sharma-IAS-Rank-1-Essay-Copy-8-1.pdf",
+          "url": "/offline-library/toppers/Shruti-Sharma-IAS-Rank-1-Essay-Copy-8-1.pdf",
+          "sizeBytes": 7580966,
+          "sizeMB": 7.23,
+          "topper": "Shruti Sharma",
+          "rank": "AIR 1",
+          "year": "2021",
+          "paper": "Essay",
+          "title": "MGP Essay Copy #8 (Structured Multi-Domain Essay)",
+          "source": "Topper Evaluated Copy (Shruti Sharma, AIR 1)"
+        },
+        {
+          "category": "toppers",
+          "filename": "Swati-Sharma-Rank-15-MGP-Copy-7-Essay.pdf",
+          "url": "/offline-library/toppers/Swati-Sharma-Rank-15-MGP-Copy-7-Essay.pdf",
+          "sizeBytes": 3604685,
+          "sizeMB": 3.44,
+          "topper": "Swati Sharma",
+          "rank": "AIR 15",
+          "year": "2022",
+          "paper": "Essay",
+          "title": "MGP 2022 Essay Copy #7",
+          "source": "Topper Evaluated Copy (Swati Sharma, AIR 15)"
+        },
+        {
+          "category": "toppers",
+          "filename": "UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-3.pdf",
+          "url": "/offline-library/toppers/UJJWAL-PRIYANK-UPSC-IAS-2025-Toppers-AIR-10-Sample-MGP-Copy-3.pdf",
+          "sizeBytes": 4423042,
+          "sizeMB": 4.22,
+          "topper": "Ujjwal Priyank",
+          "rank": "AIR 10",
+          "year": "2025",
+          "paper": "Essay",
+          "title": "MGP 2025 Essay Copy #3 (Einstein Thinking & Tech Civilisation)",
+          "source": "Topper Evaluated Copy (Ujjwal Priyank, AIR 10)"
+        }
+      ]
+    }
+  ],
+  "scoringRubricDimensions": [
+    {
+      "key": "introPrecision",
+      "label": "Intro Anchor & Directive Lock",
+      "max": 2,
+      "criteria": "2-line definition, Article/SC case, year/dynasty, or fresh official dataset addressing exact directive word."
+    },
+    {
+      "key": "structureVisuals",
+      "label": "Boxed Subheadings & Micro-Visuals",
+      "max": 2,
+      "criteria": "Prompt-mirrored subheadings, compact bullet spacing, and 1 map/timeline/flowchart/matrix (prose flow for Essay)."
+    },
+    {
+      "key": "substantiation",
+      "label": "Data, Articles, Cases & Thinkers",
+      "max": 3,
+      "criteria": "Concrete Constitutional Articles, SC cases, PLFS/NFHS stats, thinkers (Kant/Mill/Gandhi), or archaeological sites per point."
+    },
+    {
+      "key": "multiDimensional",
+      "label": "Depth, Antithesis & Balanced Nuance",
+      "max": 2,
+      "criteria": "Multi-part completeness, explicit challenges/limitations/counter-arguments, and stakeholder breadth."
+    },
+    {
+      "key": "conclusionAction",
+      "label": "Way Forward & Constitutional Conclusion",
+      "max": 1,
+      "criteria": "2-line visionary close (2nd ARC, SDG/2047 target, Gandhi Talisman, or full-circle Essay callback)."
+    }
+  ]
+}
