@@ -10,6 +10,15 @@
   node_bundler = "esbuild"
   included_files = ["src/data/current_affairs.json", "src/data/syllabus.json", "src/data/offline_library.json"]
 
+[functions."db-stats"]
+  included_files = ["src/data/reference_books.json", "src/data/sarrthi.json"]
+
+[functions."reference-chapter"]
+  included_files = ["src/data/reference_books.json", "src/data/knowledge_texts.json.gz"]
+
+[functions."search-knowledge"]
+  included_files = ["src/data/reference_books.json", "src/data/sarrthi.json"]
+
 [functions."daily-ca-sync"]
   schedule = "30 0 * * *"
 

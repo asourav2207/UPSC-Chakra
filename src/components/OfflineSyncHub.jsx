@@ -9,14 +9,19 @@ import {
   CheckCircle2,
   AlertCircle,
   Wifi,
+  Sparkles,
 } from 'lucide-react';
+import { docHref } from '../utils/scheduler';
 
 const TOKEN_SNIPPET = `copy(JSON.parse(JSON.stringify(localStorage)).TOKEN || localStorage.getItem('TOKEN') || '')`;
 
 export default function OfflineSyncHub({
   offlineIndex,
+  referenceBooks,
+  sarrthi,
   onRefreshOffline,
   onSarrthiUpdated,
+  onInspectSource,
   notify,
 }) {
   const [serverHealth, setServerHealth] = useState(null);
@@ -155,7 +160,17 @@ export default function OfflineSyncHub({
     }
   };
 
-  const files = liveIndex?.files || [];
+  const files = liveIndex?.files || liveIndex?.items || [];
+  const insightByUrl = useMemo(() => {
+    const map = new Map();
+    for (const ch of referenceBooks?.chapters || []) {
+      if (ch.offlineUrl) map.set(ch.offlineUrl, ch);
+    }
+    for (const it of sarrthi?.items || []) {
+      if (it.offlinePdf) map.set(it.offlinePdf, { ...it, title: it.name, offlineUrl: it.offlinePdf });
+    }
+    return map;
+  }, [referenceBooks, sarrthi]);
   const filteredFiles = useMemo(() => {
     const q = search.trim().toLowerCase();
     return files.filter((f) => {
@@ -320,12 +335,13 @@ export default function OfflineSyncHub({
           <div className="tabs" style={{ marginBottom: 0, borderBottom: 0, paddingBottom: 0 }}>
             {[
               ['ALL', `All (${files.length})`],
+              ['reference', `Split Ref Chs (${liveIndex?.counts?.reference || 0})`],
+              ['sarrthi', `Sarrthi PDFs (${liveIndex?.counts?.sarrthi || 0})`],
+              ['ncert', `NCERT (${liveIndex?.counts?.ncert || 0})`],
               ['toppers', `Topper Copies (${liveIndex?.counts?.toppers || 0})`],
               ['upsc-papers', `UPSC GS (${liveIndex?.counts?.['upsc-papers'] || 0})`],
-              ['ncert', `NCERT (${liveIndex?.counts?.ncert || 0})`],
               ['ie-digital-plus', `IE Digital+ (${liveIndex?.counts?.['ie-digital-plus'] || 0})`],
               ['history-optional', `History Opt (${liveIndex?.counts?.['history-optional'] || 0})`],
-              ['sarrthi', `Course Notes (${liveIndex?.counts?.sarrthi || 0})`],
             ].map(([k, label]) => (
               <button
                 key={k}
@@ -352,28 +368,51 @@ export default function OfflineSyncHub({
         </div>
 
         <div className="grid-2">
-          {filteredFiles.slice(0, 80).map((f) => (
-            <a
-              key={f.url}
-              href={f.url}
-              target="_blank"
-              rel="noreferrer"
-              className="timeline-slot"
-              style={{ textDecoration: 'none', color: 'inherit' }}
-            >
-              <div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
-                  <span className="tag tag-primary">{f.category}</span>
-                  {f.paper && <span className="tag tag-sky">{f.paper}</span>}
-                  {f.year && <span className="tag">{f.year}</span>}
-                  <span className="tag tag-emerald">{f.sizeMB} MB</span>
+          {filteredFiles.slice(0, 80).map((f) => {
+            const matchedInsight = insightByUrl.get(f.url);
+            return (
+              <div
+                key={f.url}
+                className="timeline-slot"
+                style={{ justifyContent: 'space-between', alignItems: 'center' }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span className="tag tag-primary">{f.category}</span>
+                    {f.paper && <span className="tag tag-sky">{f.paper}</span>}
+                    {f.year && <span className="tag">{f.year}</span>}
+                    <span className="tag tag-emerald">{f.sizeMB} MB</span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>
+                    {matchedInsight?.title || f.title || f.filename}
+                  </div>
+                  <div className="meta-line">{matchedInsight?.bookTitle || matchedInsight?.subject || f.source || f.relativePath || f.filename}</div>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>{f.title || f.filename}</div>
-                <div className="meta-line">{f.source || f.filename}</div>
+                <div style={{ display: 'flex', gap: 6, flexShrink: 0, marginLeft: 10 }}>
+                  {matchedInsight && onInspectSource && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => onInspectSource(matchedInsight)}
+                    >
+                      <Sparkles size={13} /> Insights
+                    </button>
+                  )}
+                  {docHref(f.url, matchedInsight?.portalUrl || matchedInsight?.url || '') && (
+                    <a
+                      href={docHref(f.url, matchedInsight?.portalUrl || matchedInsight?.url || '')}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-sm"
+                      title="Open PDF"
+                    >
+                      PDF <ExternalLink size={13} />
+                    </a>
+                  )}
+                </div>
               </div>
-              <ExternalLink size={16} color="#4f46e5" style={{ flexShrink: 0 }} />
-            </a>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -92,3 +92,76 @@ CREATE INDEX IF NOT EXISTS idx_pyq_year_paper ON pyq_questions(year, paper);
 CREATE INDEX IF NOT EXISTS idx_pyq_topic ON pyq_questions(micro_topic_id);
 CREATE INDEX IF NOT EXISTS idx_ca_topic ON current_affairs(micro_topic_id);
 CREATE INDEX IF NOT EXISTS idx_ca_category ON current_affairs(category);
+
+CREATE TABLE IF NOT EXISTS reference_books (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL,
+  filename TEXT NOT NULL,
+  paper TEXT,
+  subject TEXT,
+  total_pages INTEGER DEFAULT 0,
+  chapters_count INTEGER DEFAULT 0,
+  default_topics_json TEXT NOT NULL DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS reference_chapters (
+  id TEXT PRIMARY KEY,
+  book_id TEXT NOT NULL REFERENCES reference_books(id),
+  book_title TEXT NOT NULL,
+  book_category TEXT NOT NULL,
+  ch_num TEXT,
+  title TEXT NOT NULL,
+  paper TEXT,
+  subject TEXT,
+  start_page INTEGER,
+  end_page INTEGER,
+  page_count INTEGER,
+  offline_url TEXT NOT NULL,
+  size_mb REAL DEFAULT 0,
+  primary_micro_topic_id TEXT,
+  micro_topic_ids_json TEXT NOT NULL DEFAULT '[]',
+  core_summary TEXT,
+  key_concepts_json TEXT NOT NULL DEFAULT '[]',
+  prelims_facts_json TEXT NOT NULL DEFAULT '[]',
+  mains_applications_json TEXT NOT NULL DEFAULT '[]',
+  excerpt TEXT,
+  full_text TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sarrthi_resources (
+  id TEXT PRIMARY KEY,
+  batch TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  unit_folder TEXT,
+  lecture_title TEXT,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  date_str TEXT,
+  duration TEXT,
+  pdf_url TEXT,
+  offline_url TEXT,
+  micro_topic_id TEXT,
+  insights_json TEXT NOT NULL DEFAULT '{}',
+  test_meta_json TEXT NOT NULL DEFAULT '{}',
+  page_url TEXT
+);
+
+CREATE TABLE IF NOT EXISTS practice_mcqs (
+  id TEXT PRIMARY KEY,
+  source_book TEXT NOT NULL,
+  chapter TEXT,
+  number INTEGER,
+  paper TEXT,
+  subject TEXT,
+  micro_topic_id TEXT,
+  question TEXT NOT NULL,
+  options_json TEXT NOT NULL DEFAULT '[]',
+  answer TEXT,
+  explanation TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_ref_ch_topic ON reference_chapters(primary_micro_topic_id);
+CREATE INDEX IF NOT EXISTS idx_ref_ch_book ON reference_chapters(book_id);
+CREATE INDEX IF NOT EXISTS idx_sarrthi_subj ON sarrthi_resources(subject);
+CREATE INDEX IF NOT EXISTS idx_sarrthi_topic ON sarrthi_resources(micro_topic_id);

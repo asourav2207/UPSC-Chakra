@@ -58,6 +58,21 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+function walkFilesRec(dir, prefixParts = []) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir).filter((f) => !f.startsWith('.')).sort()) {
+    const fullPath = path.join(dir, entry);
+    const stat = fs.statSync(fullPath);
+    if (stat.isDirectory()) {
+      results.push(...walkFilesRec(fullPath, [...prefixParts, entry]));
+    } else if (stat.isFile()) {
+      results.push({ fullPath, relParts: [...prefixParts, entry], size: stat.size });
+    }
+  }
+  return results;
+}
+
 function scanOfflineFolder() {
   const categories = ['toppers', 'upsc-papers', 'ncert', 'history-optional', 'ie-digital-plus', 'sarrthi', 'reference'];
   const counts = {};
@@ -77,29 +92,25 @@ function scanOfflineFolder() {
 
   for (const cat of categories) {
     const dir = path.join(OFFLINE_DIR, cat);
-    if (!fs.existsSync(dir)) {
-      counts[cat] = 0;
-      continue;
-    }
-    const entries = fs.readdirSync(dir).filter((f) => !f.startsWith('.')).sort();
-    counts[cat] = entries.length;
-    for (const fname of entries) {
-      const fullPath = path.join(dir, fname);
-      const stat = fs.statSync(fullPath);
-      if (!stat.isFile()) continue;
-      const url = `/offline-library/${cat}/${encodeURIComponent(fname)}`;
+    const walked = walkFilesRec(dir);
+    counts[cat] = walked.length;
+    for (const { relParts, size } of walked) {
+      const fname = relParts[relParts.length - 1];
+      const subDir = relParts.length > 1 ? relParts.slice(0, -1).join('/') : '';
+      const url = `/offline-library/${cat}/${relParts.map(encodeURIComponent).join('/')}`;
       const prev = existingMeta[url] || {};
       files.push({
         category: cat,
+        subFolder: subDir,
         filename: fname,
         url,
-        sizeBytes: stat.size,
-        sizeMB: Number((stat.size / (1024 * 1024)).toFixed(2)),
+        sizeBytes: size,
+        sizeMB: Number((size / (1024 * 1024)).toFixed(2)),
         title: prev.title || fname.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' '),
         paper: prev.paper || '',
         year: prev.year || '',
         topper: prev.topper || '',
-        source: prev.source || (cat === 'toppers' ? 'ForumIAS MGP Offline' : cat === 'upsc-papers' ? 'UPSC Official' : cat === 'sarrthi' ? 'Sarrthi IAS' : 'Reference'),
+        source: prev.source || (cat === 'toppers' ? 'ForumIAS MGP Offline' : cat === 'upsc-papers' ? 'UPSC Official' : cat === 'sarrthi' ? 'Sarrthi IAS' : subDir || 'Reference'),
       });
     }
   }
@@ -590,13 +601,55 @@ const server = http.createServer(async (req, res) => {
           (SELECT COUNT(*) FROM pyq_questions) AS pyqQuestions,
           (SELECT COUNT(*) FROM current_affairs) AS currentAffairs,
           (SELECT COUNT(*) FROM digital_magazines) AS digitalMagazines,
-          (SELECT COUNT(*) FROM offline_artifacts) AS offlineArtifacts
+          (SELECT COUNT(*) FROM offline_artifacts) AS offlineArtifacts,
+          (SELECT COUNT(*) FROM reference_books) AS referenceBooks,
+          (SELECT COUNT(*) FROM reference_chapters) AS referenceChapters,
+          (SELECT COUNT(*) FROM sarrthi_resources) AS sarrthiResources,
+          (SELECT COUNT(*) FROM practice_mcqs) AS practiceMcqs
       `);
       const lastSync = await sqliteQueryJson(`SELECT job_type, status, records_processed, details, ran_at FROM sync_logs ORDER BY id DESC LIMIT 5`);
       return sendJson(res, 200, { ok: true, engine: 'SQLite (Local) / Postgres & Netlify Blobs (Cloud)', counts: counts[0] || {}, recentLogs: lastSync });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: err.message });
     }
+  }
+
+  if (pathname === '/api/reference-chapter') {
+    const id = reqUrl.searchParams.get('id') || '';
+    const rows = await sqliteQueryJson(
+      `SELECT id, book_id, book_title, book_category, ch_num, title, paper, subject, start_page, end_page, page_count, offline_url, size_mb, primary_micro_topic_id, micro_topic_ids_json, core_summary, key_concepts_json, prelims_facts_json, mains_applications_json, excerpt, SUBSTR(full_text, 1, 24000) AS fullText FROM reference_chapters WHERE id = ${sqlEsc(id)} LIMIT 1`
+    ).catch(() => []);
+    if (rows.length) {
+      return sendJson(res, 200, { ok: true, chapter: rows[0] });
+    }
+    const sarRows = await sqliteQueryJson(
+      `SELECT id, batch, subject, unit_folder, lecture_title, title, kind, date_str, duration, pdf_url, offline_url, micro_topic_id, insights_json FROM sarrthi_resources WHERE id = ${sqlEsc(id)} LIMIT 1`
+    ).catch(() => []);
+    if (sarRows.length) {
+      const r = sarRows[0];
+      let parsed = {};
+      try { parsed = JSON.parse(r.insights_json || '{}'); } catch {}
+      return sendJson(res, 200, {
+        ok: true,
+        resource: { ...r, ...parsed, fullText: parsed.fullText || parsed.excerpt || '' },
+      });
+    }
+    return sendJson(res, 404, { ok: false, error: 'Resource or chapter not found' });
+  }
+
+  if (pathname === '/api/search-knowledge') {
+    const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
+    if (!q) return sendJson(res, 200, { ok: true, chapters: [], sarrthi: [] });
+    const like = sqlEsc('%' + q + '%');
+    const [chapters, sarrthiRows] = await Promise.all([
+      sqliteQueryJson(
+        `SELECT id, book_title, book_category, title, paper, subject, offline_url, primary_micro_topic_id, core_summary FROM reference_chapters WHERE LOWER(title) LIKE ${like} OR LOWER(core_summary) LIKE ${like} OR LOWER(key_concepts_json) LIKE ${like} LIMIT 25`
+      ).catch(() => []),
+      sqliteQueryJson(
+        `SELECT id, batch, subject, unit_folder, lecture_title, title, kind, pdf_url, offline_url, micro_topic_id FROM sarrthi_resources WHERE LOWER(title) LIKE ${like} OR LOWER(lecture_title) LIKE ${like} OR LOWER(insights_json) LIKE ${like} LIMIT 25`
+      ).catch(() => []),
+    ]);
+    return sendJson(res, 200, { ok: true, chapters, sarrthi: sarrthiRows });
   }
 
   if (pathname === '/api/progress') {

@@ -13,9 +13,20 @@ import {
 } from 'lucide-react';
 import { docHref } from '../utils/scheduler';
 
-export function TopicKnowledgePanels({ topic, onDrillPyqs }) {
-  const [innerTab, setInnerTab] = useState('sarrthi');
+export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onInspectSource }) {
+  const [innerTab, setInnerTab] = useState('refbooks');
   if (!topic) return null;
+
+  const refChapters = useMemo(() => {
+    const idSet = new Set(topic.referenceChapters || []);
+    const all = referenceBooks?.chapters || [];
+    return all.filter(
+      (c) => idSet.has(c.id) || c.primaryMicroTopicId === topic.id || (c.microTopicIds || []).includes(topic.id)
+    );
+  }, [topic, referenceBooks]);
+
+  const sarrthiResources = topic.sarrthiResources || [];
+  const alignedLectures = topic.alignedLectures || [];
 
   return (
     <div className="stack">
@@ -50,9 +61,13 @@ export function TopicKnowledgePanels({ topic, onDrillPyqs }) {
 
       {/* Knowledge Source Sub-Tabs */}
       <div className="tabs">
+        <button className={`tab-btn ${innerTab === 'refbooks' ? 'active' : ''}`} onClick={() => setInnerTab('refbooks')}>
+          <BookOpen size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+          Reference Chapters &amp; Insights ({refChapters.length})
+        </button>
         <button className={`tab-btn ${innerTab === 'sarrthi' ? 'active' : ''}`} onClick={() => setInnerTab('sarrthi')}>
           <Video size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-          Course Lecture Notes ({topic.sarrthiTotal})
+          Sarrthi Lectures, Notes &amp; PDFs ({alignedLectures.length + sarrthiResources.length || topic.sarrthiTotal})
         </button>
         <button className={`tab-btn ${innerTab === 'ncert' ? 'active' : ''}`} onClick={() => setInnerTab('ncert')}>
           <BookOpen size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
@@ -60,13 +75,66 @@ export function TopicKnowledgePanels({ topic, onDrillPyqs }) {
         </button>
         <button className={`tab-btn ${innerTab === 'telegram' ? 'active' : ''}`} onClick={() => setInnerTab('telegram')}>
           <MessageSquareText size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-          Topper Telegram & Copies ({(topic.topperTelegramNotes?.length || 0) + (topic.topperCopies?.length || 0)})
+          Topper Telegram &amp; Copies ({(topic.topperTelegramNotes?.length || 0) + (topic.topperCopies?.length || 0)})
         </button>
         <button className={`tab-btn ${innerTab === 'ca' ? 'active' : ''}`} onClick={() => setInnerTab('ca')}>
           <Newspaper size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
           PIB / CA / PT365 ({topic.currentAffairsAndPib?.length || 0})
         </button>
       </div>
+
+      {innerTab === 'refbooks' && (
+        <div className="stack">
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <h4 className="card-title">Indexed Reference Book Chapters &amp; Knowledge Base ({refChapters.length} Split PDFs)</h4>
+                <div className="small muted" style={{ marginTop: 3 }}>
+                  Click Insights &amp; DB Text for summaries, key concepts, Prelims facts, and Mains applications, or open any split chapter PDF directly.
+                </div>
+              </div>
+            </div>
+            {refChapters.length === 0 ? (
+              <p>No split reference chapters mapped directly to this micro-topic yet.</p>
+            ) : (
+              <div className="stack" style={{ gap: 12 }}>
+                {refChapters.map((ch) => (
+                  <div key={ch.id} className="resource-insight-row">
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="pill-row" style={{ marginBottom: 6 }}>
+                        <span className="tag tag-emerald">{ch.bookCategory}</span>
+                        <span className="tag tag-sky">{ch.bookTitle}</span>
+                        <span className="tag mono">Ch. {ch.chNum} · {ch.pageCount} pp · {ch.sizeMB} MB</span>
+                      </div>
+                      <h5 style={{ margin: '0 0 6px', fontSize: 15, color: 'var(--ink)' }}>{ch.title}</h5>
+                      <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: '0 0 8px', color: 'var(--ink-secondary)' }}>
+                        {ch.coreSummary}
+                      </p>
+                      {(ch.keyConcepts || []).length > 0 && (
+                        <div className="pill-row">
+                          {ch.keyConcepts.slice(0, 5).map((kc, kIdx) => (
+                            <span key={kIdx} className="tag" style={{ fontSize: 11 }}>{kc}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flexShrink: 0 }}>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => onInspectSource?.(ch)}>
+                        <Sparkles size={13} /> Insights &amp; DB Text
+                      </button>
+                      {docHref(ch.offlineUrl, ch.portalUrl) && (
+                        <a href={docHref(ch.offlineUrl, ch.portalUrl)} target="_blank" rel="noreferrer" className="btn btn-sm">
+                          <FileText size={13} /> Open Chapter PDF
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {innerTab === 'sarrthi' && (
         <div className="stack">
@@ -84,7 +152,85 @@ export function TopicKnowledgePanels({ topic, onDrillPyqs }) {
                 ))}
               </div>
             )}
-            {(topic.sarrthiUnits || []).length === 0 ? (
+            {(sarrthiResources.length > 0 || alignedLectures.length > 0) && (
+              <div className="stack" style={{ marginBottom: 16 }}>
+                {sarrthiResources.length > 0 && (
+                  <div style={{ border: '1px solid var(--primary-border)', background: 'var(--bg)', borderRadius: 12, padding: '16px 18px' }}>
+                    <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 10, color: 'var(--primary)' }}>
+                      Downloaded &amp; Analyzed Sarrthi PDFs ({sarrthiResources.length} Notes / Handouts / Assignments / PYQs)
+                    </div>
+                    <div className="stack" style={{ gap: 10 }}>
+                      {sarrthiResources.map((sr) => (
+                        <div key={sr.id} className="resource-insight-row" style={{ background: 'var(--surface)' }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div className="pill-row" style={{ marginBottom: 4 }}>
+                              <span className="tag tag-primary">{sr.kind}</span>
+                              <span className="tag">{sr.subject} · {sr.unit}</span>
+                              <span className="tag mono">{sr.pageCount} pp · {sr.sizeMB} MB</span>
+                            </div>
+                            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{sr.title}</div>
+                            {sr.coreSummary && (
+                              <div className="small" style={{ color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.55 }}>
+                                {sr.coreSummary}
+                              </div>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
+                            <button type="button" className="btn btn-primary btn-sm" onClick={() => onInspectSource?.(sr)}>
+                              <Sparkles size={13} /> Insights
+                            </button>
+                            {docHref(sr.offlineUrl, sr.portalUrl) && (
+                              <a href={docHref(sr.offlineUrl, sr.portalUrl)} target="_blank" rel="noreferrer" className="btn btn-sm">
+                                <FileText size={13} /> Open PDF
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {alignedLectures.length > 0 && (
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 12, padding: '16px 18px' }}>
+                    <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 10, color: 'var(--ink)' }}>
+                      Topic-Aligned Video Lectures + Attached Class Notes &amp; Tests ({alignedLectures.length})
+                    </div>
+                    <div className="stack" style={{ gap: 10 }}>
+                      {alignedLectures.map((lec, li) => (
+                        <div key={li} style={{ padding: '12px 14px', background: 'var(--bg)', borderRadius: 10 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                            <div>
+                              <div className="pill-row" style={{ marginBottom: 4 }}>
+                                <span className="tag tag-primary">{lec.subject}</span>
+                                {lec.duration && <span className="tag">{lec.duration}</span>}
+                                {lec.date && <span className="tag">{lec.date}</span>}
+                              </div>
+                              <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{lec.name}</div>
+                            </div>
+                            {lec.url && (
+                              <a href={lec.url} target="_blank" rel="noreferrer" className="btn btn-sm">
+                                Portal <ExternalLink size={12} />
+                              </a>
+                            )}
+                          </div>
+                          {(lec.classNotes || []).length > 0 && (
+                            <div className="source-chip-grid" style={{ marginTop: 8 }}>
+                              {lec.classNotes.map((cn, cni) => (
+                                <button key={cni} type="button" className="tag tag-emerald" style={{ cursor: 'pointer' }} onClick={() => onInspectSource?.(cn)}>
+                                  <FileText size={12} /> {cn.title}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {(topic.sarrthiUnits || []).length === 0 && sarrthiResources.length === 0 ? (
               <p>No course lectures mapped directly yet. Sync live batches in Syllabus, Courses &amp; Vault &rarr; Live Sync to ingest latest notes.</p>
             ) : (
               <div className="stack">
@@ -108,10 +254,21 @@ export function TopicKnowledgePanels({ topic, onDrillPyqs }) {
                             {it.subTopicsCovered && <div className="meta-line">{it.subTopicsCovered}</div>}
                             {it.preRead && <div className="meta-line"><strong>Pre-Read:</strong> {it.preRead} · <strong>Post-Action:</strong> {it.postAction}</div>}
                           </div>
-                          {it.url && (
-                            <a href={it.url} target="_blank" rel="noreferrer" className="btn btn-sm">
-                              Source <ExternalLink size={12} />
-                            </a>
+                          {(it.offlinePdf || it.url) && (
+                            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                              {it.offlinePdf && (
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => onInspectSource?.({ ...it, title: it.name, offlineUrl: it.offlinePdf, portalUrl: it.pdfUrl || it.url })}
+                                >
+                                  Notes &amp; PDF
+                                </button>
+                              )}
+                              <a href={docHref(it.offlinePdf, it.url)} target="_blank" rel="noreferrer" className="btn btn-sm">
+                                Source <ExternalLink size={12} />
+                              </a>
+                            </div>
                           )}
                         </div>
                       ))}
@@ -269,8 +426,10 @@ export function TopicKnowledgePanels({ topic, onDrillPyqs }) {
 
 export default function TopicDiscussionHub({
   discussions,
+  referenceBooks,
   initialTopicId,
   onDrillPyqs,
+  onInspectSource,
 }) {
   const topics = discussions?.topics || [];
   const [paperFilter, setPaperFilter] = useState('All');
@@ -348,7 +507,12 @@ export default function TopicDiscussionHub({
         </div>
       </div>
 
-      <TopicKnowledgePanels topic={activeTopic} onDrillPyqs={onDrillPyqs} />
+      <TopicKnowledgePanels
+        topic={activeTopic}
+        referenceBooks={referenceBooks}
+        onDrillPyqs={onDrillPyqs}
+        onInspectSource={onInspectSource}
+      />
     </div>
   );
 }

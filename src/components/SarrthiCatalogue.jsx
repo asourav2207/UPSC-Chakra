@@ -9,13 +9,18 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
+  Sparkles,
+  BookOpen,
 } from 'lucide-react';
+import { docHref } from '../utils/scheduler';
 
 export default function SarrthiCatalogue({
   sarrthi,
+  referenceBooks,
   state,
   initialSubject,
   onToggleSarrthiItem,
+  onInspectSource,
   onSchedule,
   onDrillPyqs,
 }) {
@@ -46,7 +51,7 @@ export default function SarrthiCatalogue({
         it.subject.toLowerCase().includes(q) ||
         it.unit.toLowerCase().includes(q) ||
         it.microTopicTitle.toLowerCase().includes(q) ||
-        it.subTopicsCovered.toLowerCase().includes(q)
+        (it.subTopicsCovered || it.coreSummary || '').toLowerCase().includes(q)
       );
     });
     if (viewMode === 'sequence') {
@@ -160,21 +165,86 @@ export default function SarrthiCatalogue({
                     {it.kind.includes('Lecture') ? <Video size={15} color="#4f46e5" /> : <FileText size={15} color="#059669" />}
                     {it.name}
                   </h3>
-                  <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 6 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 6 }}>
                     <strong>Syllabus Alignment:</strong> {it.paper} → {it.microTopicTitle}
                   </div>
-                  <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 3 }}>
-                    <strong>Sub-Topics Covered:</strong> {it.subTopicsCovered}
-                  </div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 4 }}>
-                    <strong>Pre-Read:</strong> {it.preRead} · <strong>Post-Read:</strong> {it.postAction}
-                  </div>
+                  {(it.subTopicsCovered || it.coreSummary) && (
+                    <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.55 }}>
+                      <strong>{it.coreSummary ? 'Knowledge Summary:' : 'Sub-Topics Covered:'}</strong> {it.coreSummary || it.subTopicsCovered}
+                    </div>
+                  )}
+                  {(it.preRead || it.postAction) && (
+                    <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 4 }}>
+                      {it.preRead && <><strong>Pre-Read:</strong> {it.preRead} · </>}
+                      {it.postAction && <><strong>Post-Read:</strong> {it.postAction}</>}
+                    </div>
+                  )}
+
+                  {Array.isArray(it.classNotes) && it.classNotes.length > 0 && (
+                    <div className="source-chip-grid" style={{ marginTop: 10 }}>
+                      {it.classNotes.map((cn, ci) => (
+                        <div key={cn.id || ci} className="source-chip">
+                          <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(cn)}>
+                            <FileText size={12} color="#4f46e5" />
+                            <span>{cn.title}</span>
+                          </button>
+                          {docHref(cn.offlineUrl, cn.portalUrl) && (
+                            <a href={docHref(cn.offlineUrl, cn.portalUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {Array.isArray(it.matchingTests) && it.matchingTests.length > 0 && (
+                    <div className="source-chip-grid" style={{ marginTop: 8 }}>
+                      {it.matchingTests.map((mt, mti) => (
+                        <div key={mt.id || mti} className="source-chip source-chip-test">
+                          <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(mt)}>
+                            <span>{mt.title}</span>
+                          </button>
+                          {docHref(mt.offlineUrl, mt.portalUrl) && (
+                            <a href={docHref(mt.offlineUrl, mt.portalUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {Array.isArray(it.matchingRefChapterIds) && it.matchingRefChapterIds.length > 0 && referenceBooks?.chapters && (
+                    <div className="source-chip-grid" style={{ marginTop: 8 }}>
+                      {it.matchingRefChapterIds.slice(0, 4).map((cid) => {
+                        const ch = referenceBooks.chapters.find((c) => c.id === cid);
+                        if (!ch) return null;
+                        return (
+                          <div key={cid} className="source-chip source-chip-ref">
+                            <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(ch)}>
+                              <BookOpen size={12} color="#059669" />
+                              <span>{ch.bookTitle.split('—')[0].trim()} Ch.{ch.chNum}: {ch.title}</span>
+                            </button>
+                            {docHref(ch.offlineUrl, ch.portalUrl) && (
+                              <a href={docHref(ch.offlineUrl, ch.portalUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                   <button className={`btn btn-sm ${done ? 'btn-emerald' : ''}`} onClick={() => onToggleSarrthiItem(k)}>
                     <Check size={14} /> {done ? 'Completed' : 'Mark Done'}
                   </button>
+                  {(it.offlinePdf || it.coreSummary) && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => onInspectSource?.({ ...it, title: it.name, offlineUrl: it.offlinePdf })}
+                    >
+                      <Sparkles size={13} /> Insights
+                    </button>
+                  )}
                   <button
                     className="btn btn-sm"
                     onClick={() => onSchedule(`${it.subject}: ${it.name}`, `sarrthi:${idx}`)}
@@ -184,9 +254,9 @@ export default function SarrthiCatalogue({
                   <button className="btn btn-sm" onClick={() => onDrillPyqs(it.paper, it.microTopicId)}>
                     PYQs
                   </button>
-                  {it.url && (
-                    <a className="btn btn-sm" href={it.url} target="_blank" rel="noopener noreferrer">
-                      Open <ExternalLink size={12} />
+                  {docHref(it.offlinePdf, it.url) && (
+                    <a className="btn btn-sm" href={docHref(it.offlinePdf, it.url)} target="_blank" rel="noopener noreferrer">
+                      {docHref(it.offlinePdf, it.url).startsWith('/offline-library/') ? 'Offline PDF' : 'Open PDF'} <ExternalLink size={12} />
                     </a>
                   )}
                 </div>

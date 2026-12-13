@@ -21,6 +21,7 @@ import {
   dayCapacity,
   daysBetween,
   computeMicroTopicCoverage,
+  docHref,
 } from '../utils/scheduler';
 
 export default function StudyDesk({
@@ -30,12 +31,16 @@ export default function StudyDesk({
   sarrthi,
   syllabus,
   roadmap,
+  referenceBooks,
+  vivekMcqs,
   questionsCount,
   onToggleTask,
   onOpenTaskModal,
   onOpenRebalance,
   onNavigate,
   onScheduleBatchItem,
+  onInspectSource,
+  onJumpToPyq,
 }) {
   const today = todayIST();
   const dow = (new Date(day + 'T12:00Z').getUTCDay() + 6) % 7;
@@ -60,7 +65,7 @@ export default function StudyDesk({
     syllabus.microTopics.reduce((acc, m) => acc + computeMicroTopicCoverage(m, state).overall, 0) /
       Math.max(1, syllabus.microTopics.length)
   );
-  const roadmapDay1 = roadmap?.days?.[0];
+  const activeRoadmapDay = roadmap?.days?.find((d) => d.date === day) || roadmap?.days?.[0];
   const sarrthiPct = Math.round(
     (100 * state.completedSarrthi.length) / Math.max(1, sarrthi?.items?.length || 914)
   );
@@ -386,30 +391,137 @@ export default function StudyDesk({
             </ul>
           </section>
 
-          {roadmapDay1 && (
-            <section className="card" style={{ borderColor: 'var(--primary-border)' }}>
-              <div className="card-header" style={{ marginBottom: 8 }}>
-                <h3 className="card-title">Tomorrow · Topper Day 1 ({roadmapDay1.weekday} 1.5x)</h3>
-                <span className="tag tag-primary">{roadmapDay1.totalMinutes / 60} hrs</span>
-              </div>
-              <p style={{ fontSize: 12.5, marginBottom: 10 }}>{roadmapDay1.phase}</p>
-              <div className="stack" style={{ gap: 6, marginBottom: 12 }}>
-                {(roadmapDay1.slots || []).map((s) => (
-                  <div key={s.slotId} style={{ fontSize: 12.5, padding: '6px 10px', background: 'var(--bg)', borderRadius: 8 }}>
-                    <strong>{s.timeRangeIST}</strong> · {s.subject}
+          {activeRoadmapDay && (() => {
+            const slots = activeRoadmapDay.slots || [];
+            const dayNotes = [];
+            const seenN = new Set();
+            const dayRefs = [];
+            const seenR = new Set();
+            const dayTests = [];
+            const seenT = new Set();
+            for (const s of slots) {
+              for (const n of s.classNotes || []) {
+                if (!seenN.has(n.offlineUrl || n.title)) {
+                  seenN.add(n.offlineUrl || n.title);
+                  dayNotes.push(n);
+                }
+              }
+              for (const r of s.refChapters || []) {
+                if (!seenR.has(r.id)) {
+                  seenR.add(r.id);
+                  dayRefs.push(r);
+                }
+              }
+              for (const t of s.matchingTests || []) {
+                if (!seenT.has(t.offlineUrl || t.title)) {
+                  seenT.add(t.offlineUrl || t.title);
+                  dayTests.push(t);
+                }
+              }
+            }
+            return (
+              <section className="card" style={{ borderColor: 'var(--primary-border)' }}>
+                <div className="card-header" style={{ marginBottom: 10 }}>
+                  <div>
+                    <h3 className="card-title">Day {activeRoadmapDay.dayNum} · Recommended Lecture &amp; Notes Bundle</h3>
+                    <div className="small muted" style={{ marginTop: 3 }}>
+                      Parallel Modules ({activeRoadmapDay.parallelCount || 2}/2 max): {(activeRoadmapDay.activeModules || []).join(' + ')}
+                    </div>
                   </div>
-                ))}
-              </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button className="btn btn-primary btn-sm" onClick={() => onNavigate('Roadmap')}>
-                  Open Hourly Roadmap
-                </button>
-                <button className="btn btn-sm" onClick={() => onNavigate('Studio')}>
-                  Mains QCA Studio
-                </button>
-              </div>
-            </section>
-          )}
+                  <span className="tag tag-primary">{Math.round((activeRoadmapDay.totalMinutes / 60) * 10) / 10} hrs</span>
+                </div>
+
+                <div className="stack" style={{ gap: 8, marginBottom: 14 }}>
+                  {slots.map((s) => (
+                    <div key={s.slotId} style={{ fontSize: 13, padding: '10px 12px', background: 'var(--bg)', borderRadius: 10, borderLeft: `3px solid ${s.barColor || '#4f46e5'}` }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                        <strong>{s.timeRangeIST} · {s.subject}</strong>
+                        <span className="mono small" style={{ color: 'var(--muted)' }}>{s.microTopicId}</span>
+                      </div>
+                      <div style={{ color: 'var(--ink-secondary)', marginTop: 3 }}>{s.title}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {dayNotes.length > 0 && (
+                  <div style={{ marginBottom: 12 }}>
+                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
+                      Attached Class Notes, Handouts &amp; Annotations ({dayNotes.length})
+                    </div>
+                    <div className="pill-row">
+                      {dayNotes.slice(0, 6).map((n, ni) => (
+                        <button
+                          key={n.id || ni}
+                          type="button"
+                          className="tag tag-primary"
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => (onInspectSource ? onInspectSource(n) : window.open(docHref(n.offlineUrl, n.portalUrl), '_blank'))}
+                        >
+                          {n.title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {dayRefs.length > 0 && (
+                  <div style={{ marginBottom: 12 }}>
+                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
+                      Aligned Reference Book Chapters ({dayRefs.length})
+                    </div>
+                    <div className="pill-row">
+                      {dayRefs.slice(0, 6).map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          className="tag tag-emerald"
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => (onInspectSource ? onInspectSource(c) : window.open(c.offlineUrl, '_blank'))}
+                        >
+                          {c.bookTitle.split('—')[0].trim()} · Ch.{c.chNum}: {c.title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {dayTests.length > 0 && (
+                  <div style={{ marginBottom: 12 }}>
+                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
+                      Matched Assignments &amp; PYQ Sheets ({dayTests.length})
+                    </div>
+                    <div className="pill-row">
+                      {dayTests.slice(0, 4).map((t, ti) => (
+                        <button
+                          key={t.id || ti}
+                          type="button"
+                          className="tag tag-amber"
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => (onInspectSource ? onInspectSource(t) : window.open(docHref(t.offlineUrl, t.portalUrl), '_blank'))}
+                        >
+                          {t.title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button className="btn btn-primary btn-sm" onClick={() => onNavigate('Roadmap')}>
+                    Customize Hourly Roadmap
+                  </button>
+                  {activeRoadmapDay.microTopicIds?.[0] && onJumpToPyq && (
+                    <button className="btn btn-sm" onClick={() => onJumpToPyq(activeRoadmapDay.microTopicIds[0])}>
+                      Drill Matched PYQs ({activeRoadmapDay.microTopicIds[0]})
+                    </button>
+                  )}
+                  <button className="btn btn-sm" onClick={() => onNavigate('Studio')}>
+                    Mains QCA Studio
+                  </button>
+                </div>
+              </section>
+            );
+          })()}
         </div>
       </div>
     </div>

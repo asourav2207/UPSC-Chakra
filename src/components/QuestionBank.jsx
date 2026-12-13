@@ -8,11 +8,13 @@ import {
   ChevronDown,
   ChevronUp,
   PenTool,
+  Sparkles,
 } from 'lucide-react';
 import { exportQuestionsCsv } from '../utils/scheduler';
 
 export default function QuestionBank({
   questions,
+  vivekMcqs,
   papers,
   syllabus,
   topicDiscussions,
@@ -23,8 +25,10 @@ export default function QuestionBank({
   onSelectMcqOption,
   onWriteMainsAnswer,
   onOpenDiscussion,
+  onInspectSource,
   onSchedule,
 }) {
+  const [bankMode, setBankMode] = useState('pyqs'); // 'pyqs' | 'vivek' | 'all'
   const [paperFilter, setPaperFilter] = useState(initialPaper || 'All');
   const [yearFilter, setYearFilter] = useState('All');
   const [mtFilter, setMtFilter] = useState(initialMicroTopic || 'All');
@@ -46,11 +50,34 @@ export default function QuestionBank({
   const paperOpts = ['All', 'Prelims GS', 'CSAT', 'GS 1', 'GS 2', 'GS 3', 'GS 4', 'Essay', 'Mains GS-I (1997-2012)', 'Mains GS-II (1997-2012)'];
   const years = Array.from({ length: 30 }, (_, i) => 2026 - i);
   const diffOpts = ['All', 'Easy', 'Moderate', 'Hard', 'Very Hard'];
-  const typeOpts = useMemo(() => ['All', ...Array.from(new Set(questions.map((q) => q.questionType))).sort()], [questions]);
+  const combinedPool = useMemo(() => {
+    const vsRaw = (vivekMcqs?.items || []).map((v) => ({
+      id: v.id,
+      year: 2026,
+      number: v.number,
+      paper: v.paper || 'Prelims GS',
+      subject: v.subject || 'Indian Economy',
+      marks: 2,
+      difficulty: 'Moderate',
+      questionType: 'Vivek Singh 450 MCQ',
+      microTopicId: v.microTopicId || 'PRE-ECO-01',
+      microTopicTitle: `${v.book} · ${v.chapter}`,
+      subSyllabusPoint: v.chapter,
+      question: v.question,
+      options: v.options || [],
+      answer: v.answer || '',
+      explanation: v.explanation || '',
+    }));
+    if (bankMode === 'vivek') return vsRaw;
+    if (bankMode === 'all') return [...questions, ...vsRaw];
+    return questions;
+  }, [questions, vivekMcqs, bankMode]);
+
+  const typeOpts = useMemo(() => ['All', ...Array.from(new Set(combinedPool.map((q) => q.questionType))).sort()], [combinedPool]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return questions
+    return combinedPool
       .filter((item) => {
         if (paperFilter !== 'All' && item.paper !== paperFilter) return false;
         if (yearFilter !== 'All' && String(item.year) !== String(yearFilter)) return false;
@@ -61,12 +88,13 @@ export default function QuestionBank({
         return (
           item.question.toLowerCase().includes(q) ||
           item.subject.toLowerCase().includes(q) ||
-          item.microTopicTitle.toLowerCase().includes(q) ||
-          item.subSyllabusPoint.toLowerCase().includes(q)
+          (item.microTopicTitle || '').toLowerCase().includes(q) ||
+          (item.subSyllabusPoint || '').toLowerCase().includes(q) ||
+          (item.explanation || '').toLowerCase().includes(q)
         );
       })
       .sort((a, b) => b.year - a.year || Number(a.number || 999) - Number(b.number || 999));
-  }, [questions, paperFilter, yearFilter, mtFilter, diffFilter, typeFilter, query]);
+  }, [combinedPool, paperFilter, yearFilter, mtFilter, diffFilter, typeFilter, query]);
 
   const coverageRows = useMemo(() => {
     const rows = [];
@@ -109,7 +137,31 @@ export default function QuestionBank({
           </div>
         </div>
 
-        {/* Filter Controls */}
+        {/* Source Mode Switch + Filter Controls */}
+        <div className="tabs" style={{ marginBottom: 12 }}>
+          <button
+            type="button"
+            className={`tab-btn ${bankMode === 'pyqs' ? 'active' : ''}`}
+            onClick={() => { setBankMode('pyqs'); setLimit(35); }}
+          >
+            UPSC 30-Yr PYQs ({questions.length.toLocaleString()})
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${bankMode === 'vivek' ? 'active' : ''}`}
+            onClick={() => { setBankMode('vivek'); setLimit(35); }}
+          >
+            Vivek Singh 450 Economy MCQs ({vivekMcqs?.items?.length || 0})
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${bankMode === 'all' ? 'active' : ''}`}
+            onClick={() => { setBankMode('all'); setLimit(35); }}
+          >
+            Combined Practice ({(questions.length + (vivekMcqs?.items?.length || 0)).toLocaleString()})
+          </button>
+        </div>
+
         <div className="filter-bar" style={{ marginBottom: 0 }}>
           <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
             <Search size={15} style={{ position: 'absolute', left: 12, top: 11, color: 'var(--muted)' }} />
@@ -233,11 +285,13 @@ export default function QuestionBank({
                   <div className="mcq-option-grid">
                     {q.options.map((opt) => {
                       const isSel = selectedOpt === opt.key;
+                      const isRight = selectedOpt && q.answer && q.answer.toLowerCase() === opt.key.toLowerCase();
+                      const isWrongSel = isSel && q.answer && q.answer.toLowerCase() !== opt.key.toLowerCase();
                       return (
                         <button
                           key={opt.key}
                           type="button"
-                          className={`mcq-option ${isSel ? 'selected' : ''}`}
+                          className={`mcq-option ${isSel ? 'selected' : ''} ${isRight ? 'correct' : ''} ${isWrongSel ? 'wrong' : ''}`}
                           onClick={() => onSelectMcqOption?.(q.id, opt.key)}
                         >
                           <span className="mcq-option-badge">{opt.label}</span>
@@ -246,6 +300,20 @@ export default function QuestionBank({
                       );
                     })}
                   </div>
+                  {(selectedOpt && (q.answer || q.explanation)) && (
+                    <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--border)' }}>
+                      {q.answer && (
+                        <div style={{ fontWeight: 700, fontSize: 13.5, color: selectedOpt.toLowerCase() === q.answer.toLowerCase() ? '#059669' : '#dc2626', marginBottom: 4 }}>
+                          {selectedOpt.toLowerCase() === q.answer.toLowerCase() ? `Correct (${q.answer.toUpperCase()})` : `Selected ${selectedOpt.toUpperCase()} · Correct Answer: ${q.answer.toUpperCase()}`}
+                        </div>
+                      )}
+                      {q.explanation && (
+                        <div style={{ fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink-secondary)' }}>
+                          {q.explanation}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.7, color: 'var(--ink)', whiteSpace: 'pre-line' }}>

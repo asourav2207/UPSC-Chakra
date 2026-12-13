@@ -11,15 +11,17 @@ import {
   ExternalLink,
   Layers,
 } from 'lucide-react';
-import { computeMicroTopicCoverage } from '../utils/scheduler';
+import { computeMicroTopicCoverage, docHref } from '../utils/scheduler';
 
 export default function SyllabusMatrix({
   syllabus,
+  referenceBooks,
   state,
   onToggleMicroTopic,
   onToggleOfficial,
   onTogglePillar,
   onOpenDiscussion,
+  onInspectSource,
   onSchedule,
   onDrillPyqs,
   onOpenSarrthiSubject,
@@ -28,6 +30,20 @@ export default function SyllabusMatrix({
   const [query, setQuery] = useState('');
   const [showOfficial, setShowOfficial] = useState(false);
   const [showOptionals, setShowOptionals] = useState(false);
+  const [expandedRefs, setExpandedRefs] = useState({});
+
+  const refChaptersByMt = useMemo(() => {
+    const map = new Map();
+    for (const ch of referenceBooks?.chapters || []) {
+      const mts = ch.microTopicIds?.length ? ch.microTopicIds : [ch.primaryMicroTopicId];
+      for (const mt of mts) {
+        if (!mt) continue;
+        if (!map.has(mt)) map.set(mt, []);
+        map.get(mt).push(ch);
+      }
+    }
+    return map;
+  }, [referenceBooks]);
 
   const papers = ['All', 'Prelims GS', 'CSAT', 'GS 1', 'GS 2', 'GS 3', 'GS 4', 'Essay'];
 
@@ -208,10 +224,10 @@ export default function SyllabusMatrix({
                 </div>
               </div>
 
-              {/* Exact Reference Book Chapters Checklist */}
+              {/* Exact Reference Book Chapters Checklist & Clickable Split PDFs/Insights */}
               {Array.isArray(m.bookChapters) && m.bookChapters.length > 0 && (
                 <div style={{ marginTop: 14 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 8 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)', marginBottom: 8 }}>
                     Reference Book Chapters to Complete ({cov.chDone}/{cov.chTotal})
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -232,6 +248,59 @@ export default function SyllabusMatrix({
                   </div>
                 </div>
               )}
+
+              {(() => {
+                const mtRefs = refChaptersByMt.get(m.id) || [];
+                if (!mtRefs.length) return null;
+                const isExp = Boolean(expandedRefs[m.id]);
+                const shownRefs = isExp ? mtRefs : mtRefs.slice(0, 6);
+                return (
+                  <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--border)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)' }}>
+                        Clickable Indexed Chapters &amp; Insights ({mtRefs.length} Split PDFs · {m.linkedSarrthiCount || 0} Sarrthi Notes/Lectures)
+                      </div>
+                      {mtRefs.length > 6 && (
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => setExpandedRefs((prev) => ({ ...prev, [m.id]: !prev[m.id] }))}
+                        >
+                          {isExp ? 'Collapse Chapters' : `Show All ${mtRefs.length} Chapters`}
+                        </button>
+                      )}
+                    </div>
+                    <div className="source-chip-grid">
+                      {shownRefs.map((ch) => (
+                        <div key={ch.id} className="source-chip source-chip-ref">
+                          <button
+                            type="button"
+                            className="source-chip-main"
+                            onClick={() => onInspectSource?.(ch)}
+                            title={ch.coreSummary || ch.title}
+                          >
+                            <BookOpen size={13} color="#059669" />
+                            <span>
+                              <strong>{ch.bookTitle.split('—')[0].trim()}</strong> · Ch.{ch.chNum}: {ch.title}
+                            </span>
+                          </button>
+                          {docHref(ch.offlineUrl, ch.portalUrl) && (
+                            <a
+                              href={docHref(ch.offlineUrl, ch.portalUrl)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="source-chip-pdf"
+                              title={`Open PDF (${ch.pageCount} pp)`}
+                            >
+                              PDF
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* 6-Pillar Coverage Tracker */}
               <div style={{ marginTop: 14 }}>

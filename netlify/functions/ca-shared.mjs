@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { getStore } from '@netlify/blobs';
 
 const STORE_NAME = 'upsc-chakra-db';
 const REGION = 'us-east-2';
+const _gzCache = new Map();
 
 export function getDbStore() {
   return getStore({ name: STORE_NAME, region: REGION });
@@ -17,6 +19,21 @@ export function loadBundledJson(relPath, fallback) {
     }
   } catch {
     // ignore read error
+  }
+  return fallback;
+}
+
+export function loadBundledGzipJson(relPath, fallback) {
+  if (_gzCache.has(relPath)) return _gzCache.get(relPath);
+  try {
+    const full = path.join(process.cwd(), 'src', 'data', relPath);
+    if (fs.existsSync(full)) {
+      const parsed = JSON.parse(zlib.gunzipSync(fs.readFileSync(full)).toString('utf8'));
+      _gzCache.set(relPath, parsed);
+      return parsed;
+    }
+  } catch {
+    // ignore decompress/read error
   }
   return fallback;
 }

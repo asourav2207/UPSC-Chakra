@@ -1,342 +1,568 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Check,
-  Clock,
-  BookOpen,
-  ExternalLink,
-  Calendar,
-  Flame,
-  ArrowRightCircle,
-  Search,
-  Sparkles,
+  CheckCircle2, Circle, Calendar, Clock, Sliders, ArrowUp, ArrowDown,
+  FileText, BookOpen, Target, Sparkles, Lock, RotateCcw, ArrowRightLeft, Layers
 } from 'lucide-react';
-import { fmtDate } from '../utils/scheduler';
+import { DEFAULT_PLANNER_CONFIG, MAX_PARALLEL_MODULES } from '../utils/modulePlanner';
+import { docHref } from '../utils/scheduler';
 
 export default function RoadmapView({
   roadmap,
+  catalog = [],
+  plannerConfig,
+  onUpdatePlannerConfig,
   state,
   onToggleSlot,
   onJumpToPyq,
   onTransferMissedDay,
+  onInspectSource,
 }) {
   const days = roadmap?.days || [];
-  const roadmapDone = state.roadmapDone || {};
-
   const [selectedDayNum, setSelectedDayNum] = useState(1);
-  const [phaseFilter, setPhaseFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [showCustomizer, setShowCustomizer] = useState(true);
+  const [guardMsg, setGuardMsg] = useState('');
 
-  const phases = useMemo(
-    () => Array.from(new Set(days.map((d) => d.phase).filter(Boolean))),
-    [days]
-  );
+  const cfg = plannerConfig || DEFAULT_PLANNER_CONFIG;
+  const activeModules = (cfg.activeModules || []).slice(0, MAX_PARALLEL_MODULES);
+  const moduleQueue = cfg.moduleQueue || catalog.map((m) => m.id);
+  const doneMap = state?.roadmapDone || {};
 
   const filteredDays = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return days.filter((d) => {
-      if (phaseFilter !== 'ALL' && d.phase !== phaseFilter) return false;
-      if (!q) return true;
-      return (
-        String(d.dayNum).includes(q) ||
-        d.date.includes(q) ||
-        d.phase.toLowerCase().includes(q) ||
-        (d.slots || []).some(
-          (s) =>
-            s.title.toLowerCase().includes(q) ||
-            s.subject.toLowerCase().includes(q) ||
-            (s.bookChapters || []).some((ch) => ch.toLowerCase().includes(q))
-        )
-      );
-    });
-  }, [days, phaseFilter, search]);
+    if (!q) return days;
+    return days.filter((d) =>
+      (d.activeModules || []).some((m) => m.toLowerCase().includes(q)) ||
+      (d.slots || []).some((s) =>
+        `${s.subject} ${s.title} ${s.unitDetail || ''} ${(s.classNotes || []).map((n) => n.title).join(' ')} ${(s.refChapters || []).map((c) => `${c.bookTitle} ${c.title}`).join(' ')}`
+          .toLowerCase()
+          .includes(q)
+      )
+    );
+  }, [days, search]);
 
   const activeDay = useMemo(() => {
     return (
       filteredDays.find((d) => d.dayNum === selectedDayNum) ||
-      days.find((d) => d.dayNum === selectedDayNum) ||
       filteredDays[0] ||
-      days[0]
+      days[0] ||
+      null
     );
-  }, [days, filteredDays, selectedDayNum]);
+  }, [filteredDays, days, selectedDayNum]);
 
-  const stats = useMemo(() => {
-    let totalSlots = 0;
-    let completedSlots = 0;
-    let totalHours = 0;
-    let doneHours = 0;
+  const modMap = useMemo(() => new Map(catalog.map((m) => [m.id, m])), [catalog]);
+
+  const handleToggleActiveModule = (modId) => {
+    setGuardMsg('');
+    const current = [...activeModules];
+    if (current.includes(modId)) {
+      if (current.length <= 1) {
+        setGuardMsg('At least 1 active module is required.');
+        return;
+      }
+      const next = current.filter((x) => x !== modId);
+      onUpdatePlannerConfig?.({ ...cfg, activeModules: next });
+      return;
+    }
+    if (current.length >= MAX_PARALLEL_MODULES) {
+      setGuardMsg(`Hard limit reached (Max ${MAX_PARALLEL_MODULES} parallel modules). Uncheck one active module or use the queue below.`);
+      return;
+    }
+    const next = [...current, modId].slice(0, MAX_PARALLEL_MODULES);
+    const nextQueue = [modId, ...moduleQueue.filter((q) => q !== modId)];
+    onUpdatePlannerConfig?.({ ...cfg, activeModules: next, moduleQueue: nextQueue });
+  };
+
+  const handleMoveQueue = (idx, dir) => {
+    const swapIdx = idx + dir;
+    if (swapIdx < 0 || swapIdx >= moduleQueue.length) return;
+    const nextQ = [...moduleQueue];
+    [nextQ[idx], nextQ[swapIdx]] = [nextQ[swapIdx], nextQ[idx]];
+    onUpdatePlannerConfig?.({ ...cfg, moduleQueue: nextQ });
+  };
+
+  const handleBreakupChange = (kind, field, val) => {
+    const num = Math.max(15, Math.min(360, Number(val) || 60));
+    onUpdatePlannerConfig?.({
+      ...cfg,
+      [kind]: {
+        ...cfg[kind],
+        [field]: num,
+      },
+    });
+  };
+
+  const completedTotal = useMemo(() => {
+    let done = 0;
+    let total = 0;
     for (const d of days) {
       for (const s of d.slots || []) {
-        totalSlots += 1;
-        totalHours += (s.durationMin || 0) / 60;
-        if (roadmapDone[s.slotId]) {
-          completedSlots += 1;
-          doneHours += (s.durationMin || 0) / 60;
-        }
+        total++;
+        if (doneMap[s.slotId]) done++;
       }
     }
-    return {
-      totalSlots,
-      completedSlots,
-      pct: totalSlots ? Math.round((completedSlots / totalSlots) * 100) : 0,
-      totalHours: Math.round(totalHours),
-      doneHours: Number(doneHours.toFixed(1)),
-    };
-  }, [days, roadmapDone]);
-
-  const activeDayDoneCount = useMemo(() => {
-    if (!activeDay) return 0;
-    return (activeDay.slots || []).filter((s) => roadmapDone[s.slotId]).length;
-  }, [activeDay, roadmapDone]);
-
-  if (!activeDay) return null;
-
-  const weekStartIdx = Math.max(0, Math.floor((activeDay.dayNum - 1) / 7) * 7);
-  const weekDays = days.slice(weekStartIdx, weekStartIdx + 7);
+    return { done, total };
+  }, [days, doneMap]);
 
   return (
-    <div className="stack">
-      <div className="hero-card">
-        <div className="hero-eyebrow">
-          Topper Strategy Hourly Blueprint · Independent of Batch Timetable
-        </div>
-        <h2 className="hero-title">
-          Day 1 Starts Tomorrow ({fmtDate(roadmap.startDate, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}) · {roadmap.totalDays}-Day Dual-Subject Cycle
-        </h2>
-        <div className="hero-meta">
-          <strong>Weekday Rule:</strong> {roadmap.weekdayRule} &nbsp;·&nbsp;{' '}
-          <strong>Weekend Multiplier:</strong> {roadmap.weekendRule}
-        </div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span className="tag" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', borderColor: 'rgba(255,255,255,0.22)' }}>
-            {stats.completedSlots} / {stats.totalSlots} Hourly Blocks Done ({stats.pct}%)
-          </span>
-          <span className="tag" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', borderColor: 'rgba(255,255,255,0.22)' }}>
-            {stats.doneHours}h / {stats.totalHours}h Completed
-          </span>
-          <button
-            className="btn btn-sm"
-            style={{ background: '#fff', color: '#312e81', borderColor: '#fff' }}
-            onClick={() => setSelectedDayNum(1)}
-          >
-            Jump to Day 1 (Tomorrow)
-          </button>
-        </div>
-      </div>
-
-      {/* Filters & Jump Controls */}
-      <div className="card">
-        <div className="filter-bar" style={{ marginBottom: 14 }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
-            <Search size={15} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--muted)' }} />
-            <input
-              className="input"
-              style={{ width: '100%', paddingLeft: 34 }}
-              placeholder="Search Day #, Subject, Laxmikanth chapter, Spectrum chapter..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <select
-            className="select"
-            value={phaseFilter}
-            onChange={(e) => {
-              setPhaseFilter(e.target.value);
-              const first = days.find((d) => e.target.value === 'ALL' || d.phase === e.target.value);
-              if (first) setSelectedDayNum(first.dayNum);
-            }}
-          >
-            <option value="ALL">All Topper Phases ({days.length} Days)</option>
-            {phases.map((p) => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
-          <select
-            className="select"
-            value={activeDay.dayNum}
-            onChange={(e) => setSelectedDayNum(Number(e.target.value))}
-          >
-            {filteredDays.map((d) => (
-              <option key={d.dayNum} value={d.dayNum}>
-                Day {d.dayNum} · {fmtDate(d.date, { month: 'short', day: 'numeric' })} ({d.weekday}) {d.isWeekend ? '· 1.5x' : ''}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* 7-Day Week Ribbon */}
-        <div className="week-strip" style={{ marginBottom: 0 }}>
-          {weekDays.map((d) => {
-            const doneSlots = (d.slots || []).filter((s) => roadmapDone[s.slotId]).length;
-            const totalSlots = (d.slots || []).length;
-            const allDone = totalSlots > 0 && doneSlots === totalSlots;
-            return (
-              <button
-                key={d.dayNum}
-                className={`day-pill ${activeDay.dayNum === d.dayNum ? 'active' : ''}`}
-                onClick={() => setSelectedDayNum(d.dayNum)}
-              >
-                <span className="wd">
-                  D{d.dayNum} · {d.weekday} {d.isWeekend ? '1.5x' : ''}
-                </span>
-                <span className="dt">{fmtDate(d.date, { day: 'numeric', month: 'short' })}</span>
-                <span style={{ fontSize: 11, opacity: 0.85 }}>
-                  {Math.round(d.totalMinutes / 60)}h · {doneSlots}/{totalSlots}
-                </span>
-                {allDone && <span className="dot" />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Selected Day Hourly Activity Bar & Breakdown */}
+    <div className="section-stack">
+      {/* Top Summary & Actions */}
       <div className="card">
         <div className="card-header">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-              <span className="tag tag-primary">Day {activeDay.dayNum}</span>
-              <span className={`tag ${activeDay.isWeekend ? 'tag-amber' : 'tag-sky'}`}>
-                {activeDay.weekday} · {activeDay.isWeekend ? 'Weekend 1.5x (4.5h Lecture + 1.5h Ref Book & PYQ)' : 'Weekday (3h Lecture + 1h Ref Book & PYQ)'}
-              </span>
-              <span className="tag tag-emerald">
-                {activeDayDoneCount}/{(activeDay.slots || []).length} Completed
-              </span>
+            <div className="card-title">
+              <Calendar size={19} color="#4f46e5" /> Customizable Topper Roadmap · Daily Lecture-Aligned Execution
             </div>
-            <h3 style={{ fontSize: 19, fontWeight: 800, marginTop: 6 }}>
-              {fmtDate(activeDay.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} — {activeDay.phase}
-            </h3>
+            <div className="small muted" style={{ marginTop: 4 }}>
+              Starts <strong>{cfg.startDate}</strong> at <strong>{cfg.startTimeIST} IST</strong> · Strict Rule: <strong>≤ 2 Modules Running Parallelly</strong> · {completedTotal.done}/{completedTotal.total} hourly blocks done
+            </div>
           </div>
-          <button
-            className="btn btn-warn btn-sm"
-            onClick={() => onTransferMissedDay?.(activeDay)}
-            title="Transfer pending slots from this day to Study Planner backlog"
-          >
-            <ArrowRightCircle size={14} /> Transfer Missed Slots to Backlog
-          </button>
-        </div>
-
-        {/* Multi-segment Proportional Activity Bar */}
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>
-            <span>
-              Hourly Activity Split ({activeDay.lectureMinutes}m Lectures + {activeDay.refMinutes}m Reference Book & PYQ ={' '}
-              <strong>{activeDay.totalMinutes} mins / {(activeDay.totalMinutes / 60).toFixed(0)} hrs</strong>)
-            </span>
-            <span>
-              {Math.round((activeDayDoneCount / Math.max(1, (activeDay.slots || []).length)) * 100)}% Done
-            </span>
-          </div>
-          <div className="activity-bar-wrap">
-            {(activeDay.slots || []).map((slot) => {
-              const isDone = Boolean(roadmapDone[slot.slotId]);
-              const pctWidth = ((slot.durationMin || 60) / Math.max(1, activeDay.totalMinutes)) * 100;
-              return (
-                <div
-                  key={slot.slotId}
-                  className="activity-seg"
-                  style={{
-                    width: `${pctWidth}%`,
-                    background: isDone ? '#10b981' : slot.barColor || '#4f46e5',
-                    opacity: isDone ? 1 : 0.78,
-                  }}
-                  title={`${slot.timeRangeIST} · ${slot.subject} (${slot.durationMin}m)`}
-                />
-              );
-            })}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <input
+              className="input"
+              style={{ width: 250 }}
+              placeholder="Search lecture, notes, book chapter..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <button
+              type="button"
+              className={`btn ${showCustomizer ? 'btn-primary' : ''}`}
+              onClick={() => setShowCustomizer((v) => !v)}
+            >
+              <Sliders size={15} /> {showCustomizer ? 'Hide Breakup Customizer' : 'Customize Modules & Breakup'}
+            </button>
           </div>
         </div>
 
-        {/* Hour-by-Hour Cards */}
-        <div className="stack">
-          {(activeDay.slots || []).map((slot) => {
-            const done = Boolean(roadmapDone[slot.slotId]);
-            const isInternalPyq = String(slot.linkUrl || '').startsWith('#pyq:');
-            return (
-              <div key={slot.slotId} className={`timeline-slot ${done ? 'done' : ''}`}>
-                <div className="row-left">
-                  <button
-                    className={`check-btn ${done ? 'done' : ''}`}
-                    onClick={() => onToggleSlot(slot.slotId)}
-                    aria-label={`Mark ${slot.slotId} complete`}
-                  >
-                    {done && <Check size={14} />}
-                  </button>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
-                      <span
-                        className="tag"
-                        style={{
-                          background: `${slot.barColor || '#4f46e5'}18`,
-                          color: slot.barColor || '#4f46e5',
-                          borderColor: `${slot.barColor || '#4f46e5'}44`,
-                        }}
-                      >
-                        <Clock size={12} /> {slot.timeRangeIST} ({slot.durationMin}m)
-                      </span>
-                      <span className="tag">{slot.hourLabel}</span>
-                      <span className="tag tag-sky">{slot.subject}</span>
-                      <span className="tag">{slot.microTopicId}</span>
-                    </div>
+        <div className="pill-row" style={{ marginTop: 14 }}>
+          <span className="tag tag-emerald">
+            <Lock size={12} /> Max {MAX_PARALLEL_MODULES} Parallel Modules Enforced
+          </span>
+          <span className="tag tag-primary">Active Now: {activeModules.join(' + ')}</span>
+          <span className="tag tag-sky">Weekday: {roadmap?.weekdayRule}</span>
+          <span className="tag tag-amber">Weekend: {roadmap?.weekendRule}</span>
+        </div>
+      </div>
 
-                    <div className={`task-title ${done ? 'done' : ''}`} style={{ fontSize: 15 }}>
-                      {slot.title}
-                    </div>
+      {/* Customizable Module & Hourly Breakup Builder */}
+      {showCustomizer && onUpdatePlannerConfig && (
+        <div className="card planner-customizer">
+          <div className="card-header" style={{ marginBottom: 18 }}>
+            <div>
+              <div className="card-title">
+                <Sliders size={18} color="#4f46e5" /> Parallel Module Selector &amp; Hourly Breakup Settings
+              </div>
+              <div className="small muted" style={{ marginTop: 3 }}>
+                Select 1 or 2 parallel modules below. Remaining modules auto-queue in your chosen order as soon as an active module finishes.
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                setGuardMsg('');
+                onUpdatePlannerConfig(DEFAULT_PLANNER_CONFIG);
+              }}
+            >
+              <RotateCcw size={13} /> Reset Default Breakup
+            </button>
+          </div>
 
-                    {Array.isArray(slot.bookChapters) && slot.bookChapters.length > 0 && (
-                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                        {slot.bookChapters.map((ch, idx) => (
-                          <span key={idx} className="tag tag-emerald">
-                            <BookOpen size={12} /> {ch}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
+          {guardMsg && (
+            <div className="guard-banner">
+              <Lock size={15} /> {guardMsg}
+            </div>
+          )}
 
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                  {isInternalPyq ? (
+          <div className="grid-2" style={{ gap: 22 }}>
+            {/* Column 1: Active Parallel Modules (<=2) + Queue */}
+            <div className="planner-box">
+              <div className="planner-box-title">
+                1. Active Parallel Modules ({activeModules.length}/{MAX_PARALLEL_MODULES} Selected)
+              </div>
+              <div className="module-grid-picker">
+                {catalog.map((m) => {
+                  const isActive = activeModules.includes(m.id);
+                  const disabledAdd = !isActive && activeModules.length >= MAX_PARALLEL_MODULES;
+                  return (
                     <button
-                      className="btn btn-sm btn-primary"
-                      onClick={() => onJumpToPyq(slot.linkUrl.replace('#pyq:', ''))}
+                      key={m.id}
+                      type="button"
+                      className={`module-pick-btn ${isActive ? 'active' : ''} ${disabledAdd ? 'locked' : ''}`}
+                      onClick={() => handleToggleActiveModule(m.id)}
                     >
-                      <Flame size={14} /> {slot.linkLabel || 'Practice PYQs'}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                        <span style={{ fontWeight: 700, fontSize: 13 }}>{m.label}</span>
+                        <span className={`tag ${isActive ? 'tag-primary' : ''}`} style={{ fontSize: 11 }}>
+                          {isActive ? `Slot ${activeModules.indexOf(m.id) + 1}` : `${m.totalUnits} units`}
+                        </span>
+                      </div>
+                      <span className="small muted">{m.category} · {m.notesCount} aligned PDFs/chapters</span>
                     </button>
-                  ) : slot.linkUrl ? (
-                    <a
-                      href={slot.linkUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-sm"
-                    >
-                      <ExternalLink size={14} /> {slot.linkLabel || 'Open Resource'}
-                    </a>
-                  ) : null}
+                  );
+                })}
+              </div>
+
+              <div className="planner-box-title" style={{ marginTop: 20 }}>
+                2. Upcoming Module Queue Order ({moduleQueue.length} Modules)
+              </div>
+              <div className="queue-list">
+                {moduleQueue.slice(0, 10).map((modId, idx) => {
+                  const mod = modMap.get(modId);
+                  const isRunning = activeModules.includes(modId);
+                  return (
+                    <div key={modId} className="queue-row">
+                      <span className="mono small" style={{ width: 24, color: 'var(--muted)' }}>#{idx + 1}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--ink)' }}>
+                          {mod?.label || modId}
+                        </div>
+                        <div className="small muted">
+                          {isRunning ? 'Currently Running Parallel' : `${mod?.totalUnits || 0} sessions queued`}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <button type="button" className="btn btn-sm" onClick={() => handleMoveQueue(idx, -1)} disabled={idx === 0} title="Move Earlier">
+                          <ArrowUp size={13} />
+                        </button>
+                        <button type="button" className="btn btn-sm" onClick={() => handleMoveQueue(idx, 1)} disabled={idx === moduleQueue.length - 1} title="Move Later">
+                          <ArrowDown size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Column 2: Daily Hourly Breakup Config */}
+            <div className="planner-box">
+              <div className="planner-box-title">
+                3. Daily Schedule &amp; Hourly Minutes Breakup
+              </div>
+
+              <div className="grid-2" style={{ gap: 12, marginBottom: 16 }}>
+                <label className="form-field" style={{ marginBottom: 0 }}>
+                  Start Date
+                  <input
+                    type="date"
+                    className="input"
+                    value={cfg.startDate}
+                    onChange={(e) => onUpdatePlannerConfig({ ...cfg, startDate: e.target.value })}
+                  />
+                </label>
+                <label className="form-field" style={{ marginBottom: 0 }}>
+                  Daily Start Time (IST)
+                  <input
+                    type="time"
+                    className="input"
+                    value={cfg.startTimeIST}
+                    onChange={(e) => onUpdatePlannerConfig({ ...cfg, startTimeIST: e.target.value })}
+                  />
+                </label>
+              </div>
+
+              <div className="breakup-subcard">
+                <div className="breakup-subcard-head">
+                  <span>Weekday Allocation (Mon–Fri)</span>
+                  <span className="tag tag-sky">
+                    Total {Number(cfg.weekdayBreakup.mod1LectureMin) + (activeModules.length > 1 ? Number(cfg.weekdayBreakup.mod2LectureMin) : 0) + Number(cfg.weekdayBreakup.notesRefMin) + Number(cfg.weekdayBreakup.testPyqMin)} min/day
+                  </span>
+                </div>
+                <div className="grid-2" style={{ gap: 10 }}>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Slot 1 Lecture (min)
+                    <input type="number" min="30" max="240" step="15" className="input"
+                      value={cfg.weekdayBreakup.mod1LectureMin}
+                      onChange={(e) => handleBreakupChange('weekdayBreakup', 'mod1LectureMin', e.target.value)} />
+                  </label>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Slot 2 Lecture (min)
+                    <input type="number" min="30" max="240" step="15" className="input"
+                      disabled={activeModules.length < 2}
+                      value={cfg.weekdayBreakup.mod2LectureMin}
+                      onChange={(e) => handleBreakupChange('weekdayBreakup', 'mod2LectureMin', e.target.value)} />
+                  </label>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Notes &amp; Ref Books (min)
+                    <input type="number" min="20" max="180" step="15" className="input"
+                      value={cfg.weekdayBreakup.notesRefMin}
+                      onChange={(e) => handleBreakupChange('weekdayBreakup', 'notesRefMin', e.target.value)} />
+                  </label>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Aligned Tests &amp; PYQs (min)
+                    <input type="number" min="15" max="180" step="15" className="input"
+                      value={cfg.weekdayBreakup.testPyqMin}
+                      onChange={(e) => handleBreakupChange('weekdayBreakup', 'testPyqMin', e.target.value)} />
+                  </label>
                 </div>
               </div>
+
+              <div className="breakup-subcard" style={{ marginTop: 14 }}>
+                <div className="breakup-subcard-head">
+                  <span>Weekend Intensive (Sat–Sun)</span>
+                  <span className="tag tag-amber">
+                    Total {Number(cfg.weekendBreakup.mod1LectureMin) + (activeModules.length > 1 ? Number(cfg.weekendBreakup.mod2LectureMin) : 0) + Number(cfg.weekendBreakup.notesRefMin) + Number(cfg.weekendBreakup.testPyqMin)} min/day
+                  </span>
+                </div>
+                <div className="grid-2" style={{ gap: 10 }}>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Slot 1 Lecture (min)
+                    <input type="number" min="30" max="240" step="15" className="input"
+                      value={cfg.weekendBreakup.mod1LectureMin}
+                      onChange={(e) => handleBreakupChange('weekendBreakup', 'mod1LectureMin', e.target.value)} />
+                  </label>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Slot 2 Lecture (min)
+                    <input type="number" min="30" max="240" step="15" className="input"
+                      disabled={activeModules.length < 2}
+                      value={cfg.weekendBreakup.mod2LectureMin}
+                      onChange={(e) => handleBreakupChange('weekendBreakup', 'mod2LectureMin', e.target.value)} />
+                  </label>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Notes &amp; Ref Books (min)
+                    <input type="number" min="20" max="180" step="15" className="input"
+                      value={cfg.weekendBreakup.notesRefMin}
+                      onChange={(e) => handleBreakupChange('weekendBreakup', 'notesRefMin', e.target.value)} />
+                  </label>
+                  <label className="form-field" style={{ marginBottom: 0 }}>
+                    Aligned Tests &amp; PYQs (min)
+                    <input type="number" min="15" max="180" step="15" className="input"
+                      value={cfg.weekendBreakup.testPyqMin}
+                      onChange={(e) => handleBreakupChange('weekendBreakup', 'testPyqMin', e.target.value)} />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Horizontal Day Selector Strip */}
+      <div className="card" style={{ padding: '16px 22px' }}>
+        <div className="day-strip">
+          {filteredDays.slice(0, 60).map((d) => {
+            const isSel = activeDay?.dayNum === d.dayNum;
+            const dDone = (d.slots || []).filter((s) => doneMap[s.slotId]).length;
+            const dTot = (d.slots || []).length;
+            return (
+              <button
+                key={d.dayNum}
+                type="button"
+                className={`day-pill ${isSel ? 'active' : ''}`}
+                onClick={() => setSelectedDayNum(d.dayNum)}
+                style={{ minWidth: 86 }}
+              >
+                <span className="wd">Day {d.dayNum} · {d.weekday}</span>
+                <span className="dt">{d.date.slice(5)}</span>
+                <span style={{ fontSize: 10.5, opacity: 0.85 }}>{dDone}/{dTot}</span>
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Matching Days Search Results Quick Grid (if searching) */}
-      {(search.trim() || phaseFilter !== 'ALL') && (
+      {/* Selected Day Execution Timeline with 100% Aligned Notes, Ref Books & Tests */}
+      {activeDay && (
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">
-              <Sparkles size={17} /> Matching Schedule Days ({filteredDays.length})
-            </h3>
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {filteredDays.slice(0, 36).map((d) => (
-              <button
-                key={d.dayNum}
-                className={`btn btn-sm ${d.dayNum === activeDay.dayNum ? 'btn-primary' : ''}`}
-                onClick={() => setSelectedDayNum(d.dayNum)}
-              >
-                Day {d.dayNum} · {fmtDate(d.date, { month: 'short', day: 'numeric' })} ({d.weekday})
+            <div>
+              <div className="card-title">
+                <Clock size={18} color="#4f46e5" /> Day {activeDay.dayNum} ({activeDay.date}, {activeDay.weekday}) — {activeDay.totalMinutes} mins ({Math.round((activeDay.totalMinutes / 60) * 10) / 10}h)
+              </div>
+              <div className="pill-row" style={{ marginTop: 8 }}>
+                <span className="tag tag-primary">
+                  Active Parallel ({activeDay.parallelCount}/{MAX_PARALLEL_MODULES}): {(activeDay.activeModules || []).join(' + ')}
+                </span>
+                {(activeDay.microTopicIds || []).map((mt) => (
+                  <button key={mt} type="button" className="tag tag-amber mono" style={{ cursor: 'pointer' }} onClick={() => onJumpToPyq?.(mt)}>
+                    {mt} · Jump PYQs
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn btn-sm" onClick={() => onTransferMissedDay?.(activeDay)}>
+                <ArrowRightLeft size={14} /> Move Unfinished to Tasks
               </button>
-            ))}
+            </div>
+          </div>
+
+          <div className="section-stack" style={{ marginTop: 16 }}>
+            {(activeDay.slots || []).map((slot) => {
+              const isDone = Boolean(doneMap[slot.slotId]);
+              const classNotes = slot.classNotes || [];
+              const refChapters = slot.refChapters || [];
+              const matchingTests = slot.matchingTests || [];
+
+              return (
+                <div
+                  key={slot.slotId}
+                  className={`roadmap-slot-card ${isDone ? 'done' : ''}`}
+                  style={{ borderLeft: `4px solid ${slot.barColor || '#4f46e5'}` }}
+                >
+                  <div className="roadmap-slot-head">
+                    <button
+                      type="button"
+                      className={`task-check ${isDone ? 'done' : ''}`}
+                      onClick={() => onToggleSlot?.(slot.slotId)}
+                      title="Mark hourly block complete"
+                    >
+                      {isDone ? <CheckCircle2 size={16} color="#fff" /> : <Circle size={15} color="#94a3b8" />}
+                    </button>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="pill-row" style={{ marginBottom: 6 }}>
+                        <span className="tag mono">{slot.timeRangeIST} ({slot.durationMin}m)</span>
+                        <span className="tag tag-primary">{slot.hourLabel}</span>
+                        <span className="tag">{slot.kind}</span>
+                        {slot.microTopicId && <span className="tag tag-amber mono">{slot.microTopicId}</span>}
+                      </div>
+                      <h4 style={{ margin: '4px 0', fontSize: 16, lineHeight: 1.4, color: 'var(--ink)' }}>
+                        {slot.title}
+                      </h4>
+                      {slot.unitDetail && (
+                        <div className="small muted">{slot.unitDetail}</div>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
+                      {slot.linkUrl && (
+                        <a
+                          href={slot.linkUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-sm btn-primary"
+                        >
+                          {slot.linkLabel || 'Open Lecture'}
+                        </a>
+                      )}
+                      {slot.microTopicId && (
+                        <button type="button" className="btn btn-sm" onClick={() => onJumpToPyq?.(slot.microTopicId)}>
+                          <Target size={13} /> PYQs
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Attached Sarrthi Class Notes / Handouts / Annotations PDFs */}
+                  {classNotes.length > 0 && (
+                    <div className="slot-resource-block">
+                      <div className="slot-resource-heading">
+                        <FileText size={14} color="#4f46e5" /> Attached Class Notes, Handouts &amp; Annotations ({classNotes.length})
+                      </div>
+                      <div className="source-chip-grid">
+                        {classNotes.map((n, ni) => (
+                          <div key={n.id || ni} className="source-chip">
+                            <button
+                              type="button"
+                              className="source-chip-main"
+                              onClick={() => onInspectSource?.(n)}
+                              title={n.coreSummary || n.title}
+                            >
+                              <Sparkles size={13} color="#4f46e5" />
+                              <span>{n.title}</span>
+                              {n.pageCount ? <span className="small muted">({n.pageCount}p)</span> : null}
+                            </button>
+                            {docHref(n.offlineUrl, n.portalUrl) && (
+                              <a
+                                href={docHref(n.offlineUrl, n.portalUrl)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="source-chip-pdf"
+                                title="Open PDF directly"
+                              >
+                                PDF
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Attached Split Reference Book Chapters */}
+                  {refChapters.length > 0 && (
+                    <div className="slot-resource-block">
+                      <div className="slot-resource-heading">
+                        <BookOpen size={14} color="#059669" /> Aligned Split Reference Book Chapters &amp; Insights ({refChapters.length})
+                      </div>
+                      <div className="source-chip-grid">
+                        {refChapters.map((c) => (
+                          <div key={c.id} className="source-chip source-chip-ref">
+                            <button
+                              type="button"
+                              className="source-chip-main"
+                              onClick={() => onInspectSource?.(c)}
+                              title={c.coreSummary || c.title}
+                            >
+                              <Layers size={13} color="#059669" />
+                              <span>
+                                <strong>{c.bookTitle.split('—')[0].trim()}</strong> · Ch.{c.chNum}: {c.title}
+                              </span>
+                            </button>
+                            {docHref(c.offlineUrl, c.portalUrl) && (
+                              <a
+                                href={docHref(c.offlineUrl, c.portalUrl)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="source-chip-pdf"
+                                title="Open split chapter PDF"
+                              >
+                                PDF
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Attached Matching Assignments / PYQ PDFs / Tests */}
+                  {(matchingTests.length > 0 || (slot.vivekMcqSampleIds || []).length > 0) && (
+                    <div className="slot-resource-block">
+                      <div className="slot-resource-heading">
+                        <Target size={14} color="#d97706" /> Aligned Sarrthi Assignments, PYQ Sheets &amp; Tests
+                      </div>
+                      <div className="source-chip-grid">
+                        {matchingTests.map((t, ti) => (
+                          <div key={t.id || ti} className="source-chip source-chip-test">
+                            <button
+                              type="button"
+                              className="source-chip-main"
+                              onClick={() => onInspectSource?.(t)}
+                            >
+                              <Target size={13} color="#d97706" />
+                              <span>{t.title}</span>
+                            </button>
+                            {docHref(t.offlineUrl, t.portalUrl) && (
+                              <a
+                                href={docHref(t.offlineUrl, t.portalUrl)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="source-chip-pdf"
+                              >
+                                PDF
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                        {(slot.vivekMcqSampleIds || []).length > 0 && (
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => onJumpToPyq?.(slot.microTopicId)}
+                          >
+                            Vivek Singh 450 Economy MCQs ({slot.vivekMcqSampleIds.length} aligned) →
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

@@ -130,6 +130,21 @@ async function cmdDailyDigest(flags) {
     .flatMap((tb) => tb.topperTelegramNotes || [])
     .slice(0, 4);
 
+  const slotNotes = (dayObj.slots || [])
+    .flatMap((s) => s.classNotes || [])
+    .filter((n, i, arr) => arr.findIndex((x) => (x.offlineUrl || x.title) === (n.offlineUrl || n.title)) === i)
+    .slice(0, 8);
+
+  const slotRefChapters = (dayObj.slots || [])
+    .flatMap((s) => s.refChapters || [])
+    .filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i)
+    .slice(0, 8);
+
+  const slotTests = (dayObj.slots || [])
+    .flatMap((s) => s.matchingTests || [])
+    .filter((t, i, arr) => arr.findIndex((x) => (x.offlineUrl || x.title) === (t.offlineUrl || t.title)) === i)
+    .slice(0, 6);
+
   const forecasts2027 = (analytics.predictions2027 || []).slice(0, 4);
 
   if (flags.html) {
@@ -141,10 +156,12 @@ async function cmdDailyDigest(flags) {
         <td style="padding:10px 12px;border:1px solid #e2e8f0;">
           <div style="font-weight:700;color:#0f172a;">${escapeHtml(s.subject)} (${escapeHtml(s.microTopicId)})</div>
           <div style="font-size:13px;color:#334155;margin-top:3px;">${escapeHtml(s.title)}</div>
+          ${(s.classNotes || []).length ? `<div style="font-size:12px;color:#4f46e5;margin-top:5px;"><strong>Class Notes/Handouts:</strong> ${escapeHtml(s.classNotes.slice(0, 3).map((n) => n.title).join(' | '))}</div>` : ''}
+          ${(s.refChapters || []).length ? `<div style="font-size:12px;color:#065f46;margin-top:4px;"><strong>Ref Chapters:</strong> ${escapeHtml(s.refChapters.slice(0, 3).map((c) => `${c.bookTitle.split('—')[0].trim()} Ch.${c.chNum}: ${c.title}`).join(' | '))}</div>` : ''}
           ${(s.bookChapters || []).length ? `<div style="font-size:12px;color:#065f46;margin-top:5px;"><strong>Books:</strong> ${escapeHtml(s.bookChapters.join(' | '))}</div>` : ''}
         </td>
         <td style="padding:10px 12px;border:1px solid #e2e8f0;white-space:nowrap;">
-          <a href="${escapeHtml(String(s.linkUrl || '').startsWith('#') ? LIVE_URL : s.linkUrl)}" style="display:inline-block;background:#4f46e5;color:#fff;padding:6px 11px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;">${escapeHtml(s.linkLabel || 'Open')}</a>
+          <a href="${escapeHtml(String(s.linkUrl || '').startsWith('#') ? LIVE_URL : (s.linkUrl || LIVE_URL))}" style="display:inline-block;background:#4f46e5;color:#fff;padding:6px 11px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;">${escapeHtml(s.linkLabel || 'Open')}</a>
         </td>
       </tr>`
       )
@@ -247,14 +264,22 @@ async function cmdDailyDigest(flags) {
   }
 
   // Plain / Markdown CLI output
+  const modLabel = (dayObj.activeModules || []).join(' + ') || dayObj.phase || 'Dual-Module Track';
   const md = [
     `# UPSC Chakra Daily Kit — Day ${dayObj.dayNum} (${dayObj.date}, ${dayObj.weekday})`,
-    `Phase: ${dayObj.phase} | Target: ${Math.round(dayObj.totalMinutes / 60)}h (${dayObj.lectureMinutes}m Lectures + ${dayObj.refMinutes}m Books & PYQs)`,
+    `Active Parallel (≤2): ${modLabel} | Target: ${Math.round((dayObj.totalMinutes / 60) * 10) / 10}h (${dayObj.lectureMinutes}m Lectures + ${dayObj.refMinutes}m Notes, Books & PYQs)`,
     '',
     '## Hourly Routine',
     ...(dayObj.slots || []).map(
-      (s) => `- **${s.timeRangeIST}** (${s.durationMin}m): [${s.subject}] ${s.title}${(s.bookChapters || []).length ? ` | Chapters: ${s.bookChapters.join(', ')}` : ''}`
+      (s) => `- **${s.timeRangeIST}** (${s.durationMin}m): [${s.subject}] ${s.title}${s.unitDetail ? ` | ${s.unitDetail}` : ''}`
     ),
+    '',
+    `## Attached Sarrthi Class Notes & Handouts (${slotNotes.length})`,
+    ...slotNotes.map((n) => `- ${n.title} (${resolveDocLink(n.offlineUrl, n.portalUrl)})`),
+    '',
+    `## Aligned Split Reference Book Chapters (${slotRefChapters.length})`,
+    ...slotRefChapters.map((c) => `- ${c.bookTitle} · Ch.${c.chNum}: ${c.title} (${resolveDocLink(c.offlineUrl, '')}) — ${c.coreSummary || ''}`),
+    ...(slotTests.length ? ['', `## Aligned Sarrthi Assignments & PYQ Sheets (${slotTests.length})`, ...slotTests.map((t) => `- ${t.title} (${resolveDocLink(t.offlineUrl, t.portalUrl)})`)] : []),
     '',
     `## Associated Materials (${ncerts.length} NCERTs, ${linkedPyqs.length} PYQs, ${caItems.length} Live CA MCQs)`,
     ...ncerts.map((n) => `- NCERT: ${n.bookTitle} Ch ${n.chapterNum} (${resolveDocLink(n.offlineUrl, n.sourceUrl)})`),
@@ -299,6 +324,18 @@ function cmdTopic(args) {
       studyDirective: top.studyDirective,
       bookChapters: top.bookChapters,
       sarrthiTotal: top.sarrthiTotal,
+      sarrthiResourcesCount: (top.sarrthiResources || []).length,
+      sarrthiResources: (top.sarrthiResources || []).slice(0, 10).map((sr) => ({
+        id: sr.id,
+        title: sr.title,
+        subject: sr.subject,
+        unit: sr.unit,
+        kind: sr.kind,
+        pdf: resolveDocLink(sr.offlineUrl, sr.portalUrl),
+        coreSummary: sr.coreSummary,
+      })),
+      referenceChaptersCount: (top.referenceChapters || []).length,
+      referenceChapterIds: (top.referenceChapters || []).slice(0, 12),
       ncertExtracts: (top.ncertExtracts || []).map((n) => ({
         bookTitle: n.bookTitle,
         chapterNum: n.chapterNum,

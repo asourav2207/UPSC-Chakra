@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   LayoutDashboard,
   BookOpen,
@@ -22,6 +22,8 @@ import offlineIndexData from './data/offline_library.json';
 import topicDiscussionsData from './data/topic_discussions.json';
 import currentAffairsData from './data/current_affairs.json';
 import historyOptionalData from './data/history_optional.json';
+import referenceBooksData from './data/reference_books.json';
+import vivekMcqsData from './data/vivek_singh_mcqs.json';
 import {
   STORAGE_KEY,
   todayIST,
@@ -45,6 +47,12 @@ import PaperArchive from './components/PaperArchive';
 import TopicDiscussionHub from './components/TopicDiscussionHub';
 import CurrentAffairsHub from './components/CurrentAffairsHub';
 import HistoryOptionalHub from './components/HistoryOptionalHub';
+import SourceInsightModal from './components/SourceInsightModal';
+import {
+  buildModuleCatalog,
+  generateCustomRoadmap,
+  normalizePlannerConfig,
+} from './utils/modulePlanner';
 import {
   TaskModal,
   RebalanceModal,
@@ -91,6 +99,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [attemptQ, setAttemptQ] = useState(null);
+  const [activeSource, setActiveSource] = useState(null);
 
   const notify = (msg) => {
     setToast(msg);
@@ -399,6 +408,44 @@ export default function App() {
     navigate('Discussion');
   };
 
+  const moduleCatalog = useMemo(
+    () => buildModuleCatalog(sarrthi, referenceBooksData, syllabusData),
+    [sarrthi]
+  );
+
+  const plannerConfig = useMemo(
+    () => normalizePlannerConfig(state.plannerConfig, moduleCatalog),
+    [state.plannerConfig, moduleCatalog]
+  );
+
+  const activeRoadmap = useMemo(() => {
+    if (!sarrthi) return roadmapData;
+    return generateCustomRoadmap(plannerConfig, moduleCatalog, syllabusData, topicDiscussionsData, vivekMcqsData);
+  }, [sarrthi, plannerConfig, moduleCatalog]);
+
+  const handleUpdatePlannerConfig = (nextCfg) => {
+    const safeCfg = normalizePlannerConfig(nextCfg, moduleCatalog);
+    setState((prev) => ({ ...prev, plannerConfig: safeCfg }));
+    notify(`Planner updated: ${safeCfg.activeModules.join(' + ')} (≤2 parallel modules)`);
+  };
+
+  const handleInspectSource = (src) => {
+    if (!src) return;
+    if (typeof src === 'string') {
+      const ch = referenceBooksData.chapters.find((c) => c.id === src || c.offlineUrl === src);
+      if (ch) {
+        setActiveSource(ch);
+        return;
+      }
+      const sr = sarrthi?.items?.find((x) => x.id === src || x.offlinePdf === src);
+      if (sr) {
+        setActiveSource(sr);
+        return;
+      }
+    }
+    setActiveSource(src);
+  };
+
   const handleWriteMainsAnswer = (q) => {
     setStudioPrompt(q);
     navigate('Studio');
@@ -519,7 +566,7 @@ export default function App() {
                   Today’s Execution
                 </button>
                 <button className={`subnav-pill ${deskTab === 'roadmap' ? 'active' : ''}`} onClick={() => setDeskTab('roadmap')}>
-                  Topper Hourly Roadmap ({roadmapData.totalDays}d · Starts Tomorrow)
+                  Topper Hourly Roadmap ({activeRoadmap.totalDays}d · ≤2 Parallel Modules)
                 </button>
                 <button className={`subnav-pill ${deskTab === 'planner' ? 'active' : ''}`} onClick={() => setDeskTab('planner')}>
                   Weekly Planner &amp; Backlog
@@ -533,23 +580,31 @@ export default function App() {
                   state={state}
                   sarrthi={sarrthi}
                   syllabus={syllabusData}
-                  roadmap={roadmapData}
+                  roadmap={activeRoadmap}
+                  referenceBooks={referenceBooksData}
+                  vivekMcqs={vivekMcqsData}
                   questionsCount={questions?.length || 5220}
                   onToggleTask={handleToggleTask}
                   onOpenTaskModal={(t) => setTaskModal(t)}
                   onOpenRebalance={(d) => setRebalanceDate(d)}
                   onNavigate={navigate}
                   onScheduleBatchItem={handleScheduleBatchItem}
+                  onInspectSource={handleInspectSource}
+                  onJumpToPyq={(mtId) => openDrillPyqs('All', mtId)}
                 />
               )}
 
               {deskTab === 'roadmap' && (
                 <RoadmapView
-                  roadmap={roadmapData}
+                  roadmap={activeRoadmap}
+                  catalog={moduleCatalog}
+                  plannerConfig={plannerConfig}
+                  onUpdatePlannerConfig={handleUpdatePlannerConfig}
                   state={state}
                   onToggleSlot={handleToggleRoadmapSlot}
                   onJumpToPyq={(mtId) => openDrillPyqs('All', mtId)}
                   onTransferMissedDay={handleTransferMissedDay}
+                  onInspectSource={handleInspectSource}
                 />
               )}
 
@@ -590,8 +645,10 @@ export default function App() {
           {page === 'Discussion' && (
             <TopicDiscussionHub
               discussions={topicDiscussionsData}
+              referenceBooks={referenceBooksData}
               initialTopicId={discussionTopicId}
               onDrillPyqs={openDrillPyqs}
+              onInspectSource={handleInspectSource}
             />
           )}
 
@@ -616,11 +673,13 @@ export default function App() {
               {syllabusTab === 'matrix' && (
                 <SyllabusMatrix
                   syllabus={syllabusData}
+                  referenceBooks={referenceBooksData}
                   state={state}
                   onToggleMicroTopic={handleToggleMicroTopic}
                   onToggleOfficial={handleToggleOfficial}
                   onTogglePillar={handleTogglePillar}
                   onOpenDiscussion={openDiscussion}
+                  onInspectSource={handleInspectSource}
                   onSchedule={(title, ref) =>
                     setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 60, time: state.time || '08:00', ref })
                   }
@@ -643,9 +702,11 @@ export default function App() {
                 sarrthi ? (
                   <SarrthiCatalogue
                     sarrthi={sarrthi}
+                    referenceBooks={referenceBooksData}
                     state={state}
                     initialSubject={sarrthiInitialSubj}
                     onToggleSarrthiItem={handleToggleSarrthiItem}
+                    onInspectSource={handleInspectSource}
                     onSchedule={(title, ref) =>
                       setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 90, time: state.time || '08:00', ref })
                     }
@@ -659,8 +720,11 @@ export default function App() {
               {syllabusTab === 'sync' && (
                 <OfflineSyncHub
                   offlineIndex={offlineIndex}
+                  referenceBooks={referenceBooksData}
+                  sarrthi={sarrthi}
                   onRefreshOffline={setOfflineIndex}
                   onSarrthiUpdated={setSarrthi}
+                  onInspectSource={handleInspectSource}
                   notify={notify}
                 />
               )}
@@ -689,6 +753,7 @@ export default function App() {
                 questions && papers ? (
                   <QuestionBank
                     questions={questions}
+                    vivekMcqs={vivekMcqsData}
                     papers={papers}
                     syllabus={syllabusData}
                     topicDiscussions={topicDiscussionsData}
@@ -699,6 +764,7 @@ export default function App() {
                     onSelectMcqOption={handleSelectMcqOption}
                     onWriteMainsAnswer={handleWriteMainsAnswer}
                     onOpenDiscussion={openDiscussion}
+                    onInspectSource={handleInspectSource}
                     onSchedule={(title, ref) =>
                       setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 30, time: state.time || '08:00', ref })
                     }
@@ -806,6 +872,15 @@ export default function App() {
           currentRating={state.attempts?.[attemptQ.id]}
           onSave={handleSaveAttempt}
           onClose={() => setAttemptQ(null)}
+        />
+      )}
+
+      {activeSource && (
+        <SourceInsightModal
+          source={activeSource}
+          onClose={() => setActiveSource(null)}
+          onJumpToPyq={(mtId) => openDrillPyqs('All', mtId)}
+          onJumpToTopic={openDiscussion}
         />
       )}
 

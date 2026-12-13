@@ -43,6 +43,42 @@ export const defaultState = {
   mcqSelections: {},
   caRead: {},
   histPillarDone: {},
+  plannerConfig: {
+    startDate: '2026-12-12',
+    startTimeIST: '07:00',
+    activeModules: ['Indian Polity', 'Indian Economy'],
+    moduleQueue: [
+      'Indian Polity',
+      'Indian Economy',
+      'Modern Indian History',
+      'Ref: Geography & Sarrthi Mapping',
+      'Ref: Environment (Shankar 10e + Udaan)',
+      'MMP Plus - GS 2',
+      'MMP Plus - GS 3',
+      'Ref: Ancient, Medieval & Art Culture',
+      'MMP Plus - GS 1',
+      'MMP Plus GS - 4',
+      'MMP Plus - Essay',
+      'Write Smart - GS 3',
+      'LAWS - GS 3',
+      'Ref: Science & Technology',
+      'Ref: CSAT Aptitude & RC',
+      'Answer writing & Strategy Sessions by Sajal sir',
+    ],
+    weekdayBreakup: {
+      mod1LectureMin: 90,
+      mod2LectureMin: 90,
+      notesRefMin: 60,
+      testPyqMin: 45,
+    },
+    weekendBreakup: {
+      mod1LectureMin: 120,
+      mod2LectureMin: 120,
+      notesRefMin: 75,
+      testPyqMin: 60,
+    },
+    maxDays: 120,
+  },
 };
 
 export function loadState() {
@@ -263,12 +299,20 @@ export function computeMicroTopicCoverage(topic, state, masteredCountForTopic = 
   return { pillars, overall, chDone, chTotal: chapters.length };
 }
 
-export function docHref(offlineUrl, remoteUrl) {
-  if (
+export function isLocalRuntime() {
+  return (
     typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  ) {
-    return offlineUrl || remoteUrl;
+  );
+}
+
+export function docHref(offlineUrl, remoteUrl) {
+  if (isLocalRuntime()) {
+    return offlineUrl || remoteUrl || '';
   }
-  return remoteUrl || offlineUrl;
+  if (remoteUrl && typeof remoteUrl === 'string') {
+    const m = remoteUrl.match(/[?&]pdf=([^&]+)/);
+    if (m) return decodeURIComponent(m[1]);
+  }
+  return remoteUrl || '';
 }
