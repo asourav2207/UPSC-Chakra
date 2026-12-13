@@ -207,6 +207,9 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
                                 {lec.date && <span className="tag">{lec.date}</span>}
                               </div>
                               <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>{lec.name}</div>
+                              {lec.annotationSummary && (
+                                <div className="small" style={{ color: 'var(--ink-secondary)', marginTop: 4 }}>{lec.annotationSummary}</div>
+                              )}
                             </div>
                             {lec.url && (
                               <a href={lec.url} target="_blank" rel="noreferrer" className="btn btn-sm">
@@ -347,9 +350,26 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
 
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title"><Award size={16} /> Offline Topper Evaluated Copies & Blogs</h4>
+              <h4 className="card-title"><Award size={16} /> Rank 1–10 Topper Value Additions &amp; Evaluated Copies</h4>
             </div>
             <div className="stack" style={{ gap: 10 }}>
+              {(topic.topperValueNotes || []).map((tv, idx) => (
+                <div key={`tv-${idx}`} style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span className="tag tag-primary">{tv.topper}</span>
+                      {tv.pageCount ? <span className="tag">{tv.pageCount} pp · {tv.sizeMB} MB</span> : null}
+                    </div>
+                    {docHref(tv.offlineUrl, tv.remoteUrl) && (
+                      <a href={docHref(tv.offlineUrl, tv.remoteUrl)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
+                        Open Notes PDF <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 4 }}>{tv.title}</div>
+                  <p style={{ fontSize: 12.5, margin: 0, color: 'var(--ink-secondary)' }}>{tv.pointer}</p>
+                </div>
+              ))}
               {(topic.topperCopies || []).map((c, idx) => (
                 <a key={idx} href={c.url} target="_blank" rel="noreferrer" className="timeline-slot" style={{ textDecoration: 'none', color: 'inherit' }}>
                   <div>

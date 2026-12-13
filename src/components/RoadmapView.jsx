@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2, Circle, Calendar, Clock, Sliders, ArrowUp, ArrowDown,
-  FileText, BookOpen, Target, Sparkles, Lock, RotateCcw, ArrowRightLeft, Layers
+  FileText, BookOpen, Target, Sparkles, Lock, RotateCcw, ArrowRightLeft, Layers, Award
 } from 'lucide-react';
 import { DEFAULT_PLANNER_CONFIG, MAX_PARALLEL_MODULES } from '../utils/modulePlanner';
 import { docHref } from '../utils/scheduler';
@@ -425,6 +425,11 @@ export default function RoadmapView({
                       {slot.unitDetail && (
                         <div className="small muted">{slot.unitDetail}</div>
                       )}
+                      {slot.annotationSummary && (
+                        <div className="small" style={{ marginTop: 6, color: 'var(--ink-secondary)', background: 'var(--bg)', padding: '6px 10px', borderRadius: 8 }}>
+                          <strong>Handout / Transcript Scope:</strong> {slot.annotationSummary}
+                        </div>
+                      )}
                     </div>
 
                     <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
@@ -513,6 +518,28 @@ export default function RoadmapView({
                                 PDF
                               </a>
                             )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Topper Value Additions (Rank 1-10) */}
+                  {(slot.topperValueAdditions || []).length > 0 && (
+                    <div className="slot-resource-block">
+                      <div className="slot-resource-heading">
+                        <Award size={14} color="#7c3aed" /> Rank 1–10 Topper Value Additions &amp; Pointers ({slot.topperValueAdditions.length})
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {slot.topperValueAdditions.map((tv, tvi) => (
+                          <div key={tv.id || tvi} style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)', fontSize: 12.5 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                              <span><strong style={{ color: '#6d28d9' }}>{tv.topper}</strong> · {tv.title}</span>
+                              {docHref(tv.offlineUrl, tv.remoteUrl) && (
+                                <a href={docHref(tv.offlineUrl, tv.remoteUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                              )}
+                            </div>
+                            <div style={{ color: 'var(--ink-secondary)', lineHeight: 1.5 }}>{tv.pointer}</div>
                           </div>
                         ))}
                       </div>

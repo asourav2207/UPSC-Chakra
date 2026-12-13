@@ -399,6 +399,8 @@ export default function StudyDesk({
             const seenR = new Set();
             const dayTests = [];
             const seenT = new Set();
+            const dayToppers = [];
+            const seenTop = new Set();
             for (const s of slots) {
               for (const n of s.classNotes || []) {
                 if (!seenN.has(n.offlineUrl || n.title)) {
@@ -416,6 +418,13 @@ export default function StudyDesk({
                 if (!seenT.has(t.offlineUrl || t.title)) {
                   seenT.add(t.offlineUrl || t.title);
                   dayTests.push(t);
+                }
+              }
+              for (const tv of s.topperValueAdditions || []) {
+                const tk = `${tv.topper}::${tv.title}`;
+                if (!seenTop.has(tk)) {
+                  seenTop.add(tk);
+                  dayToppers.push(tv);
                 }
               }
             }
@@ -501,6 +510,29 @@ export default function StudyDesk({
                         >
                           {t.title}
                         </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {dayToppers.length > 0 && (
+                  <div style={{ marginBottom: 12 }}>
+                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
+                      Rank 1–10 Topper Value Additions ({dayToppers.length})
+                    </div>
+                    <div className="pill-row">
+                      {dayToppers.slice(0, 4).map((tv, tvi) => (
+                        <a
+                          key={tv.id || tvi}
+                          href={docHref(tv.offlineUrl, tv.remoteUrl) || '#'}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="tag"
+                          style={{ textDecoration: 'none', borderColor: '#c4b5fd', color: '#5b21b6' }}
+                          title={tv.pointer}
+                        >
+                          {tv.topper} · {tv.title}
+                        </a>
                       ))}
                     </div>
                   </div>

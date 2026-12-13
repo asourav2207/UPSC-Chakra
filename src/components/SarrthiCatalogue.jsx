@@ -179,6 +179,11 @@ export default function SarrthiCatalogue({
                       {it.postAction && <><strong>Post-Read:</strong> {it.postAction}</>}
                     </div>
                   )}
+                  {it.annotationSummary && (
+                    <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', background: 'var(--bg)', padding: '6px 10px', borderRadius: 8, marginTop: 6 }}>
+                      <strong>Class Handout Annotation Scope:</strong> {it.annotationSummary}
+                    </div>
+                  )}
 
                   {Array.isArray(it.classNotes) && it.classNotes.length > 0 && (
                     <div className="source-chip-grid" style={{ marginTop: 10 }}>
@@ -228,6 +233,19 @@ export default function SarrthiCatalogue({
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+
+                  {Array.isArray(it.topperValueAdditions) && it.topperValueAdditions.length > 0 && (
+                    <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {it.topperValueAdditions.slice(0, 2).map((tv, tvi) => (
+                        <div key={tv.id || tvi} style={{ fontSize: 12, padding: '6px 8px', borderRadius: 6, background: 'var(--bg)', border: '1px solid var(--border)' }}>
+                          <strong style={{ color: '#6d28d9' }}>{tv.topper}:</strong> {tv.pointer}{' '}
+                          {docHref(tv.offlineUrl, tv.remoteUrl) && (
+                            <a href={docHref(tv.offlineUrl, tv.remoteUrl)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>[PDF]</a>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>

@@ -819,8 +819,12 @@ export default function App() {
           {page === 'HistoryOpt' && (
             <HistoryOptionalHub
               historyData={historyOptionalData}
+              referenceBooks={referenceBooksData}
+              sarrthi={sarrthi}
               state={state}
               onToggleHistPillar={handleToggleHistPillar}
+              onInspectSource={handleInspectSource}
+              onDrillPyqs={openDrillPyqs}
             />
           )}
         </main>

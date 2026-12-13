@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-12T15:45:14.673Z",
+  "updatedAt": "2026-12-13T09:45:44.840Z",
   "counts": {
-    "toppers": 52,
+    "toppers": 73,
     "upsc-papers": 93,
     "ncert": 99,
-    "history-optional": 22,
+    "history-optional": 44,
     "ie-digital-plus": 18,
     "sarrthi": 475,
     "reference": 541
@@ -373,6 +373,153 @@
       "relativePath": "V-Sanjana-Simha-AIR-37-GS-Paper-1.pdf",
       "sizeMB": 10.79,
       "url": "/offline-library/toppers/V-Sanjana-Simha-AIR-37-GS-Paper-1.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "aditya-srivastava-air1-vision-copy-1.pdf",
+      "relativePath": "rank-1-10-notes/aditya-srivastava-air1-vision-copy-1.pdf",
+      "sizeMB": 15.18,
+      "url": "/offline-library/toppers/rank-1-10-notes/aditya-srivastava-air1-vision-copy-1.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "aditya-srivastava-air1-vision-copy-2.pdf",
+      "relativePath": "rank-1-10-notes/aditya-srivastava-air1-vision-copy-2.pdf",
+      "sizeMB": 14.88,
+      "url": "/offline-library/toppers/rank-1-10-notes/aditya-srivastava-air1-vision-copy-2.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "animesh-pradhan-air2-geography.pdf",
+      "relativePath": "rank-1-10-notes/animesh-pradhan-air2-geography.pdf",
+      "sizeMB": 25.14,
+      "url": "/offline-library/toppers/rank-1-10-notes/animesh-pradhan-air2-geography.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "animesh-pradhan-air2-polity-governance.pdf",
+      "relativePath": "rank-1-10-notes/animesh-pradhan-air2-polity-governance.pdf",
+      "sizeMB": 17.82,
+      "url": "/offline-library/toppers/rank-1-10-notes/animesh-pradhan-air2-polity-governance.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "anudeep-durishetty-air1-notes-1.pdf",
+      "relativePath": "rank-1-10-notes/anudeep-durishetty-air1-notes-1.pdf",
+      "sizeMB": 40.41,
+      "url": "/offline-library/toppers/rank-1-10-notes/anudeep-durishetty-air1-notes-1.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "anudeep-durishetty-air1-notes-2.pdf",
+      "relativePath": "rank-1-10-notes/anudeep-durishetty-air1-notes-2.pdf",
+      "sizeMB": 1.62,
+      "url": "/offline-library/toppers/rank-1-10-notes/anudeep-durishetty-air1-notes-2.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "anudeep-durishetty-air1-notes-3.pdf",
+      "relativePath": "rank-1-10-notes/anudeep-durishetty-air1-notes-3.pdf",
+      "sizeMB": 2.15,
+      "url": "/offline-library/toppers/rank-1-10-notes/anudeep-durishetty-air1-notes-3.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "anudeep-durishetty-air1-notes-4.pdf",
+      "relativePath": "rank-1-10-notes/anudeep-durishetty-air1-notes-4.pdf",
+      "sizeMB": 23.59,
+      "url": "/offline-library/toppers/rank-1-10-notes/anudeep-durishetty-air1-notes-4.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "ishita-kishore-air1-essay-copy.pdf",
+      "relativePath": "rank-1-10-notes/ishita-kishore-air1-essay-copy.pdf",
+      "sizeMB": 9.43,
+      "url": "/offline-library/toppers/rank-1-10-notes/ishita-kishore-air1-essay-copy.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "itopper-environment-notes.pdf",
+      "relativePath": "rank-1-10-notes/itopper-environment-notes.pdf",
+      "sizeMB": 2.6,
+      "url": "/offline-library/toppers/rank-1-10-notes/itopper-environment-notes.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "itopper-indian-economy-notes.pdf",
+      "relativePath": "rank-1-10-notes/itopper-indian-economy-notes.pdf",
+      "sizeMB": 2.85,
+      "url": "/offline-library/toppers/rank-1-10-notes/itopper-indian-economy-notes.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "itopper-indian-polity-notes.pdf",
+      "relativePath": "rank-1-10-notes/itopper-indian-polity-notes.pdf",
+      "sizeMB": 1.85,
+      "url": "/offline-library/toppers/rank-1-10-notes/itopper-indian-polity-notes.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "northstar-topper-geography-diagrams.pdf",
+      "relativePath": "rank-1-10-notes/northstar-topper-geography-diagrams.pdf",
+      "sizeMB": 73.56,
+      "url": "/offline-library/toppers/rank-1-10-notes/northstar-topper-geography-diagrams.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "pradeep-singh-air1-architecture.pdf",
+      "relativePath": "rank-1-10-notes/pradeep-singh-air1-architecture.pdf",
+      "sizeMB": 0.34,
+      "url": "/offline-library/toppers/rank-1-10-notes/pradeep-singh-air1-architecture.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "pradeep-singh-air1-employment-labour.pdf",
+      "relativePath": "rank-1-10-notes/pradeep-singh-air1-employment-labour.pdf",
+      "sizeMB": 0.36,
+      "url": "/offline-library/toppers/rank-1-10-notes/pradeep-singh-air1-employment-labour.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "pradeep-singh-air1-industry-tourism.pdf",
+      "relativePath": "rank-1-10-notes/pradeep-singh-air1-industry-tourism.pdf",
+      "sizeMB": 0.31,
+      "url": "/offline-library/toppers/rank-1-10-notes/pradeep-singh-air1-industry-tourism.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "pradeep-singh-air1-infrastructure.pdf",
+      "relativePath": "rank-1-10-notes/pradeep-singh-air1-infrastructure.pdf",
+      "sizeMB": 0.44,
+      "url": "/offline-library/toppers/rank-1-10-notes/pradeep-singh-air1-infrastructure.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "pradeep-singh-air1-innovation-tech.pdf",
+      "relativePath": "rank-1-10-notes/pradeep-singh-air1-innovation-tech.pdf",
+      "sizeMB": 0.32,
+      "url": "/offline-library/toppers/rank-1-10-notes/pradeep-singh-air1-innovation-tech.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "shakti-dubey-air1-vision-copy-1.pdf",
+      "relativePath": "rank-1-10-notes/shakti-dubey-air1-vision-copy-1.pdf",
+      "sizeMB": 9.3,
+      "url": "/offline-library/toppers/rank-1-10-notes/shakti-dubey-air1-vision-copy-1.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "shakti-dubey-air1-vision-copy-2.pdf",
+      "relativePath": "rank-1-10-notes/shakti-dubey-air1-vision-copy-2.pdf",
+      "sizeMB": 7.46,
+      "url": "/offline-library/toppers/rank-1-10-notes/shakti-dubey-air1-vision-copy-2.pdf"
+    },
+    {
+      "category": "toppers",
+      "filename": "shruti-sharma-air1-ethics-notes.pdf",
+      "relativePath": "rank-1-10-notes/shruti-sharma-air1-ethics-notes.pdf",
+      "sizeMB": 38.26,
+      "url": "/offline-library/toppers/rank-1-10-notes/shruti-sharma-air1-ethics-notes.pdf"
     },
     {
       "category": "upsc-papers",
@@ -1871,6 +2018,160 @@
       "relativePath": "2026-Optional-History-Paper-II.pdf",
       "sizeMB": 2.4,
       "url": "/offline-library/history-optional/2026-Optional-History-Paper-II.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "civilsdaily-xfactor-ancient-medieval-art-culture.pdf",
+      "relativePath": "topper-notes/civilsdaily-xfactor-ancient-medieval-art-culture.pdf",
+      "sizeMB": 28.4,
+      "url": "/offline-library/history-optional/topper-notes/civilsdaily-xfactor-ancient-medieval-art-culture.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "deeksha-chourasiya-ancient.pdf",
+      "relativePath": "topper-notes/deeksha-chourasiya-ancient.pdf",
+      "sizeMB": 7.91,
+      "url": "/offline-library/history-optional/topper-notes/deeksha-chourasiya-ancient.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "deeksha-chourasiya-modern.pdf",
+      "relativePath": "topper-notes/deeksha-chourasiya-modern.pdf",
+      "sizeMB": 10.19,
+      "url": "/offline-library/history-optional/topper-notes/deeksha-chourasiya-modern.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "deeksha-chourasiya-paper1-ancient-medieval.pdf",
+      "relativePath": "topper-notes/deeksha-chourasiya-paper1-ancient-medieval.pdf",
+      "sizeMB": 8.93,
+      "url": "/offline-library/history-optional/topper-notes/deeksha-chourasiya-paper1-ancient-medieval.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "deeksha-chourasiya-paper1-strategy.pdf",
+      "relativePath": "topper-notes/deeksha-chourasiya-paper1-strategy.pdf",
+      "sizeMB": 0.68,
+      "url": "/offline-library/history-optional/topper-notes/deeksha-chourasiya-paper1-strategy.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "deeksha-chourasiya-paper2-strategy.pdf",
+      "relativePath": "topper-notes/deeksha-chourasiya-paper2-strategy.pdf",
+      "sizeMB": 1.19,
+      "url": "/offline-library/history-optional/topper-notes/deeksha-chourasiya-paper2-strategy.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "nausheen-air9-history-opt-copy-1.pdf",
+      "relativePath": "topper-notes/nausheen-air9-history-opt-copy-1.pdf",
+      "sizeMB": 8.87,
+      "url": "/offline-library/history-optional/topper-notes/nausheen-air9-history-opt-copy-1.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "nausheen-air9-history-opt-copy-2.pdf",
+      "relativePath": "topper-notes/nausheen-air9-history-opt-copy-2.pdf",
+      "sizeMB": 10.74,
+      "url": "/offline-library/history-optional/topper-notes/nausheen-air9-history-opt-copy-2.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "nausheen-air9-history-opt-copy-3.pdf",
+      "relativePath": "topper-notes/nausheen-air9-history-opt-copy-3.pdf",
+      "sizeMB": 10.4,
+      "url": "/offline-library/history-optional/topper-notes/nausheen-air9-history-opt-copy-3.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "nausheen-air9-history-opt-copy-4.pdf",
+      "relativePath": "topper-notes/nausheen-air9-history-opt-copy-4.pdf",
+      "sizeMB": 10.93,
+      "url": "/offline-library/history-optional/topper-notes/nausheen-air9-history-opt-copy-4.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "nausheen-air9-history-opt-copy-5.pdf",
+      "relativePath": "topper-notes/nausheen-air9-history-opt-copy-5.pdf",
+      "sizeMB": 11.7,
+      "url": "/offline-library/history-optional/topper-notes/nausheen-air9-history-opt-copy-5.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-ancient-india-1.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-ancient-india-1.pdf",
+      "sizeMB": 15.69,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-ancient-india-1.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-ancient-india-2.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-ancient-india-2.pdf",
+      "sizeMB": 6.68,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-ancient-india-2.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-evaluated-copy-1.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-evaluated-copy-1.pdf",
+      "sizeMB": 12.85,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-evaluated-copy-1.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-evaluated-copy-2.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-evaluated-copy-2.pdf",
+      "sizeMB": 13.03,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-evaluated-copy-2.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-modern-india.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-modern-india.pdf",
+      "sizeMB": 22.83,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-modern-india.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-world-history-1.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-world-history-1.pdf",
+      "sizeMB": 59.2,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-world-history-1.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "shruti-sharma-air1-world-history-2.pdf",
+      "relativePath": "topper-notes/shruti-sharma-air1-world-history-2.pdf",
+      "sizeMB": 52.16,
+      "url": "/offline-library/history-optional/topper-notes/shruti-sharma-air1-world-history-2.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "surabhi-yadav-air14-medieval-history.pdf",
+      "relativePath": "topper-notes/surabhi-yadav-air14-medieval-history.pdf",
+      "sizeMB": 199.35,
+      "url": "/offline-library/history-optional/topper-notes/surabhi-yadav-air14-medieval-history.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "surabhi-yadav-air14-modern-history.pdf",
+      "relativePath": "topper-notes/surabhi-yadav-air14-modern-history.pdf",
+      "sizeMB": 239.61,
+      "url": "/offline-library/history-optional/topper-notes/surabhi-yadav-air14-modern-history.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "surabhi-yadav-air14-world-history-1.pdf",
+      "relativePath": "topper-notes/surabhi-yadav-air14-world-history-1.pdf",
+      "sizeMB": 82.54,
+      "url": "/offline-library/history-optional/topper-notes/surabhi-yadav-air14-world-history-1.pdf"
+    },
+    {
+      "category": "history-optional",
+      "filename": "surabhi-yadav-air14-world-history-2.pdf",
+      "relativePath": "topper-notes/surabhi-yadav-air14-world-history-2.pdf",
+      "sizeMB": 9.27,
+      "url": "/offline-library/history-optional/topper-notes/surabhi-yadav-air14-world-history-2.pdf"
     },
     {
       "category": "ie-digital-plus",
@@ -9111,5 +9412,5 @@
       "url": "/offline-library/reference/vivek-singh-economy/ch-10-union-budget-2025-26-economic-survey-2024-25-key-highlights.pdf"
     }
   ],
-  "totalFiles": 1300
+  "totalFiles": 1343
 }

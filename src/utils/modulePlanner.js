@@ -164,6 +164,9 @@ export function buildModuleCatalog(sarrthiData, referenceBooks, syllabusData) {
         classNotes: l.classNotes || [],
         matchingTests: l.matchingTests || [],
         refChapters: fallbackRefs,
+        topperValueAdditions: l.topperValueAdditions || [],
+        annotationSummary: l.annotationSummary || '',
+        matchingVivekMcqIds: l.matchingVivekMcqIds || [],
       };
     });
 
@@ -415,6 +418,8 @@ export function generateCustomRoadmap(rawConfig, catalog, syllabusData, topicDis
         classNotes: unit.classNotes || [],
         refChapters: unit.refChapters || [],
         matchingTests: unit.matchingTests || [],
+        topperValueAdditions: unit.topperValueAdditions || [],
+        annotationSummary: unit.annotationSummary || '',
       });
       offsetMin += slotMin;
     });
@@ -426,6 +431,8 @@ export function generateCustomRoadmap(rawConfig, catalog, syllabusData, topicDis
     const seenRefIds = new Set();
     const alignedTests = [];
     const seenTestIds = new Set();
+    const alignedTopperAdditions = [];
+    const seenTopperIds = new Set();
     const todayMtIds = [];
 
     for (const { unit } of todayUnits) {
@@ -445,8 +452,15 @@ export function generateCustomRoadmap(rawConfig, catalog, syllabusData, topicDis
           alignedRefChapters.push(ch);
         }
       }
-      // Pull extra Sarrthi topic resources if unit had few direct attachments
-      if ((unit.classNotes || []).length < 2) {
+      for (const tv of unit.topperValueAdditions || []) {
+        const tKey = `${tv.topper}::${tv.title}`;
+        if (!seenTopperIds.has(tKey)) {
+          seenTopperIds.add(tKey);
+          alignedTopperAdditions.push(tv);
+        }
+      }
+      // Pull extra Sarrthi topic resources only if unit had zero direct class attachments
+      if ((unit.classNotes || []).length === 0) {
         const td = topicMap.get(unit.microTopicId);
         for (const sr of td?.sarrthiResources || []) {
           const key = sr.offlineUrl || sr.title;
@@ -496,6 +510,7 @@ export function generateCustomRoadmap(rawConfig, catalog, syllabusData, topicDis
       barColor: '#0ea5e9',
       classNotes: alignedNotes.slice(0, 8),
       refChapters: alignedRefChapters.slice(0, 8),
+      topperValueAdditions: alignedTopperAdditions.slice(0, 6),
       matchingTests: [],
     });
     offsetMin += notesMin;
@@ -503,9 +518,10 @@ export function generateCustomRoadmap(rawConfig, catalog, syllabusData, topicDis
     // Slot 4: Matched Tests, Assignments, PYQs & Vivek Singh Economy MCQs
     const testMin = Math.max(15, Number(br.testPyqMin) || 45);
     const ecoActive = todayMtIds.some((id) => id.includes('ECO'));
-    const matchingVivek = ecoActive
-      ? vsList.filter((q) => todayMtIds.includes(q.microTopicId) || q.paper === 'Prelims GS').slice(0, 15)
-      : [];
+    const unitVivekIds = todayUnits.flatMap((u) => u.unit.matchingVivekMcqIds || []);
+    const matchingVivek = unitVivekIds.length
+      ? vsList.filter((q) => unitVivekIds.includes(q.id)).slice(0, 15)
+      : (ecoActive ? vsList.filter((q) => todayMtIds.includes(q.microTopicId) || q.paper === 'Prelims GS').slice(0, 15) : []);
 
     daySlots.push({
       slotId: `${dateStr}-TEST`,
