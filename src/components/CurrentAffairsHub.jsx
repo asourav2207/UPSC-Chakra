@@ -143,7 +143,7 @@ export default function CurrentAffairsHub({
                 <div style={{ fontWeight: 700, fontSize: 14.5 }}>{m.title}</div>
                 <p style={{ fontSize: 12.5, margin: 0, color: 'var(--muted)' }}>{m.excerpt?.slice(0, 145)}...</p>
                 <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 6 }}>
-                  <a href={m.pdfUrl || m.offlineUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
+                  <a href={m.remoteUrl || m.pdfUrl || m.offlineUrl} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
                     Read PDF <ExternalLink size={12} />
                   </a>
                   {m.offlineUrl && window.location.hostname === 'localhost' && (

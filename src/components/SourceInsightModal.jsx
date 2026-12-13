@@ -34,7 +34,7 @@ export default function SourceInsightModal({
 
   const isRef = Boolean(source.bookTitle || source.bookCategory || String(source.id || '').startsWith('REF-'));
   const offlineUrl = source.offlineUrl || source.offlinePdf || '';
-  const portalUrl = source.portalUrl || source.url || '';
+  const portalUrl = source.portalUrl || source.remoteUrl || source.cloudUrl || source.url || '';
   const primaryHref = docHref(offlineUrl, portalUrl);
   const microTopicId = source.primaryMicroTopicId || source.microTopicId || '';
 

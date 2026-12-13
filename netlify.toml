@@ -19,6 +19,9 @@
 [functions."search-knowledge"]
   included_files = ["src/data/reference_books.json", "src/data/sarrthi.json"]
 
+[functions."krishna"]
+  included_files = ["src/data/reference_books.json", "src/data/knowledge_texts.json.gz"]
+
 [functions."daily-ca-sync"]
   schedule = "30 0 * * *"
 

@@ -398,9 +398,9 @@ export default function OfflineSyncHub({
                       <Sparkles size={13} /> Insights
                     </button>
                   )}
-                  {docHref(f.url, matchedInsight?.portalUrl || matchedInsight?.url || '') && (
+                  {docHref(f.url, f.remoteUrl || matchedInsight?.portalUrl || matchedInsight?.remoteUrl || '') && (
                     <a
-                      href={docHref(f.url, matchedInsight?.portalUrl || matchedInsight?.url || '')}
+                      href={docHref(f.url, f.remoteUrl || matchedInsight?.portalUrl || matchedInsight?.remoteUrl || '')}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn-sm"

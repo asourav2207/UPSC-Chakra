@@ -533,7 +533,7 @@ export default function HistoryOptionalHub({
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {papers.map((p) => (
-                <a key={p.filename} href={docHref(p.offlineUrl, p.officialUrl)} target="_blank" rel="noreferrer" className="btn btn-sm">
+                <a key={p.filename} href={docHref(p.offlineUrl, p.remoteUrl || p.officialUrl)} target="_blank" rel="noreferrer" className="btn btn-sm">
                   {p.year} · {p.paper} ({p.sizeMB} MB) <ExternalLink size={12} />
                 </a>
               ))}
@@ -566,8 +566,8 @@ export default function HistoryOptionalHub({
                 <div className="meta-line" style={{ marginBottom: 8 }}>
                   <span className="tag tag-primary">{q.year}</span>
                   <span className="tag tag-sky">{q.paper}</span>
-                  {docHref(q.offlinePdf, q.officialUrl) && (
-                    <a href={docHref(q.offlinePdf, q.officialUrl)} target="_blank" rel="noreferrer" className="tag tag-emerald">
+                  {docHref(q.offlinePdf, q.remoteUrl || q.officialUrl) && (
+                    <a href={docHref(q.offlinePdf, q.remoteUrl || q.officialUrl)} target="_blank" rel="noreferrer" className="tag tag-emerald">
                       Open Paper PDF <ExternalLink size={11} />
                     </a>
                   )}
@@ -592,8 +592,8 @@ export default function HistoryOptionalHub({
                   </div>
                   <h4 style={{ fontSize: 16, fontWeight: 700 }}>{nc.title}</h4>
                 </div>
-                {docHref(nc.offlineUrl, nc.sourceUrl) && (
-                  <a href={docHref(nc.offlineUrl, nc.sourceUrl)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
+                {docHref(nc.offlineUrl, nc.portalUrl || nc.sourceUrl) && (
+                  <a href={docHref(nc.offlineUrl, nc.portalUrl || nc.sourceUrl)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
                     Open NCERT PDF <ExternalLink size={12} />
                   </a>
                 )}

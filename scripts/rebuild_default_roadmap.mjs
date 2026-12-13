@@ -37,6 +37,8 @@ const compactDays = generated.days.map((d) => ({
       chNum: c.chNum,
       title: c.title,
       offlineUrl: c.offlineUrl,
+      portalUrl: c.portalUrl || '',
+      remoteUrl: c.remoteUrl || '',
       pageCount: c.pageCount,
       sizeMB: c.sizeMB,
       primaryMicroTopicId: c.primaryMicroTopicId,

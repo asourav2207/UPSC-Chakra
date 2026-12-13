@@ -301,8 +301,8 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
                     <h4 style={{ fontSize: 15.5, fontWeight: 700 }}>{nc.title}</h4>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    {(nc.offlineUrl || nc.sourceUrl) && (
-                      <a href={docHref(nc.offlineUrl, nc.sourceUrl)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
+                    {(nc.offlineUrl || nc.portalUrl || nc.sourceUrl) && (
+                      <a href={docHref(nc.offlineUrl, nc.portalUrl || nc.sourceUrl)} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
                         Open NCERT PDF <ExternalLink size={12} />
                       </a>
                     )}
@@ -371,7 +371,7 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
                 </div>
               ))}
               {(topic.topperCopies || []).map((c, idx) => (
-                <a key={idx} href={c.url} target="_blank" rel="noreferrer" className="timeline-slot" style={{ textDecoration: 'none', color: 'inherit' }}>
+                <a key={idx} href={docHref(c.url, c.remoteUrl || c.url)} target="_blank" rel="noreferrer" className="timeline-slot" style={{ textDecoration: 'none', color: 'inherit' }}>
                   <div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
                       <span className="tag tag-primary">{c.topper} ({c.rank})</span>

@@ -12,6 +12,7 @@ import {
   MessageSquareText,
   Landmark,
   RefreshCw,
+  Bot,
 } from 'lucide-react';
 import syllabusData from './data/syllabus.json';
 import toppersData from './data/toppers.json';
@@ -48,6 +49,8 @@ import TopicDiscussionHub from './components/TopicDiscussionHub';
 import CurrentAffairsHub from './components/CurrentAffairsHub';
 import HistoryOptionalHub from './components/HistoryOptionalHub';
 import SourceInsightModal from './components/SourceInsightModal';
+import KrishnaAssistant from './components/KrishnaAssistant';
+import { runKrishnaCommand } from './utils/krishnaAgent';
 import {
   buildModuleCatalog,
   generateCustomRoadmap,
@@ -100,6 +103,8 @@ export default function App() {
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [attemptQ, setAttemptQ] = useState(null);
   const [activeSource, setActiveSource] = useState(null);
+  const [krishnaOpen, setKrishnaOpen] = useState(false);
+  const [krishnaPrompt, setKrishnaPrompt] = useState('');
 
   const notify = (msg) => {
     setToast(msg);
@@ -429,6 +434,64 @@ export default function App() {
     notify(`Planner updated: ${safeCfg.activeModules.join(' + ')} (≤2 parallel modules)`);
   };
 
+  const handleUpdateHomeConfig = (upd) => {
+    setState((prev) => ({
+      ...prev,
+      homeConfig: { ...(prev.homeConfig || {}), ...upd },
+    }));
+  };
+
+  const handleLogFocusMinutes = (mins) => {
+    const today = todayIST();
+    setState((prev) => {
+      const prevStreak = prev.studyStreak || { count: 1, lastDate: today, focusMinutesToday: 0, focusDate: today };
+      const sameDay = prevStreak.focusDate === today;
+      const prevDay = shiftDate(today, -1);
+      const nextCount = sameDay ? prevStreak.count : prevStreak.lastDate === prevDay ? prevStreak.count + 1 : 1;
+      return {
+        ...prev,
+        studyStreak: {
+          count: nextCount,
+          lastDate: today,
+          focusDate: today,
+          focusMinutesToday: (sameDay ? Number(prevStreak.focusMinutesToday || 0) : 0) + Number(mins || 0),
+        },
+      };
+    });
+    notify(`Logged +${mins}m Deep-Work Sprint! Keep building momentum.`);
+  };
+
+  const openKrishna = (prompt = '') => {
+    setKrishnaPrompt(prompt || '');
+    setKrishnaOpen(true);
+  };
+
+  const handleRunKrishnaPrompt = (promptText) =>
+    runKrishnaCommand(promptText, {
+      day,
+      state,
+      syllabus: syllabusData,
+      sarrthi,
+      referenceBooks: referenceBooksData,
+      activeRoadmap,
+      moduleCatalog,
+      topicDiscussions: topicDiscussionsData,
+      historyOptional: historyOptionalData,
+      vivekMcqs: vivekMcqsData,
+      caLiveData,
+      questions,
+      actions: {
+        navigate,
+        updatePlannerConfig: handleUpdatePlannerConfig,
+        updateHomeConfig: handleUpdateHomeConfig,
+        saveTask: handleSaveTask,
+        rebalanceDay: (d) => setRebalanceDate(d),
+        inspectSource: handleInspectSource,
+        openDiscussion,
+        drillPyqs: openDrillPyqs,
+      },
+    });
+
   const handleInspectSource = (src) => {
     if (!src) return;
     if (typeof src === 'string') {
@@ -542,6 +605,13 @@ export default function App() {
           </div>
 
           <div className="topbar-actions">
+            <button
+              className="btn btn-sm"
+              style={{ background: '#312e81', borderColor: '#312e81', color: '#fde68a' }}
+              onClick={() => openKrishna('')}
+            >
+              <Bot size={14} /> Krishna Agent
+            </button>
             <button className="btn btn-sm" onClick={() => navigate('Sync')}>
               <RefreshCw size={14} /> Live Sync &amp; Vault
             </button>
@@ -591,6 +661,9 @@ export default function App() {
                   onScheduleBatchItem={handleScheduleBatchItem}
                   onInspectSource={handleInspectSource}
                   onJumpToPyq={(mtId) => openDrillPyqs('All', mtId)}
+                  onUpdateHomeConfig={handleUpdateHomeConfig}
+                  onLogFocusMinutes={handleLogFocusMinutes}
+                  onOpenKrishna={openKrishna}
                 />
               )}
 
@@ -886,6 +959,29 @@ export default function App() {
           onJumpToPyq={(mtId) => openDrillPyqs('All', mtId)}
           onJumpToTopic={openDiscussion}
         />
+      )}
+
+      <KrishnaAssistant
+        open={krishnaOpen}
+        initialPrompt={krishnaPrompt}
+        onClose={() => {
+          setKrishnaOpen(false);
+          setKrishnaPrompt('');
+        }}
+        onRunPrompt={handleRunKrishnaPrompt}
+        onInspectSource={handleInspectSource}
+      />
+
+      {!krishnaOpen && (
+        <button
+          type="button"
+          className="krishna-fab"
+          onClick={() => openKrishna('')}
+          title="Open Krishna Super Agent"
+        >
+          <Bot size={18} />
+          <span>Krishna Assistant</span>
+        </button>
       )}
 
       {toast && (

@@ -652,6 +652,37 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, chapters, sarrthi: sarrthiRows });
   }
 
+  if (pathname === '/api/krishna' && req.method === 'POST') {
+    const body = await readJsonBody(req).catch(() => ({}));
+    const rawPrompt = String(body.prompt || '').trim();
+    const terms = rawPrompt
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !['the', 'and', 'for', 'with', 'from', 'what', 'show', 'open', 'tell', 'about', 'find'].includes(w))
+      .slice(0, 6);
+    if (!terms.length) {
+      return sendJson(res, 200, { ok: true, skills: ['SQLite Knowledge DB'], answer: '' });
+    }
+    const whereClause = terms.map((t) => `LOWER(full_text) LIKE ${sqlEsc('%' + t + '%')}`).join(' OR ');
+    const refHits = await sqliteQueryJson(
+      `SELECT id, book_title, ch_num, title, SUBSTR(full_text, 1, 500) AS snippet FROM reference_chapters WHERE ${whereClause} LIMIT 3`
+    ).catch(() => []);
+    const sarWhere = terms.map((t) => `LOWER(insights_json) LIKE ${sqlEsc('%' + t + '%')}`).join(' OR ');
+    const sarHits = await sqliteQueryJson(
+      `SELECT id, subject, title, SUBSTR(insights_json, 1, 450) AS ins FROM sarrthi_resources WHERE ${sarWhere} LIMIT 2`
+    ).catch(() => []);
+    const lines = [
+      ...refHits.map((r) => `• **${r.book_title} · Ch.${r.ch_num}: ${r.title}** — ${String(r.snippet || '').replace(/\s+/g, ' ').slice(0, 240)}...`),
+      ...sarHits.map((s) => `• **Sarrthi (${s.subject}): ${s.title}**`),
+    ];
+    return sendJson(res, 200, {
+      ok: true,
+      skills: ['SQLite Full-Text DB (541 Refs + 474 Sarrthi)', 'Topic & Mains Tutor'],
+      answer: lines.length ? `**SQLite Knowledge Base Hits:**\n${lines.join('\n')}` : '',
+    });
+  }
+
   if (pathname === '/api/progress') {
     const userKey = reqUrl.searchParams.get('userKey') || 'default-aspirant';
     if (req.method === 'GET') {

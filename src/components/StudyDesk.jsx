@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Clock,
@@ -11,6 +11,16 @@ import {
   Video,
   Target,
   Flame,
+  Play,
+  Pause,
+  RotateCcw,
+  Sliders,
+  Compass,
+  Award,
+  ExternalLink,
+  RefreshCw,
+  Bot,
+  Cloud,
 } from 'lucide-react';
 import {
   todayIST,
@@ -23,6 +33,48 @@ import {
   computeMicroTopicCoverage,
   docHref,
 } from '../utils/scheduler';
+
+const SANKALP_QUOTES = [
+  {
+    verse: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।',
+    author: 'Bhagavad Gita 2.47 · Nishkama Karma',
+    text: 'Command today’s 6 hours with full presence—Prelims cutoff & Mains rank are mathematical byproducts of daily execution.',
+  },
+  {
+    verse: 'योगः कर्मसु कौशलम्।',
+    author: 'Bhagavad Gita 2.50 · Excellence in Action',
+    text: 'Excellence is not occasional brilliance; it is completing today’s 2 parallel modules, revising notes tonight, and solving 10 PYQs.',
+  },
+  {
+    verse: 'उद्धरेदात्मनात्मानं नात्मानमवसादयेत्।',
+    author: 'Bhagavad Gita 6.5 · Self-Mastery',
+    text: 'Elevate yourself by discipline—protect deep morning study blocks before notifications touch your attention.',
+  },
+  {
+    verse: 'Read limited sources 10 times rather than 10 sources once.',
+    author: 'Shruti Sharma · AIR 1, UPSC CSE 2021',
+    text: 'Consolidation beats accumulation. Lock Laxmikanth, Spectrum, Shankar IAS & your handwritten class annotations tight.',
+  },
+  {
+    verse: 'Structure, Constitutional Articles & Micro-Diagrams turn 95 into 125+.',
+    author: 'Anudeep Durishetty · AIR 1, UPSC CSE 2017',
+    text: 'Never write generic prose—anchor every Mains point with a committee name, SC judgment, data point, or schematic.',
+  },
+  {
+    verse: 'Consistency on ordinary Tuesdays decides the final list.',
+    author: 'Shakti Dubey · AIR 1, UPSC CSE 2024',
+    text: 'When backlog threatens, compress and transfer cleanly inside your carry-over guardrail—never break the chain.',
+  },
+];
+
+const FEATURED_STANDARD_BOOKS = [
+  { bookId: 'laxmikanth-8e', label: 'M. Laxmikanth (8th Ed)', tag: 'Polity' },
+  { bookId: 'udaan-modern-india', label: 'Modern India & Spectrum', tag: 'History' },
+  { bookId: 'shankar-env-10e', label: 'Shankar IAS Env (10th Ed)', tag: 'Environment' },
+  { bookId: 'vivek-singh-economy', label: 'Vivek Singh Economy 450', tag: 'Economy' },
+  { bookId: 'udaan-polity', label: 'PW Udaan Polity', tag: 'Revision' },
+  { bookId: 'udaan-art-culture', label: 'Art & Culture + NCERT', tag: 'Culture' },
+];
 
 export default function StudyDesk({
   day,
@@ -41,10 +93,63 @@ export default function StudyDesk({
   onScheduleBatchItem,
   onInspectSource,
   onJumpToPyq,
+  onUpdateHomeConfig,
+  onLogFocusMinutes,
+  onOpenKrishna,
 }) {
   const today = todayIST();
   const dow = (new Date(day + 'T12:00Z').getUTCDay() + 6) % 7;
   const weekStart = shiftDate(day, -dow);
+
+  const hc = {
+    aspirantName: 'Aspirant',
+    serviceDream: 'IAS · CSE 2027',
+    optionalSubject: 'History Optional',
+    motto: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — Focus on the process today, rank follows.',
+    dailyGoalMin: 420,
+    focusPresetMin: 50,
+    quoteIdx: 0,
+    visibleWidgets: {
+      gitaSpark: true,
+      focusTimer: true,
+      cloudLibrary: true,
+      roadmapBundle: true,
+      guardrails: true,
+    },
+    ...(state.homeConfig || {}),
+  };
+  const vis = hc.visibleWidgets || {};
+
+  const [showCustomizer, setShowCustomizer] = useState(false);
+  const [quoteIdx, setQuoteIdx] = useState(() => Number(hc.quoteIdx || 0) % SANKALP_QUOTES.length);
+  const [quickPrompt, setQuickPrompt] = useState('');
+
+  // Deep-Work Pomodoro / UPSC Sprint Timer
+  const [timerPreset, setTimerPreset] = useState(Number(hc.focusPresetMin) || 50);
+  const [secondsLeft, setSecondsLeft] = useState((Number(hc.focusPresetMin) || 50) * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  useEffect(() => {
+    if (!timerRunning) return undefined;
+    const id = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          onLogFocusMinutes?.(timerPreset);
+          return timerPreset * 60;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [timerRunning, timerPreset, onLogFocusMinutes]);
+
+  const handleSelectPreset = (mins) => {
+    setTimerRunning(false);
+    setTimerPreset(mins);
+    setSecondsLeft(mins * 60);
+    onUpdateHomeConfig?.({ focusPresetMin: mins });
+  };
 
   const dayTasks = state.tasks
     .filter((t) => t.date === day)
@@ -58,6 +163,11 @@ export default function StudyDesk({
   const capMins = dayCapacity(state, day);
   const nextTask = dayTasks.find((t) => !t.done);
 
+  const focusToday = state.studyStreak?.focusDate === today ? Number(state.studyStreak?.focusMinutesToday || 0) : 0;
+  const combinedStudyMinsToday = doneMins + focusToday;
+  const goalPct = Math.min(100, Math.round((combinedStudyMinsToday / Math.max(60, hc.dailyGoalMin)) * 100));
+  const streakDays = state.studyStreak?.count || 1;
+
   const batchSessions = sarrthi?.schedule?.[day] || [];
   const daysToTarget = state.target ? daysBetween(today, state.target) : null;
 
@@ -67,24 +177,51 @@ export default function StudyDesk({
   );
   const activeRoadmapDay = roadmap?.days?.find((d) => d.date === day) || roadmap?.days?.[0];
   const sarrthiPct = Math.round(
-    (100 * state.completedSarrthi.length) / Math.max(1, sarrthi?.items?.length || 914)
+    (100 * state.completedSarrthi.length) / Math.max(1, sarrthi?.items?.length || 824)
   );
   const pyqDone = Object.keys(state.attempts || {}).length;
   const revisitCount = Object.values(state.attempts || {}).filter((v) => v === 'Revisit').length;
 
-  let actionDirective = 'Plan a high-yield study block or import a foundation course session to build momentum.';
+  let actionDirective = 'Start your first Deep-Focus sprint or open today’s aligned dual-module lectures below.';
   if (atLimitList.length > 0) {
-    actionDirective = `${atLimitList.length} block(s) hit your ${state.cap}-day carry-over guardrail. Rebalance capacity or rescope immediately.`;
+    actionDirective = `${atLimitList.length} block(s) hit your ${state.cap}-day carry-over guardrail. Rebalance capacity or ask Krishna Assistant to rescope.`;
   } else if (overdueList.length > 0) {
     actionDirective = `${overdueList.length} overdue block(s) detected. Use "Busy Day Transfer" to redistribute cleanly without exceeding your limit.`;
   } else if (nextTask) {
     actionDirective = `Protect ${nextTask.min} mins at ${nextTask.time} IST for "${nextTask.title}" (due ${fmtDate(nextTask.due)}).`;
   } else if (batchSessions.length > 0) {
-    actionDirective = `Today has ${batchSessions.length} scheduled course batch session(s). Lock their study times into your routine.`;
+    actionDirective = `Today has ${batchSessions.length} scheduled course session(s). Lock their study times into your routine.`;
   }
 
+  const featuredBookItems = useMemo(() => {
+    const books = referenceBooks?.books || [];
+    const chs = referenceBooks?.chapters || [];
+    return FEATURED_STANDARD_BOOKS.map((fb) => {
+      const bookMeta = books.find((b) => b.bookId === fb.bookId);
+      const firstCh = chs.find((c) => c.bookId === fb.bookId);
+      return {
+        ...fb,
+        bookMeta,
+        firstCh,
+        cloudUrl: bookMeta?.cloudUrl || firstCh?.portalUrl || '',
+        offlineUrl: firstCh?.offlineUrl || '',
+        chCount: bookMeta?.chaptersCount || chs.filter((c) => c.bookId === fb.bookId).length,
+      };
+    });
+  }, [referenceBooks]);
+
+  const activeSpark = SANKALP_QUOTES[quoteIdx % SANKALP_QUOTES.length];
+  const timerMM = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const timerSS = String(secondsLeft % 60).padStart(2, '0');
+
+  const toggleWidget = (key) => {
+    onUpdateHomeConfig?.({
+      visibleWidgets: { ...vis, [key]: !vis[key] },
+    });
+  };
+
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <div className="stack" style={{ gap: 22 }}>
       {/* 7-Day Interactive Strip */}
       <div className="week-strip">
         {Array.from({ length: 7 }, (_, i) => {
@@ -105,46 +242,90 @@ export default function StudyDesk({
         })}
       </div>
 
-      {/* Hero Next Action Card */}
-      <div className="hero-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-          <div style={{ maxWidth: 680 }}>
-            <div className="hero-eyebrow">
-              {day === today ? 'TODAY’S ACTIVE PRIORITY' : `PLANNING FOR ${fmtDate(day, { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}`}
+      {/* Motivational Sankalp Command Hero */}
+      <div className="hero-card hero-sankalp">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 22, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 540px', maxWidth: 760 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+              <span className="hero-badge-gold">{hc.serviceDream}</span>
+              <span className="hero-eyebrow">
+                {hc.aspirantName} · {hc.optionalSubject} · {streakDays}d Streak
+              </span>
+              <button
+                type="button"
+                className="hero-chip-btn"
+                onClick={() => setShowCustomizer((v) => !v)}
+              >
+                <Sliders size={12} /> {showCustomizer ? 'Hide Customizer' : 'Customize Home'}
+              </button>
             </div>
-            <h2 className="hero-title">
-              {nextTask?.title || batchSessions[0] || 'Schedule your next high-yield UPSC block'}
+
+            <h2 className="hero-title" style={{ fontSize: 27 }}>
+              {nextTask?.title || (activeRoadmapDay ? `Day ${activeRoadmapDay.dayNum}: ${(activeRoadmapDay.activeModules || []).join(' + ')}` : 'Build Today’s Winning Momentum')}
             </h2>
-            <p className="hero-meta">
-              {nextTask
-                ? `${nextTask.time} IST · ${nextTask.min} min · Carry-over deadline ${fmtDate(nextTask.due)}`
-                : batchSessions.length
-                ? `Scheduled on Foundation Batch Timetable · Add to your personal desk with IST reminder`
-                : 'Pick a micro-syllabus topic, course lecture, or 2027 high-probability PYQ drill.'}
+
+            <p className="hero-meta" style={{ fontSize: 14, marginBottom: 14 }}>
+              {hc.motto}
             </p>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+
+            {vis.gitaSpark !== false && (
+              <div className="hero-spark-box">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#fde68a' }}>
+                    <Compass size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+                    {activeSpark.verse}
+                  </span>
+                  <button
+                    type="button"
+                    className="hero-chip-btn"
+                    onClick={() => {
+                      const next = (quoteIdx + 1) % SANKALP_QUOTES.length;
+                      setQuoteIdx(next);
+                      onUpdateHomeConfig?.({ quoteIdx: next });
+                    }}
+                  >
+                    <RefreshCw size={11} /> Next Spark
+                  </button>
+                </div>
+                <div style={{ fontSize: 12.5, color: '#e0e7ff', lineHeight: 1.55 }}>
+                  {activeSpark.text} <span style={{ color: '#c7d2fe', fontWeight: 600 }}>— {activeSpark.author}</span>
+                </div>
+              </div>
+            )}
+
+            {/* One-Prompt Krishna Assistant Command Bar */}
+            <form
+              className="krishna-inline-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!quickPrompt.trim()) {
+                  onOpenKrishna?.('');
+                  return;
+                }
+                onOpenKrishna?.(quickPrompt.trim());
+                setQuickPrompt('');
+              }}
+            >
+              <Bot size={18} color="#fde68a" style={{ flexShrink: 0 }} />
+              <input
+                type="text"
+                value={quickPrompt}
+                onChange={(e) => setQuickPrompt(e.target.value)}
+                placeholder="Ask Krishna Super Agent anything: 'Explain Preamble from Laxmikanth', 'Swap modules to History + Env', 'Grade my answer'..."
+              />
+              <button type="submit" className="btn btn-sm" style={{ background: '#fde68a', borderColor: '#fde68a', color: '#1e1b4b', fontWeight: 700 }}>
+                Ask Krishna
+              </button>
+            </form>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
               {nextTask ? (
-                <button
-                  className="btn btn-emerald"
-                  onClick={() => onToggleTask(nextTask.id)}
-                >
-                  <Check size={16} /> Mark Complete
-                </button>
-              ) : batchSessions.length ? (
-                <button
-                  className="btn"
-                  style={{ background: '#fde68a', borderColor: '#fde68a', color: '#1e1b4b' }}
-                  onClick={() => onScheduleBatchItem(day, 0, batchSessions[0])}
-                >
-                  <Plus size={16} /> Plan Batch Session
+                <button className="btn btn-emerald" onClick={() => onToggleTask(nextTask.id)}>
+                  <Check size={16} /> Complete Next Block
                 </button>
               ) : (
-                <button
-                  className="btn"
-                  style={{ background: '#fde68a', borderColor: '#fde68a', color: '#1e1b4b' }}
-                  onClick={() => onNavigate('Syllabus')}
-                >
-                  <BookOpen size={16} /> Pick Micro-Topic
+                <button className="btn" style={{ background: '#fde68a', borderColor: '#fde68a', color: '#1e1b4b' }} onClick={() => onNavigate('Roadmap')}>
+                  <BookOpen size={16} /> Open Dual-Module Roadmap
                 </button>
               )}
               <button
@@ -152,30 +333,216 @@ export default function StudyDesk({
                 style={{ background: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.28)', color: '#fff' }}
                 onClick={() => onOpenRebalance(day)}
               >
-                <CalendarClock size={16} /> Busy Day / Transfer Backlog
+                <CalendarClock size={16} /> Busy Day / Transfer
+              </button>
+              <button
+                className="btn"
+                style={{ background: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.28)', color: '#fff' }}
+                onClick={() => onOpenKrishna?.('Show today’s aligned daily digest with lectures, notes, PYQs & topper additions')}
+              >
+                <Sparkles size={16} /> Krishna Daily Digest
               </button>
             </div>
           </div>
 
-          <div
-            style={{
-              background: 'rgba(255,255,255,0.12)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              borderRadius: 12,
-              padding: '14px 18px',
-              minWidth: 185,
-            }}
-          >
-            <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: '#c7d2fe' }}>TARGET COUNTDOWN</div>
-            <div style={{ fontSize: 28, fontWeight: 800, fontFamily: 'var(--font-display)', marginTop: 2 }}>
-              {daysToTarget !== null ? `${daysToTarget}d` : '—'}
+          {/* Right Hero Wing: Countdown + Deep Work Progress */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 230 }}>
+            <div className="hero-stat-glass">
+              <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: '#c7d2fe' }}>PRELIMS / TARGET COUNTDOWN</div>
+              <div style={{ fontSize: 32, fontWeight: 800, fontFamily: 'var(--font-display)', lineHeight: 1.1, marginTop: 4 }}>
+                {daysToTarget !== null ? `${daysToTarget} Days` : '—'}
+              </div>
+              <div style={{ fontSize: 12, color: '#e0e7ff', marginTop: 4 }}>
+                {state.target ? `Exam Date: ${fmtDate(state.target, { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Set exam target in Settings'}
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: '#e0e7ff' }}>
-              {state.target ? `Target: ${fmtDate(state.target, { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Set exam target in settings'}
+
+            <div className="hero-stat-glass">
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontFamily: 'var(--font-mono)', color: '#c7d2fe', marginBottom: 6 }}>
+                <span>TODAY’S DEEP WORK</span>
+                <span style={{ color: '#fde68a', fontWeight: 700 }}>{goalPct}%</span>
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 800, fontFamily: 'var(--font-display)' }}>
+                {(combinedStudyMinsToday / 60).toFixed(1)}h / {(hc.dailyGoalMin / 60).toFixed(1)}h
+              </div>
+              <div style={{ height: 6, borderRadius: 99, background: 'rgba(255,255,255,0.18)', marginTop: 8, overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${goalPct}%`, background: '#34d399', borderRadius: 99 }} />
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Inline Custom Homescreen Customizer */}
+      {showCustomizer && (
+        <section className="card planner-customizer">
+          <div className="card-header" style={{ marginBottom: 14 }}>
+            <h3 className="card-title"><Sliders size={17} color="#4f46e5" /> Customize Your Homescreen &amp; Sankalp Identity</h3>
+            <button type="button" className="btn btn-sm" onClick={() => setShowCustomizer(false)}>Done</button>
+          </div>
+          <div className="grid-3" style={{ gap: 14 }}>
+            <div className="form-field">
+              <label>Aspirant Name</label>
+              <input
+                className="input"
+                value={hc.aspirantName}
+                onChange={(e) => onUpdateHomeConfig?.({ aspirantName: e.target.value })}
+                placeholder="Your Name"
+              />
+            </div>
+            <div className="form-field">
+              <label>Target Service &amp; Year Badge</label>
+              <input
+                className="input"
+                value={hc.serviceDream}
+                onChange={(e) => onUpdateHomeConfig?.({ serviceDream: e.target.value })}
+                placeholder="IAS · CSE 2027"
+              />
+            </div>
+            <div className="form-field">
+              <label>Daily Study Target (Hours)</label>
+              <select
+                className="select"
+                style={{ maxWidth: '100%' }}
+                value={hc.dailyGoalMin}
+                onChange={(e) => onUpdateHomeConfig?.({ dailyGoalMin: Number(e.target.value) })}
+              >
+                <option value={240}>4 Hours (Working / Part-Time)</option>
+                <option value={360}>6 Hours (Balanced Foundation)</option>
+                <option value={420}>7 Hours (Topper Standard)</option>
+                <option value={480}>8 Hours (Full-Time Intensive)</option>
+                <option value={600}>10 Hours (Prelims / Mains Sprint)</option>
+              </select>
+            </div>
+          </div>
+          <div className="form-field" style={{ marginTop: 12 }}>
+            <label>Personal Sankalp Mantra</label>
+            <input
+              className="input"
+              style={{ width: '100%' }}
+              value={hc.motto}
+              onChange={(e) => onUpdateHomeConfig?.({ motto: e.target.value })}
+            />
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
+            <span className="small" style={{ fontWeight: 700, color: 'var(--muted)' }}>Visible Widgets:</span>
+            {[
+              ['gitaSpark', 'Gita & Topper Spark'],
+              ['focusTimer', 'Deep-Focus Timer'],
+              ['cloudLibrary', 'Cloud Standard Books'],
+              ['roadmapBundle', 'Day Lecture Bundle'],
+              ['guardrails', 'Topper Guardrails'],
+            ].map(([k, lbl]) => (
+              <button
+                key={k}
+                type="button"
+                className={`tag ${vis[k] !== false ? 'tag-primary' : ''}`}
+                style={{ cursor: 'pointer', padding: '6px 10px' }}
+                onClick={() => toggleWidget(k)}
+              >
+                {vis[k] !== false ? '✓ ' : '+ '}{lbl}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Optional Widget Strip: Deep-Focus Sprint Timer + Cloud Standard Books Vault */}
+      {(vis.focusTimer !== false || vis.cloudLibrary !== false) && (
+        <div className="grid-2">
+          {vis.focusTimer !== false && (
+            <section className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+              <div className="card-header" style={{ marginBottom: 4 }}>
+                <h3 className="card-title"><Clock size={17} color="#4f46e5" /> Deep-Work Sprint Timer</h3>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {[25, 50, 90].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={`btn btn-sm ${timerPreset === m ? 'btn-primary' : ''}`}
+                      onClick={() => handleSelectPreset(m)}
+                    >
+                      {m}m
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 38, fontWeight: 800, color: timerRunning ? '#4f46e5' : 'var(--ink)' }}>
+                  {timerMM}:{timerSS}
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${timerRunning ? 'btn-warn' : 'btn-primary'}`}
+                    onClick={() => setTimerRunning((r) => !r)}
+                  >
+                    {timerRunning ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Start Sprint</>}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => { setTimerRunning(false); setSecondsLeft(timerPreset * 60); }}
+                  >
+                    <RotateCcw size={14} /> Reset
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-emerald"
+                    onClick={() => {
+                      setTimerRunning(false);
+                      onLogFocusMinutes?.(timerPreset);
+                      setSecondsLeft(timerPreset * 60);
+                    }}
+                  >
+                    <Check size={14} /> Log +{timerPreset}m
+                  </button>
+                </div>
+              </div>
+              <div className="small muted">
+                Logged Today: <strong>{focusToday} min</strong> focus sprints · Current Streak: <strong>{streakDays} day(s)</strong>
+              </div>
+            </section>
+          )}
+
+          {vis.cloudLibrary !== false && (
+            <section className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+              <div className="card-header" style={{ marginBottom: 4 }}>
+                <h3 className="card-title"><Cloud size={17} color="#059669" /> Cloud Standard Books &amp; Topper Vault</h3>
+                <button type="button" className="btn btn-sm" onClick={() => onNavigate('Sync')}>
+                  All 541 Chapters &rarr;
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 8 }}>
+                {featuredBookItems.map((fb) => {
+                  const href = docHref(fb.offlineUrl, fb.cloudUrl);
+                  return (
+                    <div key={fb.bookId} style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11 }}>
+                        <span className="tag tag-emerald">{fb.tag}</span>
+                        <span className="muted mono">{fb.chCount} ch</span>
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 12.5, color: 'var(--ink)' }}>{fb.label}</div>
+                      <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
+                        {fb.firstCh && (
+                          <button type="button" className="btn btn-sm" style={{ padding: '3px 8px', fontSize: 11 }} onClick={() => onInspectSource?.(fb.firstCh)}>
+                            Insights
+                          </button>
+                        )}
+                        {href && (
+                          <a href={href} target="_blank" rel="noreferrer" className="btn btn-sm btn-primary" style={{ padding: '3px 8px', fontSize: 11 }}>
+                            Open Cloud <ExternalLink size={10} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {/* 4 KPI Metrics */}
       <div className="grid-4">
@@ -203,7 +570,7 @@ export default function StudyDesk({
             <div className="progress-fill" style={{ width: `${sarrthiPct}%` }} />
           </div>
           <div className="stat-sub">
-            {state.completedSarrthi.length} / {sarrthi?.items?.length || 914} aligned resources
+            {state.completedSarrthi.length} / {sarrthi?.items?.length || 824} aligned resources
           </div>
         </div>
 
@@ -234,12 +601,12 @@ export default function StudyDesk({
 
       {/* Main 2-Column Workspace */}
       <div className="grid-main">
-        {/* Left: Day Plan & Sarrthi Timetable */}
+        {/* Left: Day Plan & Batch Timetable */}
         <div className="stack">
           <section className="card">
             <div className="card-header">
               <div>
-                <h3 className="card-title">Daily Routine & Action Items</h3>
+                <h3 className="card-title">Daily Routine &amp; Action Items</h3>
                 <div className="meta-line">
                   <span>{doneMins} min done</span> · <span>{totalMins} min scheduled</span> · <span>{capMins} min available</span>
                 </div>
@@ -255,7 +622,7 @@ export default function StudyDesk({
 
             {dayTasks.length === 0 ? (
               <div style={{ padding: '18px 0', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
-                No personal study blocks on {fmtDate(day)} yet. Add one or import from your Batch 7 timetable below.
+                No personal study blocks on {fmtDate(day)} yet. Add one or ask Krishna Super Agent to auto-schedule today’s modules.
               </div>
             ) : (
               <div>
@@ -335,7 +702,7 @@ export default function StudyDesk({
           </section>
         </div>
 
-        {/* Right: Actionable Insights & Quick Nav */}
+        {/* Right: Actionable Insights, Guardrails & Aligned Bundle */}
         <div className="stack">
           <section className="card" style={{ borderColor: atLimitList.length ? '#fecdd3' : 'var(--primary-border)', background: atLimitList.length ? '#fff1f2' : '#f8faff' }}>
             <div className="card-header" style={{ marginBottom: 8 }}>
@@ -352,13 +719,16 @@ export default function StudyDesk({
               <button className="btn btn-sm" onClick={() => onNavigate('Insights')}>
                 2027 Predictor
               </button>
+              <button className="btn btn-sm" onClick={() => onOpenKrishna?.('Analyze my current backlog, syllabus mastery & recommend what to prioritize next')}>
+                Ask Krishna
+              </button>
             </div>
           </section>
 
           {overdueList.length > 0 && (
             <section className="card">
               <div className="card-header">
-                <h3 className="card-title">Overdue & Carry-Over Queue</h3>
+                <h3 className="card-title">Overdue &amp; Carry-Over Queue</h3>
                 <span className="tag tag-amber">{overdueList.length}</span>
               </div>
               {overdueList.slice(0, 5).map((t) => (
@@ -380,18 +750,21 @@ export default function StudyDesk({
             </section>
           )}
 
-          <section className="card">
-            <div className="card-header">
-              <h3 className="card-title">Topper Daily Guardrails</h3>
-            </div>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
-              <li><strong>Sunday Loop:</strong> Reserve Sundays for revising Mon–Sat static & error logs.</li>
-              <li><strong>PYQ Anchor:</strong> Solve 5 linked Prelims or 1 Mains PYQ after every video lecture.</li>
-              <li><strong>CSAT Shield:</strong> Never skip CSAT—drill 15 mins of Number System/RC every alternate day.</li>
-            </ul>
-          </section>
+          {vis.guardrails !== false && (
+            <section className="card">
+              <div className="card-header">
+                <h3 className="card-title"><Award size={16} color="#059669" /> Topper Daily Guardrails</h3>
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
+                <li><strong>Strict 2-Module Cap:</strong> Never run &gt;2 parallel subjects at once—depth beats scattered multitasking.</li>
+                <li><strong>Sunday Loop:</strong> Reserve Sundays for revising Mon–Sat static notes &amp; Revisit Queue mistakes.</li>
+                <li><strong>PYQ Anchor:</strong> Solve 5 linked Prelims or 1 Mains PYQ after every video lecture.</li>
+                <li><strong>CSAT Shield:</strong> Never skip CSAT—drill 15 mins of Number System/RC every alternate day.</li>
+              </ul>
+            </section>
+          )}
 
-          {activeRoadmapDay && (() => {
+          {vis.roadmapBundle !== false && activeRoadmapDay && (() => {
             const slots = activeRoadmapDay.slots || [];
             const dayNotes = [];
             const seenN = new Set();
@@ -485,7 +858,7 @@ export default function StudyDesk({
                           type="button"
                           className="tag tag-emerald"
                           style={{ cursor: 'pointer' }}
-                          onClick={() => (onInspectSource ? onInspectSource(c) : window.open(c.offlineUrl, '_blank'))}
+                          onClick={() => (onInspectSource ? onInspectSource(c) : window.open(docHref(c.offlineUrl, c.portalUrl), '_blank'))}
                         >
                           {c.bookTitle.split('—')[0].trim()} · Ch.{c.chNum}: {c.title}
                         </button>

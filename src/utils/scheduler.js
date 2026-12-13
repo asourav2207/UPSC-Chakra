@@ -43,6 +43,28 @@ export const defaultState = {
   mcqSelections: {},
   caRead: {},
   histPillarDone: {},
+  homeConfig: {
+    aspirantName: 'Aspirant',
+    serviceDream: 'IAS · CSE 2027',
+    optionalSubject: 'History Optional',
+    motto: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — Focus on the process today, rank follows.',
+    dailyGoalMin: 420,
+    focusPresetMin: 50,
+    quoteIdx: 0,
+    visibleWidgets: {
+      gitaSpark: true,
+      focusTimer: true,
+      cloudLibrary: true,
+      roadmapBundle: true,
+      guardrails: true,
+    },
+  },
+  studyStreak: {
+    count: 1,
+    lastDate: '',
+    focusMinutesToday: 0,
+    focusDate: '',
+  },
   plannerConfig: {
     startDate: '2026-12-12',
     startTimeIST: '07:00',
@@ -308,11 +330,14 @@ export function isLocalRuntime() {
 
 export function docHref(offlineUrl, remoteUrl) {
   if (isLocalRuntime()) {
-    return offlineUrl || remoteUrl || '';
+    return offlineUrl || normalizeCloudUrl(remoteUrl) || '';
   }
-  if (remoteUrl && typeof remoteUrl === 'string') {
-    const m = remoteUrl.match(/[?&]pdf=([^&]+)/);
-    if (m) return decodeURIComponent(m[1]);
-  }
-  return remoteUrl || '';
+  return normalizeCloudUrl(remoteUrl) || '';
+}
+
+export function normalizeCloudUrl(remoteUrl) {
+  if (!remoteUrl || typeof remoteUrl !== 'string') return '';
+  const m = remoteUrl.match(/[?&]pdf=([^&]+)/);
+  if (m) return decodeURIComponent(m[1]);
+  return remoteUrl;
 }
