@@ -192,7 +192,7 @@ export default function OfflineSyncHub({
         <div className="hero-eyebrow">Database, Live Press &amp; Course Connectors</div>
         <h2 className="hero-title">UPSC Chakra Data Pipeline &amp; {liveIndex?.totalFiles || 0}-PDF Vault</h2>
         <div className="hero-meta">
-          Structured SQLite &amp; Netlify Blobs/Postgres schema backed by automated daily 6:00 AM IST press syncs (Indian Express Digital Plus, The Hindu, PIB) and optional LMS portal import.
+          Structured SQLite &amp; Netlify Blobs schema backed by automated daily <strong>10:00 PM IST (22:00 IST)</strong> syncs (Indian Express Digital Plus, The Hindu, LiveMint, PIB) and optional LMS portal import.
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <span className="live-sync-pill">

@@ -23,7 +23,7 @@
   included_files = ["src/data/reference_books.json", "src/data/knowledge_texts.json.gz"]
 
 [functions."daily-ca-sync"]
-  schedule = "30 0 * * *"
+  schedule = "30 16 * * *"
 
 [[redirects]]
   from = "/*"

@@ -5,3 +5,4 @@ offline-library/
 *.log
 .DS_Store
 .env
+db/upsc_auth.db*

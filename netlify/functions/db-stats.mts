@@ -13,7 +13,8 @@ export default async () => {
   const offIdx = loadBundledJson('offline_library.json', { totalFiles: 1300 });
   return Response.json({
     ok: true,
-    engine: 'Netlify Blobs + Scheduled Functions + Knowledge Archive',
+    engine: 'Netlify Blobs + Scheduled 10 PM IST Sync + Isolated Auth DB',
+    autoSyncSchedule: 'Daily 10:00 PM IST (22:00 IST)',
     counts: {
       syllabusTopics: 42,
       pyqQuestions: 5220,

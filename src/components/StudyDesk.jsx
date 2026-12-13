@@ -21,6 +21,10 @@ import {
   RefreshCw,
   Bot,
   Cloud,
+  ChevronLeft,
+  ChevronRight,
+  TrendingUp,
+  Layers,
 } from 'lucide-react';
 import {
   todayIST,
@@ -76,15 +80,24 @@ const FEATURED_STANDARD_BOOKS = [
   { bookId: 'udaan-art-culture', label: 'Art & Culture + NCERT', tag: 'Culture' },
 ];
 
+function getISTGreeting() {
+  const hr = Number(
+    new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date())
+  );
+  if (hr < 12) return 'Shubh Prabhat (Good Morning)';
+  if (hr < 17) return 'Good Afternoon';
+  return 'Shubh Sandhya (Good Evening)';
+}
+
 export default function StudyDesk({
   day,
   setDay,
   state,
+  authUser,
   sarrthi,
   syllabus,
   roadmap,
   referenceBooks,
-  vivekMcqs,
   questionsCount,
   onToggleTask,
   onOpenTaskModal,
@@ -102,11 +115,14 @@ export default function StudyDesk({
   const weekStart = shiftDate(day, -dow);
 
   const hc = {
-    aspirantName: 'Aspirant',
-    serviceDream: 'IAS · CSE 2027',
-    optionalSubject: 'History Optional',
-    motto: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — Focus on the process today, rank follows.',
-    dailyGoalMin: 420,
+    aspirantName: authUser?.profile?.aspirantName || authUser?.displayName || 'Aspirant',
+    serviceDream: authUser?.profile?.serviceDream || 'IAS · CSE 2027',
+    optionalSubject: authUser?.profile?.optionalSubject || 'History Optional',
+    stage: authUser?.profile?.stage || 'Integrated Prelims + Mains',
+    motto:
+      authUser?.profile?.motto ||
+      'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — Focus on the process today, rank follows.',
+    dailyGoalMin: authUser?.profile?.dailyGoalMin || 420,
     focusPresetMin: 50,
     quoteIdx: 0,
     visibleWidgets: {
@@ -171,26 +187,68 @@ export default function StudyDesk({
   const batchSessions = sarrthi?.schedule?.[day] || [];
   const daysToTarget = state.target ? daysBetween(today, state.target) : null;
 
-  const syllabusPct = Math.round(
-    syllabus.microTopics.reduce((acc, m) => acc + computeMicroTopicCoverage(m, state).overall, 0) /
-      Math.max(1, syllabus.microTopics.length)
+  // Personalized Prep & Progress Insights computed from user's real progress
+  const prepInsights = useMemo(() => {
+    const mts = syllabus.microTopics || [];
+    const bySubj = new Map();
+    let sumPct = 0;
+    for (const m of mts) {
+      const cov = computeMicroTopicCoverage(m, state).overall;
+      sumPct += cov;
+      const cur = bySubj.get(m.subject) || { sum: 0, count: 0, sampleMt: m.id };
+      cur.sum += cov;
+      cur.count += 1;
+      bySubj.set(m.subject, cur);
+    }
+    const overallPct = Math.round(sumPct / Math.max(1, mts.length));
+    const subjArr = [...bySubj.entries()].map(([subject, v]) => ({
+      subject,
+      pct: Math.round(v.sum / Math.max(1, v.count)),
+      sampleMt: v.sampleMt,
+    }));
+    subjArr.sort((a, b) => a.pct - b.pct);
+    const weakest = subjArr[0] || { subject: 'Indian Polity', pct: 0, sampleMt: 'PRE-POL-01' };
+    const strongest = subjArr[subjArr.length - 1] || weakest;
+    const pyqCount = Object.keys(state.attempts || {}).length;
+    const revisitCount = Object.values(state.attempts || {}).filter((v) => v === 'Revisit').length;
+    const confidentCount = Object.values(state.attempts || {}).filter((v) => v === 'Confident').length;
+    const accuracyPct = pyqCount ? Math.round((confidentCount / pyqCount) * 100) : 0;
+    const remainingTopics = Math.max(0, mts.length - (state.masteredMicroTopics?.length || 0));
+    const daysPerTopic = daysToTarget && remainingTopics ? (daysToTarget / remainingTopics).toFixed(1) : '3.5';
+
+    return {
+      overallPct,
+      weakest,
+      strongest,
+      pyqCount,
+      revisitCount,
+      accuracyPct,
+      remainingTopics,
+      daysPerTopic,
+    };
+  }, [syllabus.microTopics, state, daysToTarget]);
+
+  // Select active Roadmap Day cleanly (defaults to today e.g. Day 2 on 2026-12-13!)
+  const roadmapDays = roadmap?.days || [];
+  const activeRoadmapIdx = Math.max(
+    0,
+    roadmapDays.findIndex((d) => d.date === day)
   );
-  const activeRoadmapDay = roadmap?.days?.find((d) => d.date === day) || roadmap?.days?.[0];
+  const activeRoadmapDay = roadmapDays[activeRoadmapIdx] || roadmapDays[0];
+
   const sarrthiPct = Math.round(
     (100 * state.completedSarrthi.length) / Math.max(1, sarrthi?.items?.length || 824)
   );
-  const pyqDone = Object.keys(state.attempts || {}).length;
-  const revisitCount = Object.values(state.attempts || {}).filter((v) => v === 'Revisit').length;
 
-  let actionDirective = 'Start your first Deep-Focus sprint or open today’s aligned dual-module lectures below.';
+  let actionDirective = 'Protect your Morning Lecture Slot first, then revise its split reference chapters in the afternoon.';
   if (atLimitList.length > 0) {
-    actionDirective = `${atLimitList.length} block(s) hit your ${state.cap}-day carry-over guardrail. Rebalance capacity or ask Krishna Assistant to rescope.`;
+    actionDirective = `${atLimitList.length} block(s) hit your ${state.cap}-day carry-over guardrail. Compress or transfer immediately.`;
   } else if (overdueList.length > 0) {
-    actionDirective = `${overdueList.length} overdue block(s) detected. Use "Busy Day Transfer" to redistribute cleanly without exceeding your limit.`;
+    actionDirective = `${overdueList.length} overdue block(s) detected. Use "Busy Day Transfer" to rebalance without exceeding your limit.`;
   } else if (nextTask) {
     actionDirective = `Protect ${nextTask.min} mins at ${nextTask.time} IST for "${nextTask.title}" (due ${fmtDate(nextTask.due)}).`;
-  } else if (batchSessions.length > 0) {
-    actionDirective = `Today has ${batchSessions.length} scheduled course session(s). Lock their study times into your routine.`;
+  } else if (prepInsights.revisitCount > 0) {
+    actionDirective = `You have ${prepInsights.revisitCount} Revisit-flagged PYQ(s). Clear them right after today’s lectures to lock retention.`;
   }
 
   const featuredBookItems = useMemo(() => {
@@ -221,7 +279,7 @@ export default function StudyDesk({
   };
 
   return (
-    <div className="stack" style={{ gap: 22 }}>
+    <div className="stack" style={{ gap: 24 }}>
       {/* 7-Day Interactive Strip */}
       <div className="week-strip">
         {Array.from({ length: 7 }, (_, i) => {
@@ -242,14 +300,17 @@ export default function StudyDesk({
         })}
       </div>
 
-      {/* Motivational Sankalp Command Hero */}
+      {/* Motivational Sankalp Command Hero with Personalized Greeting */}
       <div className="hero-card hero-sankalp">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 22, flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 540px', maxWidth: 760 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 560px', maxWidth: 790 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
               <span className="hero-badge-gold">{hc.serviceDream}</span>
               <span className="hero-eyebrow">
-                {hc.aspirantName} · {hc.optionalSubject} · {streakDays}d Streak
+                {getISTGreeting()}, {hc.aspirantName} · {hc.optionalSubject} · {streakDays}d Streak
+              </span>
+              <span className="hero-chip-btn" style={{ cursor: 'default', borderColor: 'rgba(52,211,153,0.45)', color: '#a7f3d0' }}>
+                <Clock size={11} /> Auto-Sync: Daily 10 PM IST
               </span>
               <button
                 type="button"
@@ -260,18 +321,60 @@ export default function StudyDesk({
               </button>
             </div>
 
-            <h2 className="hero-title" style={{ fontSize: 27 }}>
-              {nextTask?.title || (activeRoadmapDay ? `Day ${activeRoadmapDay.dayNum}: ${(activeRoadmapDay.activeModules || []).join(' + ')}` : 'Build Today’s Winning Momentum')}
+            <h2 className="hero-title" style={{ fontSize: 28 }}>
+              {nextTask?.title ||
+                (activeRoadmapDay
+                  ? `Day ${activeRoadmapDay.dayNum}: ${(activeRoadmapDay.activeModules || []).join(' + ')}`
+                  : 'Build Today’s Winning Momentum')}
             </h2>
 
-            <p className="hero-meta" style={{ fontSize: 14, marginBottom: 14 }}>
+            <p className="hero-meta" style={{ fontSize: 14.5, marginBottom: 14 }}>
               {hc.motto}
             </p>
+
+            {/* Personalized Prep & Progress Diagnostic Pills */}
+            <div className="insight-banner-grid">
+              <div className="insight-pill-card">
+                <div className="small" style={{ color: '#fde68a', fontWeight: 700 }}>
+                  <TrendingUp size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+                  PERSONALIZED PACE
+                </div>
+                <div style={{ fontSize: 12.5, color: '#e0e7ff', marginTop: 3 }}>
+                  {prepInsights.remainingTopics} topics left · <strong>{prepInsights.daysPerTopic}d</strong> budget/topic toward {hc.serviceDream}
+                </div>
+              </div>
+              <div className="insight-pill-card">
+                <div className="small" style={{ color: '#a7f3d0', fontWeight: 700 }}>
+                  <Target size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+                  PRIORITY BOOSTER ({prepInsights.weakest.pct}%)
+                </div>
+                <div style={{ fontSize: 12.5, color: '#e0e7ff', marginTop: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                  <span>Focus: <strong>{prepInsights.weakest.subject}</strong></span>
+                  <button
+                    type="button"
+                    className="hero-chip-btn"
+                    style={{ padding: '2px 8px', fontSize: 11 }}
+                    onClick={() => onJumpToPyq?.(prepInsights.weakest.sampleMt)}
+                  >
+                    Drill &rarr;
+                  </button>
+                </div>
+              </div>
+              <div className="insight-pill-card">
+                <div className="small" style={{ color: '#93c5fd', fontWeight: 700 }}>
+                  <Flame size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+                  PYQ &amp; RETENTION SCORE
+                </div>
+                <div style={{ fontSize: 12.5, color: '#e0e7ff', marginTop: 3 }}>
+                  {prepInsights.pyqCount} solved · {prepInsights.accuracyPct}% confidence · {prepInsights.revisitCount} Revisit
+                </div>
+              </div>
+            </div>
 
             {vis.gitaSpark !== false && (
               <div className="hero-spark-box">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#fde68a' }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: '#fde68a' }}>
                     <Compass size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
                     {activeSpark.verse}
                   </span>
@@ -287,7 +390,7 @@ export default function StudyDesk({
                     <RefreshCw size={11} /> Next Spark
                   </button>
                 </div>
-                <div style={{ fontSize: 12.5, color: '#e0e7ff', lineHeight: 1.55 }}>
+                <div style={{ fontSize: 13, color: '#e0e7ff', lineHeight: 1.55 }}>
                   {activeSpark.text} <span style={{ color: '#c7d2fe', fontWeight: 600 }}>— {activeSpark.author}</span>
                 </div>
               </div>
@@ -325,7 +428,7 @@ export default function StudyDesk({
                 </button>
               ) : (
                 <button className="btn" style={{ background: '#fde68a', borderColor: '#fde68a', color: '#1e1b4b' }} onClick={() => onNavigate('Roadmap')}>
-                  <BookOpen size={16} /> Open Dual-Module Roadmap
+                  <BookOpen size={16} /> Open Full 120d Roadmap
                 </button>
               )}
               <button
@@ -346,7 +449,7 @@ export default function StudyDesk({
           </div>
 
           {/* Right Hero Wing: Countdown + Deep Work Progress */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 230 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 235 }}>
             <div className="hero-stat-glass">
               <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: '#c7d2fe' }}>PRELIMS / TARGET COUNTDOWN</div>
               <div style={{ fontSize: 32, fontWeight: 800, fontFamily: 'var(--font-display)', lineHeight: 1.1, marginTop: 4 }}>
@@ -428,9 +531,9 @@ export default function StudyDesk({
             <span className="small" style={{ fontWeight: 700, color: 'var(--muted)' }}>Visible Widgets:</span>
             {[
               ['gitaSpark', 'Gita & Topper Spark'],
+              ['roadmapBundle', 'Center Day Lecture Bundle'],
               ['focusTimer', 'Deep-Focus Timer'],
               ['cloudLibrary', 'Cloud Standard Books'],
-              ['roadmapBundle', 'Day Lecture Bundle'],
               ['guardrails', 'Topper Guardrails'],
             ].map(([k, lbl]) => (
               <button
@@ -446,6 +549,282 @@ export default function StudyDesk({
           </div>
         </section>
       )}
+
+      {/* 4 KPI Metrics */}
+      <div className="grid-4">
+        <div className="stat-tile">
+          <div className="stat-label">
+            <span>Micro-Syllabus Covered</span>
+            <Target size={15} color="#4f46e5" />
+          </div>
+          <div className="stat-val">{prepInsights.overallPct}%</div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${prepInsights.overallPct}%` }} />
+          </div>
+          <div className="stat-sub">
+            {state.masteredMicroTopics.length} / {syllabus.microTopics.length} micro-topics · Strongest: {prepInsights.strongest.subject}
+          </div>
+        </div>
+
+        <div className="stat-tile">
+          <div className="stat-label">
+            <span>Course Module Progress</span>
+            <Video size={15} color="#059669" />
+          </div>
+          <div className="stat-val">{sarrthiPct}%</div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${sarrthiPct}%` }} />
+          </div>
+          <div className="stat-sub">
+            {state.completedSarrthi.length} / {sarrthi?.items?.length || 824} aligned resources
+          </div>
+        </div>
+
+        <div className="stat-tile">
+          <div className="stat-label">
+            <span>30-Yr PYQs Practiced</span>
+            <Flame size={15} color="#d97706" />
+          </div>
+          <div className="stat-val">{prepInsights.pyqCount}</div>
+          <div className="stat-sub">
+            {prepInsights.revisitCount} Revisit · {questionsCount.toLocaleString()} total PYQs
+          </div>
+        </div>
+
+        <div className="stat-tile">
+          <div className="stat-label">
+            <span>Backlog Health ({state.cap}d Cap)</span>
+            <AlertTriangle size={15} color={atLimitList.length ? '#e11d48' : overdueList.length ? '#d97706' : '#059669'} />
+          </div>
+          <div className="stat-val" style={{ color: atLimitList.length ? 'var(--rose)' : overdueList.length ? 'var(--amber)' : 'var(--emerald)' }}>
+            {atLimitList.length ? `${atLimitList.length} At Limit` : overdueList.length ? `${overdueList.length} Overdue` : 'On Track'}
+          </div>
+          <div className="stat-sub">
+            {totalMins}m planned / {capMins}m day capacity
+          </div>
+        </div>
+      </div>
+
+      {/* CENTER-STAGE SHOWCASE: Day N · Recommended Lecture & Notes Bundle */}
+      {vis.roadmapBundle !== false && activeRoadmapDay && (() => {
+        const slots = activeRoadmapDay.slots || [];
+        const lectureSlots = slots.filter((s) => s.kind?.includes('Lecture') || s.hourLabel?.includes('Slot 1') || s.hourLabel?.includes('Slot 2'));
+        const dayNotes = [];
+        const seenN = new Set();
+        const dayRefs = [];
+        const seenR = new Set();
+        const dayTests = [];
+        const seenT = new Set();
+        const dayToppers = [];
+        const seenTop = new Set();
+        for (const s of slots) {
+          for (const n of s.classNotes || []) {
+            if (!seenN.has(n.offlineUrl || n.title)) {
+              seenN.add(n.offlineUrl || n.title);
+              dayNotes.push(n);
+            }
+          }
+          for (const r of s.refChapters || []) {
+            if (!seenR.has(r.id)) {
+              seenR.add(r.id);
+              dayRefs.push(r);
+            }
+          }
+          for (const t of s.matchingTests || []) {
+            if (!seenT.has(t.offlineUrl || t.title)) {
+              seenT.add(t.offlineUrl || t.title);
+              dayTests.push(t);
+            }
+          }
+          for (const tv of s.topperValueAdditions || []) {
+            const tk = `${tv.topper}::${tv.title}`;
+            if (!seenTop.has(tk)) {
+              seenTop.add(tk);
+              dayToppers.push(tv);
+            }
+          }
+        }
+        return (
+          <section className="roadmap-center-spotlight">
+            <div className="spotlight-header">
+              <div style={{ textAlign: 'center', maxWidth: 780, margin: '0 auto' }}>
+                <div className="pill-row" style={{ justifyContent: 'center', marginBottom: 8 }}>
+                  <span className="tag tag-primary">TODAY’S CENTER COMMAND STAGE</span>
+                  <span className="tag tag-emerald">
+                    Parallel Modules: {(activeRoadmapDay.activeModules || []).join(' + ')} ({activeRoadmapDay.parallelCount || 2}/2 max)
+                  </span>
+                  <span className="tag tag-amber">{Math.round((activeRoadmapDay.totalMinutes / 60) * 10) / 10} hrs total</span>
+                </div>
+                <h2 style={{ fontSize: 23, fontWeight: 800, color: 'var(--ink)' }}>
+                  Day {activeRoadmapDay.dayNum} · Recommended Lecture &amp; Notes Bundle
+                </h2>
+                <div className="small muted" style={{ marginTop: 4 }}>
+                  {fmtDate(activeRoadmapDay.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Vision-OCR Handouts, Split Reference Chapters &amp; Rank 1–10 Value Additions aligned 1:1
+                </div>
+
+                {/* Centered Day Switcher */}
+                <div style={{ display: 'inline-flex', gap: 8, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={activeRoadmapIdx <= 0}
+                    onClick={() => roadmapDays[activeRoadmapIdx - 1] && setDay(roadmapDays[activeRoadmapIdx - 1].date)}
+                  >
+                    <ChevronLeft size={14} /> Prev Day
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => setDay(today)}
+                  >
+                    Today ({fmtDate(today, { day: 'numeric', month: 'short' })})
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={activeRoadmapIdx >= roadmapDays.length - 1}
+                    onClick={() => roadmapDays[activeRoadmapIdx + 1] && setDay(roadmapDays[activeRoadmapIdx + 1].date)}
+                  >
+                    Next Day <ChevronRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Side-by-Side Centered Lecture & Consolidation Cards */}
+            <div className="lecture-spotlight-grid">
+              {slots.map((s) => (
+                <div
+                  key={s.slotId}
+                  className="spotlight-slot-card"
+                  style={{ borderTop: `4px solid ${s.barColor || '#4f46e5'}` }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span className="tag tag-primary">{s.timeRangeIST} ({s.durationMin}m)</span>
+                    <span className="mono small" style={{ color: 'var(--muted)' }}>{s.subject} · {s.microTopicId}</span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)', lineHeight: 1.4 }}>{s.title}</div>
+                  {s.annotationSummary && (
+                    <div className="small" style={{ color: 'var(--ink-secondary)', marginTop: 6, background: 'var(--bg)', padding: '6px 9px', borderRadius: 8 }}>
+                      <strong>Annotation Scope:</strong> {s.annotationSummary}
+                    </div>
+                  )}
+                  {s.linkUrl && (
+                    <div style={{ marginTop: 8 }}>
+                      <a href={s.linkUrl} target="_blank" rel="noreferrer" className="btn btn-sm" style={{ fontSize: 11.5 }}>
+                        <Video size={12} /> {s.linkLabel || 'Open Class'} <ExternalLink size={11} />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Aligned Study Bundles inside Centered Card */}
+            <div className="grid-2" style={{ gap: 16, marginTop: 18 }}>
+              {dayNotes.length > 0 && (
+                <div className="spotlight-bundle-box">
+                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Layers size={14} color="#4f46e5" /> Attached Class Notes, Handouts &amp; Annotations ({dayNotes.length})
+                  </div>
+                  <div className="pill-row">
+                    {dayNotes.slice(0, 6).map((n, ni) => (
+                      <button
+                        key={n.id || ni}
+                        type="button"
+                        className="tag tag-primary"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => (onInspectSource ? onInspectSource(n) : window.open(docHref(n.offlineUrl, n.portalUrl), '_blank'))}
+                      >
+                        {n.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {dayRefs.length > 0 && (
+                <div className="spotlight-bundle-box">
+                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <BookOpen size={14} color="#059669" /> Aligned Split Reference Book Chapters ({dayRefs.length})
+                  </div>
+                  <div className="pill-row">
+                    {dayRefs.slice(0, 6).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className="tag tag-emerald"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => (onInspectSource ? onInspectSource(c) : window.open(docHref(c.offlineUrl, c.portalUrl), '_blank'))}
+                      >
+                        {c.bookTitle.split('—')[0].trim()} · Ch.{c.chNum}: {c.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {dayTests.length > 0 && (
+                <div className="spotlight-bundle-box">
+                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Target size={14} color="#d97706" /> Matched Assignments &amp; PYQ Sheets ({dayTests.length})
+                  </div>
+                  <div className="pill-row">
+                    {dayTests.slice(0, 5).map((t, ti) => (
+                      <button
+                        key={t.id || ti}
+                        type="button"
+                        className="tag tag-amber"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => (onInspectSource ? onInspectSource(t) : window.open(docHref(t.offlineUrl, t.portalUrl), '_blank'))}
+                      >
+                        {t.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {dayToppers.length > 0 && (
+                <div className="spotlight-bundle-box">
+                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Award size={14} color="#7c3aed" /> Rank 1–10 Topper Value Additions ({dayToppers.length})
+                  </div>
+                  <div className="pill-row">
+                    {dayToppers.slice(0, 4).map((tv, tvi) => (
+                      <a
+                        key={tv.id || tvi}
+                        href={docHref(tv.offlineUrl, tv.remoteUrl) || '#'}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="tag"
+                        style={{ textDecoration: 'none', borderColor: '#c4b5fd', color: '#5b21b6' }}
+                        title={tv.pointer}
+                      >
+                        {tv.topper} · {tv.title}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 18 }}>
+              <button className="btn btn-primary btn-sm" onClick={() => onNavigate('Roadmap')}>
+                Customize Hourly Roadmap ({lectureSlots.length || slots.length} blocks)
+              </button>
+              {activeRoadmapDay.microTopicIds?.[0] && onJumpToPyq && (
+                <button className="btn btn-sm" onClick={() => onJumpToPyq(activeRoadmapDay.microTopicIds[0])}>
+                  Drill Matched PYQs ({activeRoadmapDay.microTopicIds[0]})
+                </button>
+              )}
+              <button className="btn btn-sm" onClick={() => onNavigate('Studio')}>
+                Mains QCA Studio
+              </button>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Optional Widget Strip: Deep-Focus Sprint Timer + Cloud Standard Books Vault */}
       {(vis.focusTimer !== false || vis.cloudLibrary !== false) && (
@@ -544,132 +923,70 @@ export default function StudyDesk({
         </div>
       )}
 
-      {/* 4 KPI Metrics */}
-      <div className="grid-4">
-        <div className="stat-tile">
-          <div className="stat-label">
-            <span>Micro-Syllabus Covered</span>
-            <Target size={15} color="#4f46e5" />
-          </div>
-          <div className="stat-val">{syllabusPct}%</div>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${syllabusPct}%` }} />
-          </div>
-          <div className="stat-sub">
-            {state.masteredMicroTopics.length} / {syllabus.microTopics.length} micro-topics
-          </div>
-        </div>
-
-        <div className="stat-tile">
-          <div className="stat-label">
-            <span>Course Module Progress</span>
-            <Video size={15} color="#059669" />
-          </div>
-          <div className="stat-val">{sarrthiPct}%</div>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${sarrthiPct}%` }} />
-          </div>
-          <div className="stat-sub">
-            {state.completedSarrthi.length} / {sarrthi?.items?.length || 824} aligned resources
-          </div>
-        </div>
-
-        <div className="stat-tile">
-          <div className="stat-label">
-            <span>30-Yr PYQs Practiced</span>
-            <Flame size={15} color="#d97706" />
-          </div>
-          <div className="stat-val">{pyqDone}</div>
-          <div className="stat-sub">
-            {revisitCount} flagged in Revisit Queue · {questionsCount.toLocaleString()} total PYQs
-          </div>
-        </div>
-
-        <div className="stat-tile">
-          <div className="stat-label">
-            <span>Backlog Health ({state.cap}d Cap)</span>
-            <AlertTriangle size={15} color={atLimitList.length ? '#e11d48' : overdueList.length ? '#d97706' : '#059669'} />
-          </div>
-          <div className="stat-val" style={{ color: atLimitList.length ? 'var(--rose)' : overdueList.length ? 'var(--amber)' : 'var(--emerald)' }}>
-            {atLimitList.length ? `${atLimitList.length} At Limit` : overdueList.length ? `${overdueList.length} Overdue` : 'On Track'}
-          </div>
-          <div className="stat-sub">
-            {totalMins}m planned / {capMins}m day capacity
-          </div>
-        </div>
-      </div>
-
-      {/* Main 2-Column Workspace */}
-      <div className="grid-main">
-        {/* Left: Day Plan & Batch Timetable */}
-        <div className="stack">
-          <section className="card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Daily Routine &amp; Action Items</h3>
-                <div className="meta-line">
-                  <span>{doneMins} min done</span> · <span>{totalMins} min scheduled</span> · <span>{capMins} min available</span>
-                </div>
+      {/* Balanced 2-Column Workspace: Daily Routine & Timetable + Coach & Guardrails */}
+      <div className="grid-2">
+        <section className="card">
+          <div className="card-header">
+            <div>
+              <h3 className="card-title">Daily Routine &amp; Action Items</h3>
+              <div className="meta-line">
+                <span>{doneMins} min done</span> · <span>{totalMins} min scheduled</span> · <span>{capMins} min available</span>
               </div>
-              <button className="btn btn-primary btn-sm" onClick={() => onOpenTaskModal({ date: day })}>
-                <Plus size={14} /> Add Block
-              </button>
             </div>
+            <button className="btn btn-primary btn-sm" onClick={() => onOpenTaskModal({ date: day })}>
+              <Plus size={14} /> Add Block
+            </button>
+          </div>
 
-            <div className="progress-track" style={{ marginBottom: 16 }}>
-              <div className="progress-fill" style={{ width: `${Math.min(100, Math.round((100 * doneMins) / (totalMins || 1)))}%` }} />
+          <div className="progress-track" style={{ marginBottom: 16 }}>
+            <div className="progress-fill" style={{ width: `${Math.min(100, Math.round((100 * doneMins) / (totalMins || 1)))}%` }} />
+          </div>
+
+          {dayTasks.length === 0 ? (
+            <div style={{ padding: '18px 0', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+              No personal study blocks on {fmtDate(day)} yet. Add one or ask Krishna Super Agent to schedule today’s modules.
             </div>
-
-            {dayTasks.length === 0 ? (
-              <div style={{ padding: '18px 0', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
-                No personal study blocks on {fmtDate(day)} yet. Add one or ask Krishna Super Agent to auto-schedule today’s modules.
-              </div>
-            ) : (
-              <div>
-                {dayTasks.map((t) => {
-                  const limit = isAtLimit(t, state.cap, today);
-                  return (
-                    <div key={t.id} className="row-item">
-                      <div className="row-left">
-                        <button
-                          className={`check-btn ${t.done ? 'done' : ''}`}
-                          onClick={() => onToggleTask(t.id)}
-                          aria-label={t.done ? 'Mark pending' : 'Mark complete'}
-                        >
-                          {t.done && <Check size={14} />}
-                        </button>
-                        <div style={{ minWidth: 0 }}>
-                          <div className={`task-title ${t.done ? 'done' : ''}`}>{t.title}</div>
-                          <div className="meta-line">
-                            <span><Clock size={12} style={{ verticalAlign: 'middle' }} /> {t.time} IST</span>
-                            <span>{t.min} min</span>
-                            <span>Due {fmtDate(t.due)}</span>
-                            {t.first && t.first !== t.date && (
-                              <span className="tag tag-sky">Shifted from {fmtDate(t.first)}</span>
-                            )}
-                            {limit && <span className="tag tag-rose">At {state.cap}d Limit</span>}
-                          </div>
+          ) : (
+            <div>
+              {dayTasks.map((t) => {
+                const limit = isAtLimit(t, state.cap, today);
+                return (
+                  <div key={t.id} className="row-item">
+                    <div className="row-left">
+                      <button
+                        className={`check-btn ${t.done ? 'done' : ''}`}
+                        onClick={() => onToggleTask(t.id)}
+                        aria-label={t.done ? 'Mark pending' : 'Mark complete'}
+                      >
+                        {t.done && <Check size={14} />}
+                      </button>
+                      <div style={{ minWidth: 0 }}>
+                        <div className={`task-title ${t.done ? 'done' : ''}`}>{t.title}</div>
+                        <div className="meta-line">
+                          <span><Clock size={12} style={{ verticalAlign: 'middle' }} /> {t.time} IST</span>
+                          <span>{t.min} min</span>
+                          <span>Due {fmtDate(t.due)}</span>
+                          {t.first && t.first !== t.date && (
+                            <span className="tag tag-sky">Shifted from {fmtDate(t.first)}</span>
+                          )}
+                          {limit && <span className="tag tag-rose">At {state.cap}d Limit</span>}
                         </div>
                       </div>
-                      <button className="btn btn-sm" onClick={() => onOpenTaskModal(t)}>
-                        Edit
-                      </button>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+                    <button className="btn btn-sm" onClick={() => onOpenTaskModal(t)}>
+                      Edit
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-          {/* Foundation Batch Timetable for Selected Day */}
-          <section className="card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Foundation Batch Timetable · {fmtDate(day)}</h3>
-                <div className="meta-line">Scheduled classes from enrolled foundation calendar</div>
-              </div>
+          <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px dashed var(--border)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <h4 style={{ fontSize: 15, fontWeight: 700 }}>Foundation Batch Timetable · {fmtDate(day)}</h4>
               <button className="btn btn-sm" onClick={() => onNavigate('Sarrthi')}>
-                Full Catalogue <ArrowRight size={14} />
+                Full Catalogue <ArrowRight size={13} />
               </button>
             </div>
             {batchSessions.length === 0 ? (
@@ -699,10 +1016,9 @@ export default function StudyDesk({
                 );
               })
             )}
-          </section>
-        </div>
+          </div>
+        </section>
 
-        {/* Right: Actionable Insights, Guardrails & Aligned Bundle */}
         <div className="stack">
           <section className="card" style={{ borderColor: atLimitList.length ? '#fecdd3' : 'var(--primary-border)', background: atLimitList.length ? '#fff1f2' : '#f8faff' }}>
             <div className="card-header" style={{ marginBottom: 8 }}>
@@ -757,176 +1073,12 @@ export default function StudyDesk({
               </div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
                 <li><strong>Strict 2-Module Cap:</strong> Never run &gt;2 parallel subjects at once—depth beats scattered multitasking.</li>
+                <li><strong>10 PM IST Nightly Refresh:</strong> Live Current Affairs, Indian Express Digital+ &amp; RSS MCQs refresh automatically every night at 22:00 IST.</li>
                 <li><strong>Sunday Loop:</strong> Reserve Sundays for revising Mon–Sat static notes &amp; Revisit Queue mistakes.</li>
-                <li><strong>PYQ Anchor:</strong> Solve 5 linked Prelims or 1 Mains PYQ after every video lecture.</li>
-                <li><strong>CSAT Shield:</strong> Never skip CSAT—drill 15 mins of Number System/RC every alternate day.</li>
+                <li><strong>PYQ &amp; CSAT Anchor:</strong> Solve 5 linked Prelims / 1 Mains PYQ after every lecture, plus 15 mins alternate-day CSAT.</li>
               </ul>
             </section>
           )}
-
-          {vis.roadmapBundle !== false && activeRoadmapDay && (() => {
-            const slots = activeRoadmapDay.slots || [];
-            const dayNotes = [];
-            const seenN = new Set();
-            const dayRefs = [];
-            const seenR = new Set();
-            const dayTests = [];
-            const seenT = new Set();
-            const dayToppers = [];
-            const seenTop = new Set();
-            for (const s of slots) {
-              for (const n of s.classNotes || []) {
-                if (!seenN.has(n.offlineUrl || n.title)) {
-                  seenN.add(n.offlineUrl || n.title);
-                  dayNotes.push(n);
-                }
-              }
-              for (const r of s.refChapters || []) {
-                if (!seenR.has(r.id)) {
-                  seenR.add(r.id);
-                  dayRefs.push(r);
-                }
-              }
-              for (const t of s.matchingTests || []) {
-                if (!seenT.has(t.offlineUrl || t.title)) {
-                  seenT.add(t.offlineUrl || t.title);
-                  dayTests.push(t);
-                }
-              }
-              for (const tv of s.topperValueAdditions || []) {
-                const tk = `${tv.topper}::${tv.title}`;
-                if (!seenTop.has(tk)) {
-                  seenTop.add(tk);
-                  dayToppers.push(tv);
-                }
-              }
-            }
-            return (
-              <section className="card" style={{ borderColor: 'var(--primary-border)' }}>
-                <div className="card-header" style={{ marginBottom: 10 }}>
-                  <div>
-                    <h3 className="card-title">Day {activeRoadmapDay.dayNum} · Recommended Lecture &amp; Notes Bundle</h3>
-                    <div className="small muted" style={{ marginTop: 3 }}>
-                      Parallel Modules ({activeRoadmapDay.parallelCount || 2}/2 max): {(activeRoadmapDay.activeModules || []).join(' + ')}
-                    </div>
-                  </div>
-                  <span className="tag tag-primary">{Math.round((activeRoadmapDay.totalMinutes / 60) * 10) / 10} hrs</span>
-                </div>
-
-                <div className="stack" style={{ gap: 8, marginBottom: 14 }}>
-                  {slots.map((s) => (
-                    <div key={s.slotId} style={{ fontSize: 13, padding: '10px 12px', background: 'var(--bg)', borderRadius: 10, borderLeft: `3px solid ${s.barColor || '#4f46e5'}` }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                        <strong>{s.timeRangeIST} · {s.subject}</strong>
-                        <span className="mono small" style={{ color: 'var(--muted)' }}>{s.microTopicId}</span>
-                      </div>
-                      <div style={{ color: 'var(--ink-secondary)', marginTop: 3 }}>{s.title}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {dayNotes.length > 0 && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
-                      Attached Class Notes, Handouts &amp; Annotations ({dayNotes.length})
-                    </div>
-                    <div className="pill-row">
-                      {dayNotes.slice(0, 6).map((n, ni) => (
-                        <button
-                          key={n.id || ni}
-                          type="button"
-                          className="tag tag-primary"
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => (onInspectSource ? onInspectSource(n) : window.open(docHref(n.offlineUrl, n.portalUrl), '_blank'))}
-                        >
-                          {n.title}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {dayRefs.length > 0 && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
-                      Aligned Reference Book Chapters ({dayRefs.length})
-                    </div>
-                    <div className="pill-row">
-                      {dayRefs.slice(0, 6).map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          className="tag tag-emerald"
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => (onInspectSource ? onInspectSource(c) : window.open(docHref(c.offlineUrl, c.portalUrl), '_blank'))}
-                        >
-                          {c.bookTitle.split('—')[0].trim()} · Ch.{c.chNum}: {c.title}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {dayTests.length > 0 && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
-                      Matched Assignments &amp; PYQ Sheets ({dayTests.length})
-                    </div>
-                    <div className="pill-row">
-                      {dayTests.slice(0, 4).map((t, ti) => (
-                        <button
-                          key={t.id || ti}
-                          type="button"
-                          className="tag tag-amber"
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => (onInspectSource ? onInspectSource(t) : window.open(docHref(t.offlineUrl, t.portalUrl), '_blank'))}
-                        >
-                          {t.title}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {dayToppers.length > 0 && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>
-                      Rank 1–10 Topper Value Additions ({dayToppers.length})
-                    </div>
-                    <div className="pill-row">
-                      {dayToppers.slice(0, 4).map((tv, tvi) => (
-                        <a
-                          key={tv.id || tvi}
-                          href={docHref(tv.offlineUrl, tv.remoteUrl) || '#'}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="tag"
-                          style={{ textDecoration: 'none', borderColor: '#c4b5fd', color: '#5b21b6' }}
-                          title={tv.pointer}
-                        >
-                          {tv.topper} · {tv.title}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button className="btn btn-primary btn-sm" onClick={() => onNavigate('Roadmap')}>
-                    Customize Hourly Roadmap
-                  </button>
-                  {activeRoadmapDay.microTopicIds?.[0] && onJumpToPyq && (
-                    <button className="btn btn-sm" onClick={() => onJumpToPyq(activeRoadmapDay.microTopicIds[0])}>
-                      Drill Matched PYQs ({activeRoadmapDay.microTopicIds[0]})
-                    </button>
-                  )}
-                  <button className="btn btn-sm" onClick={() => onNavigate('Studio')}>
-                    Mains QCA Studio
-                  </button>
-                </div>
-              </section>
-            );
-          })()}
         </div>
       </div>
     </div>

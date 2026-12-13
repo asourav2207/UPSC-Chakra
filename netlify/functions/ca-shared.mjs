@@ -6,16 +6,20 @@ import { getStore } from '@netlify/blobs';
 const STORE_NAME = 'upsc-chakra-db';
 const REGION = 'us-east-2';
 const _gzCache = new Map();
+const _jsonCache = new Map();
 
 export function getDbStore() {
   return getStore({ name: STORE_NAME, region: REGION });
 }
 
 export function loadBundledJson(relPath, fallback) {
+  if (_jsonCache.has(relPath)) return _jsonCache.get(relPath);
   try {
     const full = path.join(process.cwd(), 'src', 'data', relPath);
     if (fs.existsSync(full)) {
-      return JSON.parse(fs.readFileSync(full, 'utf8'));
+      const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+      _jsonCache.set(relPath, parsed);
+      return parsed;
     }
   } catch {
     // ignore read error
@@ -61,7 +65,7 @@ const KW_GROUPS = [
   ['GS1-SOC', ['women', 'gender', 'caste', 'obc', 'reservation', 'tribal', 'population', 'census', 'urban']],
 ];
 
-export async function runLiveCaSync({ cookie = '' } = {}) {
+export async function runLiveCaSync({ cookie = '', trigger = 'manual' } = {}) {
   const syllabus = loadBundledJson('syllabus.json', { microTopics: [] });
   const microTopics = syllabus.microTopics || [];
   const bundledCa = loadBundledJson('current_affairs.json', { items: [], magazines: [] });
@@ -201,6 +205,8 @@ export async function runLiveCaSync({ cookie = '' } = {}) {
   const finalItems = items.length ? items : existing.items || [];
   const payload = {
     generatedAt: new Date().toISOString(),
+    syncSchedule: 'Daily at 10:00 PM IST (22:00 IST)',
+    trigger,
     sourcesCount: feeds.length,
     totalItems: finalItems.length,
     magazines,
@@ -209,9 +215,10 @@ export async function runLiveCaSync({ cookie = '' } = {}) {
 
   await store.setJSON('ca_latest', payload);
   await store.setJSON('sync_last', {
-    jobType: 'cloud_ca_sync',
+    jobType: trigger === 'scheduled_2200_ist' ? 'nightly_10pm_ist_sync' : 'cloud_ca_sync',
     status: 'SUCCESS',
     recordsProcessed: finalItems.length + magazines.length,
+    schedule: '22:00 IST Daily (cron 30 16 * * *)',
     ranAt: payload.generatedAt,
   });
 

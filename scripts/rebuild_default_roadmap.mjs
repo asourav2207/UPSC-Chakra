@@ -61,6 +61,8 @@ const out = {
 };
 
 fs.writeFileSync(path.join(ROOT, 'src/data/roadmap.json'), JSON.stringify(out, null, 2));
+const previewOut = { ...out, days: out.days.slice(0, 5) };
+fs.writeFileSync(path.join(ROOT, 'src/data/roadmap_preview.json'), JSON.stringify(previewOut));
 const maxParallel = Math.max(...out.days.map((d) => d.parallelCount || d.activeModules?.length || 0));
 console.log(`Rebuilt roadmap.json: ${out.totalDays} days, maxParallel=${maxParallel}, Day 1 modules=${out.days[0].activeModules.join(' + ')}`);
 console.log('Day 1 slots:');

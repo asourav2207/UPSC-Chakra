@@ -13,20 +13,16 @@ import {
   Landmark,
   RefreshCw,
   Bot,
+  LogOut,
+  ShieldCheck,
 } from 'lucide-react';
 import syllabusData from './data/syllabus.json';
 import toppersData from './data/toppers.json';
-import analyticsData from './data/pyq_analytics.json';
-import roadmapData from './data/roadmap.json';
-import topperCopiesAnalysis from './data/topper_copies_analysis.json';
-import offlineIndexData from './data/offline_library.json';
-import topicDiscussionsData from './data/topic_discussions.json';
+import roadmapPreviewData from './data/roadmap_preview.json';
 import currentAffairsData from './data/current_affairs.json';
-import historyOptionalData from './data/history_optional.json';
-import referenceBooksData from './data/reference_books.json';
-import vivekMcqsData from './data/vivek_singh_mcqs.json';
 import {
   STORAGE_KEY,
+  defaultState,
   todayIST,
   shiftDate,
   fmtDate,
@@ -34,6 +30,8 @@ import {
   rebalanceTasks,
   computeMicroTopicCoverage,
 } from './utils/scheduler';
+import ChakraCrest from './components/ChakraCrest';
+import AuthScreen from './components/AuthScreen';
 import StudyDesk from './components/StudyDesk';
 import RoadmapView from './components/RoadmapView';
 import StudyPlanner from './components/StudyPlanner';
@@ -75,6 +73,8 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authUser, setAuthUser] = useState(null);
   const [state, setState] = useState(loadState);
   const [page, setPage] = useState('Desk');
   const [deskTab, setDeskTab] = useState('today'); // 'today' | 'roadmap' | 'planner'
@@ -85,9 +85,17 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState('');
 
+  // Code-split lazy datasets ($0 static CDN edge delivery without bloating initial index.js)
   const [questions, setQuestions] = useState(null);
   const [sarrthi, setSarrthi] = useState(null);
   const [papers, setPapers] = useState(null);
+  const [referenceBooksData, setReferenceBooksData] = useState(null);
+  const [roadmapFullData, setRoadmapFullData] = useState(null);
+  const [topicDiscussionsData, setTopicDiscussionsData] = useState(null);
+  const [historyOptionalData, setHistoryOptionalData] = useState(null);
+  const [vivekMcqsData, setVivekMcqsData] = useState(null);
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [topperCopiesAnalysis, setTopperCopiesAnalysis] = useState(null);
   const [caLiveData, setCaLiveData] = useState(currentAffairsData);
 
   const [pyqInitialPaper, setPyqInitialPaper] = useState('All');
@@ -95,7 +103,7 @@ export default function App() {
   const [sarrthiInitialSubj, setSarrthiInitialSubj] = useState('All');
   const [discussionTopicId, setDiscussionTopicId] = useState('');
   const [studioPrompt, setStudioPrompt] = useState(null);
-  const [offlineIndex, setOfflineIndex] = useState(offlineIndexData);
+  const [offlineIndex, setOfflineIndex] = useState({ counts: {}, totalFiles: 1343, items: [] });
 
   const [taskModal, setTaskModal] = useState(null);
   const [rebalanceDate, setRebalanceDate] = useState(null);
@@ -111,23 +119,110 @@ export default function App() {
     setTimeout(() => setToast(''), 4500);
   };
 
+  const authHeaders = () => {
+    const t = localStorage.getItem('upsc.chakra.auth_token');
+    return t ? { Authorization: `Bearer ${t}` } : {};
+  };
+
+  const applyUserSession = async (user) => {
+    setAuthUser(user);
+    const userStorageKey = `${STORAGE_KEY}.${user.id}`;
+    let initial = null;
+    try {
+      const raw = localStorage.getItem(userStorageKey);
+      if (raw) initial = { ...defaultState, ...JSON.parse(raw) };
+    } catch {}
+    if (!initial) {
+      initial = loadState();
+    }
+    const mergedWithProfile = {
+      ...initial,
+      homeConfig: {
+        ...(initial.homeConfig || {}),
+        ...(user.profile || {}),
+      },
+    };
+    setState(mergedWithProfile);
+
+    try {
+      const pRes = await fetch('/api/progress', { headers: authHeaders() });
+      if (pRes.ok) {
+        const pJson = await pRes.json();
+        if (pJson?.state && Object.keys(pJson.state).length > 0) {
+          setState((prev) => ({
+            ...prev,
+            ...pJson.state,
+            homeConfig: { ...(pJson.state.homeConfig || {}), ...(user.profile || {}) },
+          }));
+        }
+      }
+    } catch {}
+  };
+
+  // Verify encrypted JWT session on boot
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    let mounted = true;
+    fetch('/api/auth/me', { headers: authHeaders() })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(async (json) => {
+        if (!mounted) return;
+        if (json?.authenticated && json?.user) {
+          await applyUserSession(json.user);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setAuthChecking(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Persist state per authenticated user
+  useEffect(() => {
+    if (!authUser?.id) return undefined;
+    localStorage.setItem(`${STORAGE_KEY}.${authUser.id}`, JSON.stringify(state));
     const t = setTimeout(() => {
       fetch('/api/progress', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ state }),
       }).catch(() => {});
     }, 1200);
     return () => clearTimeout(t);
-  }, [state]);
+  }, [state, authUser?.id]);
 
+  // Core Home Datasets lazy-loaded immediately after mount (~2 separate cached chunks)
   useEffect(() => {
     import('./data/sarrthi.json').then((m) => setSarrthi(m.default));
-    import('./data/questions.json').then((m) => setQuestions(m.default));
-    import('./data/papers.json').then((m) => setPapers(m.default));
+    import('./data/reference_books.json').then((m) => setReferenceBooksData(m.default));
   }, []);
+
+  // On-demand feature chunk loader (downloads heavy datasets strictly when user opens that module!)
+  useEffect(() => {
+    if (page === 'Desk' && deskTab === 'roadmap' && !roadmapFullData) {
+      import('./data/roadmap.json').then((m) => setRoadmapFullData(m.default));
+    }
+    if ((page === 'Desk' && deskTab === 'roadmap') || (page === 'Practice' && practiceTab === 'pyqs')) {
+      if (!vivekMcqsData) import('./data/vivek_singh_mcqs.json').then((m) => setVivekMcqsData(m.default));
+    }
+    if (page === 'Discussion' || (page === 'Practice' && practiceTab === 'pyqs') || krishnaOpen) {
+      if (!topicDiscussionsData) import('./data/topic_discussions.json').then((m) => setTopicDiscussionsData(m.default));
+    }
+    if (page === 'Practice' || krishnaOpen) {
+      if (!questions) import('./data/questions.json').then((m) => setQuestions(m.default));
+      if (!papers) import('./data/papers.json').then((m) => setPapers(m.default));
+      if (!analyticsData && practiceTab === 'insights') import('./data/pyq_analytics.json').then((m) => setAnalyticsData(m.default));
+      if (!topperCopiesAnalysis && practiceTab === 'studio') import('./data/topper_copies_analysis.json').then((m) => setTopperCopiesAnalysis(m.default));
+    }
+    if (page === 'HistoryOpt' || krishnaOpen) {
+      if (!historyOptionalData) import('./data/history_optional.json').then((m) => setHistoryOptionalData(m.default));
+    }
+    if ((page === 'Syllabus' && syllabusTab === 'sync') || krishnaOpen) {
+      if (!offlineIndex?.items?.length) import('./data/offline_library.json').then((m) => setOfflineIndex(m.default));
+    }
+  }, [page, deskTab, syllabusTab, practiceTab, krishnaOpen, roadmapFullData, vivekMcqsData, topicDiscussionsData, questions, papers, analyticsData, topperCopiesAnalysis, historyOptionalData, offlineIndex]);
 
   // 15-second IST study block reminder checker
   useEffect(() => {
@@ -415,7 +510,7 @@ export default function App() {
 
   const moduleCatalog = useMemo(
     () => buildModuleCatalog(sarrthi, referenceBooksData, syllabusData),
-    [sarrthi]
+    [sarrthi, referenceBooksData]
   );
 
   const plannerConfig = useMemo(
@@ -424,9 +519,9 @@ export default function App() {
   );
 
   const activeRoadmap = useMemo(() => {
-    if (!sarrthi) return roadmapData;
+    if (!sarrthi || !referenceBooksData) return roadmapFullData || roadmapPreviewData;
     return generateCustomRoadmap(plannerConfig, moduleCatalog, syllabusData, topicDiscussionsData, vivekMcqsData);
-  }, [sarrthi, plannerConfig, moduleCatalog]);
+  }, [sarrthi, referenceBooksData, roadmapFullData, plannerConfig, moduleCatalog, topicDiscussionsData, vivekMcqsData]);
 
   const handleUpdatePlannerConfig = (nextCfg) => {
     const safeCfg = normalizePlannerConfig(nextCfg, moduleCatalog);
@@ -435,10 +530,28 @@ export default function App() {
   };
 
   const handleUpdateHomeConfig = (upd) => {
-    setState((prev) => ({
-      ...prev,
-      homeConfig: { ...(prev.homeConfig || {}), ...upd },
-    }));
+    setState((prev) => {
+      const nextHome = { ...(prev.homeConfig || {}), ...upd };
+      if (authUser?.id) {
+        fetch('/api/auth/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ profile: nextHome }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => {
+            if (j?.user) setAuthUser(j.user);
+          })
+          .catch(() => {});
+      }
+      return { ...prev, homeConfig: nextHome };
+    });
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() }).catch(() => {});
+    localStorage.removeItem('upsc.chakra.auth_token');
+    setAuthUser(null);
   };
 
   const handleLogFocusMinutes = (mins) => {
@@ -521,15 +634,26 @@ export default function App() {
       Math.max(1, syllabusData.microTopics.length)
   );
 
+  if (authChecking) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #0f172a, #312e81)' }}>
+        <div style={{ textAlign: 'center', color: '#fff' }}>
+          <ChakraCrest size={64} variant="light" />
+          <div style={{ marginTop: 14, fontSize: 13.5, color: '#c7d2fe' }}>Verifying encrypted session &amp; personalized desk...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <AuthScreen onAuthenticated={applyUserSession} />;
+  }
+
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
         <div className="brand-box">
-          <div className="brand-mark">च</div>
-          <div>
-            <div className="brand-title">UPSC Chakra</div>
-            <div className="brand-sub">यूपीएससी चक्र · संकल्प व सिद्धि</div>
-          </div>
+          <ChakraCrest size={38} compact variant="dark" />
           <button
             className="btn btn-ghost btn-sm mobile-menu-btn"
             style={{ marginLeft: 'auto' }}
@@ -574,6 +698,14 @@ export default function App() {
         </nav>
 
         <div className="sidebar-footer">
+          <div className="readiness-pill" style={{ background: '#eef2ff', borderColor: '#c7d2fe' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#312e81', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <ShieldCheck size={14} color="#4f46e5" /> {authUser.displayName}
+            </span>
+            <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px' }} onClick={handleLogout} title="Sign Out">
+              <LogOut size={13} />
+            </button>
+          </div>
           <div className="readiness-pill">
             <span style={{ color: 'var(--muted)' }}>6-Pillar Coverage</span>
             <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}>{overallSixPillarPct}%</strong>
@@ -648,6 +780,7 @@ export default function App() {
                   day={day}
                   setDay={setDay}
                   state={state}
+                  authUser={authUser}
                   sarrthi={sarrthi}
                   syllabus={syllabusData}
                   roadmap={activeRoadmap}
@@ -716,13 +849,17 @@ export default function App() {
 
           {/* 3. Topic Discussion Hub */}
           {page === 'Discussion' && (
-            <TopicDiscussionHub
-              discussions={topicDiscussionsData}
-              referenceBooks={referenceBooksData}
-              initialTopicId={discussionTopicId}
-              onDrillPyqs={openDrillPyqs}
-              onInspectSource={handleInspectSource}
-            />
+            topicDiscussionsData ? (
+              <TopicDiscussionHub
+                discussions={topicDiscussionsData}
+                referenceBooks={referenceBooksData}
+                initialTopicId={discussionTopicId}
+                onDrillPyqs={openDrillPyqs}
+                onInspectSource={handleInspectSource}
+              />
+            ) : (
+              <div className="card">Loading 42 360° Syllabus Topic Discussions...</div>
+            )
           )}
 
           {/* 4. Syllabus, Topper Playbook, Sarrthi & Live Sync */}
@@ -744,21 +881,25 @@ export default function App() {
               </div>
 
               {syllabusTab === 'matrix' && (
-                <SyllabusMatrix
-                  syllabus={syllabusData}
-                  referenceBooks={referenceBooksData}
-                  state={state}
-                  onToggleMicroTopic={handleToggleMicroTopic}
-                  onToggleOfficial={handleToggleOfficial}
-                  onTogglePillar={handleTogglePillar}
-                  onOpenDiscussion={openDiscussion}
-                  onInspectSource={handleInspectSource}
-                  onSchedule={(title, ref) =>
-                    setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 60, time: state.time || '08:00', ref })
-                  }
-                  onDrillPyqs={openDrillPyqs}
-                  onOpenSarrthiSubject={openSarrthiSubject}
-                />
+                referenceBooksData ? (
+                  <SyllabusMatrix
+                    syllabus={syllabusData}
+                    referenceBooks={referenceBooksData}
+                    state={state}
+                    onToggleMicroTopic={handleToggleMicroTopic}
+                    onToggleOfficial={handleToggleOfficial}
+                    onTogglePillar={handleTogglePillar}
+                    onOpenDiscussion={openDiscussion}
+                    onInspectSource={handleInspectSource}
+                    onSchedule={(title, ref) =>
+                      setTaskModal({ title, date: day, due: shiftDate(day, state.cap), min: 60, time: state.time || '08:00', ref })
+                    }
+                    onDrillPyqs={openDrillPyqs}
+                    onOpenSarrthiSubject={openSarrthiSubject}
+                  />
+                ) : (
+                  <div className="card">Loading 541 split reference chapters &amp; 6-pillar matrix...</div>
+                )
               )}
 
               {syllabusTab === 'toppers' && (
@@ -848,17 +989,21 @@ export default function App() {
               )}
 
               {practiceTab === 'studio' && (
-                <AnswerStudio
-                  analysis={topperCopiesAnalysis}
-                  questions={questions || []}
-                  state={state}
-                  initialPrompt={studioPrompt}
-                  onSaveDraft={handleSaveMainsDraft}
-                />
+                topperCopiesAnalysis ? (
+                  <AnswerStudio
+                    analysis={topperCopiesAnalysis}
+                    questions={questions || []}
+                    state={state}
+                    initialPrompt={studioPrompt}
+                    onSaveDraft={handleSaveMainsDraft}
+                  />
+                ) : (
+                  <div className="card">Loading 52 evaluated topper booklets &amp; QCA rubric...</div>
+                )
               )}
 
               {practiceTab === 'insights' && (
-                questions ? (
+                questions && analyticsData ? (
                   <InsightsPredictor
                     analytics={analyticsData}
                     questions={questions}
@@ -890,15 +1035,19 @@ export default function App() {
 
           {/* 6. History Optional Hub */}
           {page === 'HistoryOpt' && (
-            <HistoryOptionalHub
-              historyData={historyOptionalData}
-              referenceBooks={referenceBooksData}
-              sarrthi={sarrthi}
-              state={state}
-              onToggleHistPillar={handleToggleHistPillar}
-              onInspectSource={handleInspectSource}
-              onDrillPyqs={openDrillPyqs}
-            />
+            historyOptionalData ? (
+              <HistoryOptionalHub
+                historyData={historyOptionalData}
+                referenceBooks={referenceBooksData}
+                sarrthi={sarrthi}
+                state={state}
+                onToggleHistPillar={handleToggleHistPillar}
+                onInspectSource={handleInspectSource}
+                onDrillPyqs={openDrillPyqs}
+              />
+            ) : (
+              <div className="card">Loading History Optional 360° Hub (390 PYQs, 22 Topper Notebooks, 90 SelfStudy Briefs)...</div>
+            )
           )}
         </main>
       </div>

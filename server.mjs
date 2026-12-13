@@ -1,9 +1,21 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import {
+  blindIndex,
+  decryptField,
+  encryptField,
+  extractBearerOrCookieToken,
+  hashOtp,
+  hashPassword,
+  signSessionToken,
+  verifyPassword,
+  verifySessionToken,
+} from './netlify/functions/auth-crypto.mjs';
 
 const execFileAsync = promisify(execFile);
 const __filename = fileURLToPath(import.meta.url);
@@ -14,6 +26,8 @@ const DIST_DIR = path.join(__dirname, 'dist');
 const OFFLINE_DIR = path.join(__dirname, 'offline-library');
 const DATA_DIR = path.join(__dirname, 'src', 'data');
 const DB_PATH = path.join(__dirname, 'db', 'upsc_chakra.db');
+const AUTH_DB_PATH = path.join(__dirname, 'db', 'upsc_auth.db');
+const AUTH_SCHEMA_PATH = path.join(__dirname, 'db', 'auth_schema.sql');
 const SARRTHI_JSON = path.join(DATA_DIR, 'sarrthi.json');
 const OFFLINE_INDEX_JSON = path.join(DATA_DIR, 'offline_library.json');
 const CA_JSON = path.join(DATA_DIR, 'current_affairs.json');
@@ -496,6 +510,78 @@ function sqlEsc(val = '') {
   return `'${String(val).replace(/'/g, "''")}'`;
 }
 
+let _authReady = false;
+async function ensureAuthDb() {
+  if (_authReady) return;
+  if (fs.existsSync(AUTH_SCHEMA_PATH)) {
+    await execFileAsync('sqlite3', [AUTH_DB_PATH, `.read "${AUTH_SCHEMA_PATH}"`]);
+  }
+  _authReady = true;
+}
+
+async function authQueryJson(sql) {
+  await ensureAuthDb();
+  const { stdout } = await execFileAsync('sqlite3', ['-json', AUTH_DB_PATH, sql]);
+  return stdout.trim() ? JSON.parse(stdout) : [];
+}
+
+async function authExec(sql) {
+  await ensureAuthDb();
+  await execFileAsync('sqlite3', [AUTH_DB_PATH, sql]);
+}
+
+function sanitizeUserProfile(raw = {}, fallbackName = 'Aspirant') {
+  return {
+    aspirantName: String(raw.aspirantName || fallbackName).trim().slice(0, 48) || 'Aspirant',
+    attemptYear: String(raw.attemptYear || '2027').slice(0, 8),
+    serviceDream: String(raw.serviceDream || 'IAS · CSE 2027').trim().slice(0, 40),
+    stage: String(raw.stage || 'Integrated Prelims + Mains').trim().slice(0, 48),
+    optionalSubject: String(raw.optionalSubject || 'History Optional').trim().slice(0, 48),
+    dailyGoalMin: Math.max(120, Math.min(720, Number(raw.dailyGoalMin) || 420)),
+    motto:
+      String(raw.motto || '').trim().slice(0, 180) ||
+      'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — Focus on the process today, rank follows.',
+  };
+}
+
+function publicAuthUser(u) {
+  if (!u) return null;
+  let profile = {};
+  try { profile = JSON.parse(u.profile_json || '{}'); } catch {}
+  const email = decryptField(u.email_enc || '');
+  const mobile = decryptField(u.mobile_enc || '');
+  const sarrthiId = decryptField(u.sarrthi_id_enc || '');
+  return {
+    id: u.id,
+    primaryMethod: u.primary_method,
+    displayName: u.display_name,
+    maskedEmail: email ? email.replace(/(^..).*(@.*$)/, '$1***$2') : '',
+    maskedMobile: mobile ? mobile.replace(/(\d{2})\d+(\d{2})/, '$1******$2') : '',
+    sarrthiLinked: Boolean(sarrthiId),
+    profile: sanitizeUserProfile(profile, u.display_name),
+    createdAt: u.created_at,
+    lastLoginAt: u.last_login_at,
+  };
+}
+
+function normalizeAuthIdentifier(method, value) {
+  const v = String(value || '').trim();
+  if (method === 'mobile') return v.replace(/[\s()-]/g, '').replace(/^0+/, '');
+  return v.toLowerCase();
+}
+
+function sendJsonWithCookie(res, status, payload, cookieStr = '') {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  };
+  if (cookieStr) headers['Set-Cookie'] = cookieStr;
+  res.writeHead(status, headers);
+  res.end(JSON.stringify(payload));
+}
+
 async function syncIndianExpressDigitalPlus({ cookie = '' } = {}) {
   const hdr = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' };
   if (cookie && cookie.trim()) hdr.Cookie = cookie.trim();
@@ -683,18 +769,175 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (pathname === '/api/auth' || pathname.startsWith('/api/auth/')) {
+    const action = pathname.replace(/^\/api\/auth\/?/, '').toLowerCase();
+    if (req.method === 'GET' && action === 'me') {
+      const claims = verifySessionToken(extractBearerOrCookieToken(req));
+      if (!claims?.sub) return sendJson(res, 200, { ok: true, authenticated: false, user: null });
+      const rows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(claims.sub)} LIMIT 1`).catch(() => []);
+      if (!rows.length) return sendJson(res, 200, { ok: true, authenticated: false, user: null });
+      return sendJson(res, 200, { ok: true, authenticated: true, user: publicAuthUser(rows[0]) });
+    }
+    if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
+    const body = await readJsonBody(req).catch(() => ({}));
+    if (action === 'logout') {
+      return sendJsonWithCookie(res, 200, { ok: true }, 'chakra_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    }
+    if (action === 'register') {
+      const email = normalizeAuthIdentifier('email', body.email);
+      const password = String(body.password || '');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendJson(res, 400, { ok: false, error: 'Invalid email address.' });
+      if (password.length < 8) return sendJson(res, 400, { ok: false, error: 'Password must be at least 8 characters.' });
+      const idx = blindIndex(`email:${email}`);
+      const existing = await authQueryJson(`SELECT id FROM auth_users WHERE identifier_hmac = ${sqlEsc(idx)} LIMIT 1`);
+      if (existing.length) return sendJson(res, 409, { ok: false, error: 'Account already exists. Please Sign In.' });
+      const userId = `usr_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      const now = new Date().toISOString();
+      const profile = sanitizeUserProfile(body.profile, body.displayName || email.split('@')[0]);
+      await authExec(`INSERT INTO auth_users (id, primary_method, identifier_hmac, email_enc, mobile_enc, sarrthi_id_enc, password_hash, display_name, profile_json, created_at, last_login_at) VALUES (${[
+        sqlEsc(userId), sqlEsc('email'), sqlEsc(idx), sqlEsc(encryptField(email)),
+        sqlEsc(body.mobile ? encryptField(normalizeAuthIdentifier('mobile', body.mobile)) : ''),
+        sqlEsc(''), sqlEsc(hashPassword(password)), sqlEsc(profile.aspirantName),
+        sqlEsc(JSON.stringify(profile)), sqlEsc(now), sqlEsc(now)
+      ].join(',')});`);
+      const rows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(userId)} LIMIT 1`);
+      const token = signSessionToken({ sub: userId, method: 'email' }, body.remember ? 30 : 7);
+      return sendJsonWithCookie(res, 200, { ok: true, authenticated: true, token, user: publicAuthUser(rows[0]) }, `chakra_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${body.remember ? 2592000 : 604800}`);
+    }
+    if (action === 'login') {
+      const email = normalizeAuthIdentifier('email', body.email);
+      const password = String(body.password || '');
+      const idx = blindIndex(`email:${email}`);
+      const rows = await authQueryJson(`SELECT * FROM auth_users WHERE identifier_hmac = ${sqlEsc(idx)} LIMIT 1`);
+      const u = rows[0];
+      if (!u) return sendJson(res, 401, { ok: false, error: 'Invalid email or password.' });
+      if (u.locked_until && new Date(u.locked_until).getTime() > Date.now()) return sendJson(res, 429, { ok: false, error: 'Too many attempts. Try Forgot Password or wait 10 minutes.' });
+      if (!verifyPassword(password, u.password_hash)) {
+        const fails = Number(u.failed_attempts || 0) + 1;
+        const lock = fails >= 5 ? new Date(Date.now() + 600000).toISOString() : null;
+        await authExec(`UPDATE auth_users SET failed_attempts = ${fails}, locked_until = ${lock ? sqlEsc(lock) : 'NULL'} WHERE id = ${sqlEsc(u.id)};`);
+        return sendJson(res, 401, { ok: false, error: 'Invalid email or password.' });
+      }
+      const now = new Date().toISOString();
+      await authExec(`UPDATE auth_users SET failed_attempts = 0, locked_until = NULL, last_login_at = ${sqlEsc(now)} WHERE id = ${sqlEsc(u.id)};`);
+      const token = signSessionToken({ sub: u.id, method: 'email' }, body.remember ? 30 : 7);
+      return sendJsonWithCookie(res, 200, { ok: true, authenticated: true, token, user: publicAuthUser(u) }, `chakra_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${body.remember ? 2592000 : 604800}`);
+    }
+    if (action === 'otp-send') {
+      const method = ['mobile', 'gmail', 'email'].includes(body.method) ? body.method : 'mobile';
+      const rawId = normalizeAuthIdentifier(method, body.identifier);
+      if (method === 'mobile' && !/^\+?\d{10,14}$/.test(rawId)) return sendJson(res, 400, { ok: false, error: 'Invalid 10-digit mobile number.' });
+      if (method !== 'mobile' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawId)) return sendJson(res, 400, { ok: false, error: 'Invalid email address.' });
+      const idx = blindIndex(`${method === 'mobile' ? 'mobile' : 'email'}:${rawId}`);
+      const purpose = body.purpose === 'reset' ? 'reset' : method === 'gmail' ? 'gmail' : 'login';
+      if (purpose === 'reset') {
+        const ex = await authQueryJson(`SELECT id FROM auth_users WHERE identifier_hmac = ${sqlEsc(idx)} LIMIT 1`);
+        if (!ex.length) return sendJson(res, 404, { ok: false, error: 'No account found for that identifier.' });
+      }
+      const code = String(crypto.randomInt(100000, 999999));
+      const challengeId = `otp_${crypto.randomUUID()}`;
+      const now = new Date().toISOString();
+      const exp = new Date(Date.now() + 600000).toISOString();
+      await authExec(`INSERT INTO auth_otps (challenge_id, identifier_hmac, purpose, otp_hash, expires_at, created_at) VALUES (${[
+        sqlEsc(challengeId), sqlEsc(idx), sqlEsc(`${purpose}:${method}:${rawId}`), sqlEsc(hashOtp(code, challengeId)), sqlEsc(exp), sqlEsc(now)
+      ].join(',')});`);
+      return sendJson(res, 200, { ok: true, challengeId, expiresInSec: 600, deliveryMode: 'zero-cost-encrypted-challenge', devPreviewOtp: code });
+    }
+    if (action === 'otp-verify') {
+      const challengeId = String(body.challengeId || '');
+      const code = String(body.otp || '').trim();
+      const rows = await authQueryJson(`SELECT * FROM auth_otps WHERE challenge_id = ${sqlEsc(challengeId)} LIMIT 1`);
+      const rec = rows[0];
+      if (!rec || rec.used || new Date(rec.expires_at).getTime() < Date.now()) return sendJson(res, 400, { ok: false, error: 'OTP expired or invalid.' });
+      if (hashOtp(code, challengeId) !== rec.otp_hash) {
+        await authExec(`UPDATE auth_otps SET attempts = attempts + 1 WHERE challenge_id = ${sqlEsc(challengeId)};`);
+        return sendJson(res, 401, { ok: false, error: 'Incorrect 6-digit OTP.' });
+      }
+      await authExec(`UPDATE auth_otps SET used = 1 WHERE challenge_id = ${sqlEsc(challengeId)};`);
+      const [, method, rawId] = String(rec.purpose).split(':');
+      let uRows = await authQueryJson(`SELECT * FROM auth_users WHERE identifier_hmac = ${sqlEsc(rec.identifier_hmac)} LIMIT 1`);
+      const now = new Date().toISOString();
+      if (!uRows.length) {
+        const userId = `usr_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+        const fallback = method === 'mobile' ? `Aspirant ${rawId.slice(-4)}` : rawId.split('@')[0];
+        const profile = sanitizeUserProfile(body.profile, fallback);
+        await authExec(`INSERT INTO auth_users (id, primary_method, identifier_hmac, email_enc, mobile_enc, sarrthi_id_enc, password_hash, display_name, profile_json, created_at, last_login_at) VALUES (${[
+          sqlEsc(userId), sqlEsc(method), sqlEsc(rec.identifier_hmac),
+          sqlEsc(method !== 'mobile' ? encryptField(rawId) : ''),
+          sqlEsc(method === 'mobile' ? encryptField(rawId) : ''),
+          sqlEsc(''), sqlEsc(''), sqlEsc(profile.aspirantName), sqlEsc(JSON.stringify(profile)), sqlEsc(now), sqlEsc(now)
+        ].join(',')});`);
+        uRows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(userId)} LIMIT 1`);
+      } else {
+        await authExec(`UPDATE auth_users SET last_login_at = ${sqlEsc(now)} WHERE id = ${sqlEsc(uRows[0].id)};`);
+      }
+      const token = signSessionToken({ sub: uRows[0].id, method }, 30);
+      return sendJsonWithCookie(res, 200, { ok: true, authenticated: true, token, user: publicAuthUser(uRows[0]) }, `chakra_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+    }
+    if (action === 'reset-password') {
+      const challengeId = String(body.challengeId || '');
+      const code = String(body.otp || '').trim();
+      const newPassword = String(body.newPassword || '');
+      if (newPassword.length < 8) return sendJson(res, 400, { ok: false, error: 'Password must be >= 8 characters.' });
+      const rows = await authQueryJson(`SELECT * FROM auth_otps WHERE challenge_id = ${sqlEsc(challengeId)} LIMIT 1`);
+      const rec = rows[0];
+      if (!rec || !String(rec.purpose).startsWith('reset:') || rec.used || new Date(rec.expires_at).getTime() < Date.now()) return sendJson(res, 400, { ok: false, error: 'Reset challenge invalid or expired.' });
+      if (hashOtp(code, challengeId) !== rec.otp_hash) return sendJson(res, 401, { ok: false, error: 'Incorrect OTP.' });
+      await authExec(`UPDATE auth_otps SET used = 1 WHERE challenge_id = ${sqlEsc(challengeId)}; UPDATE auth_users SET password_hash = ${sqlEsc(hashPassword(newPassword))}, failed_attempts = 0, locked_until = NULL WHERE identifier_hmac = ${sqlEsc(rec.identifier_hmac)};`);
+      return sendJson(res, 200, { ok: true, message: 'Password updated cleanly.' });
+    }
+    if (action === 'sarrthi-login') {
+      const sarrthiId = normalizeAuthIdentifier('sarrthi', body.sarrthiId || '');
+      const password = String(body.password || '');
+      const portalJwt = String(body.portalToken || '').trim();
+      if (!sarrthiId || (!password && !portalJwt)) return sendJson(res, 400, { ok: false, error: 'Provide Sarrthi ID and password or Bearer token.' });
+      const idx = blindIndex(`sarrthi:${sarrthiId}`);
+      let uRows = await authQueryJson(`SELECT * FROM auth_users WHERE identifier_hmac = ${sqlEsc(idx)} LIMIT 1`);
+      const now = new Date().toISOString();
+      if (uRows.length) {
+        if (password && uRows[0].password_hash && !verifyPassword(password, uRows[0].password_hash)) return sendJson(res, 401, { ok: false, error: 'Incorrect Sarrthi passcode.' });
+        await authExec(`UPDATE auth_users SET last_login_at = ${sqlEsc(now)} WHERE id = ${sqlEsc(uRows[0].id)};`);
+      } else {
+        const userId = `usr_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+        const profile = sanitizeUserProfile(body.profile, `Sarrthi ${sarrthiId.slice(0, 14)}`);
+        await authExec(`INSERT INTO auth_users (id, primary_method, identifier_hmac, email_enc, mobile_enc, sarrthi_id_enc, password_hash, display_name, profile_json, created_at, last_login_at) VALUES (${[
+          sqlEsc(userId), sqlEsc('sarrthi'), sqlEsc(idx), sqlEsc(''), sqlEsc(''),
+          sqlEsc(encryptField(sarrthiId)), sqlEsc(password ? hashPassword(password) : ''),
+          sqlEsc(profile.aspirantName), sqlEsc(JSON.stringify(profile)), sqlEsc(now), sqlEsc(now)
+        ].join(',')});`);
+        uRows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(userId)} LIMIT 1`);
+      }
+      const token = signSessionToken({ sub: uRows[0].id, method: 'sarrthi' }, 30);
+      return sendJsonWithCookie(res, 200, { ok: true, authenticated: true, token, user: publicAuthUser(uRows[0]) }, `chakra_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+    }
+    if (action === 'profile') {
+      const claims = verifySessionToken(extractBearerOrCookieToken(req));
+      if (!claims?.sub) return sendJson(res, 401, { ok: false, error: 'Authentication required.' });
+      const uRows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(claims.sub)} LIMIT 1`);
+      if (!uRows.length) return sendJson(res, 404, { ok: false, error: 'User not found.' });
+      let cur = {};
+      try { cur = JSON.parse(uRows[0].profile_json || '{}'); } catch {}
+      const nextProf = sanitizeUserProfile({ ...cur, ...(body.profile || {}) }, uRows[0].display_name);
+      await authExec(`UPDATE auth_users SET profile_json = ${sqlEsc(JSON.stringify(nextProf))}, display_name = ${sqlEsc(nextProf.aspirantName)} WHERE id = ${sqlEsc(claims.sub)};`);
+      const updated = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(claims.sub)} LIMIT 1`);
+      return sendJson(res, 200, { ok: true, user: publicAuthUser(updated[0]) });
+    }
+    return sendJson(res, 404, { ok: false, error: 'Unknown auth endpoint' });
+  }
+
   if (pathname === '/api/progress') {
-    const userKey = reqUrl.searchParams.get('userKey') || 'default-aspirant';
+    const claims = verifySessionToken(extractBearerOrCookieToken(req));
+    const userKey = claims?.sub || reqUrl.searchParams.get('userKey') || 'default-aspirant';
     if (req.method === 'GET') {
       const rows = await sqliteQueryJson(`SELECT state_json, updated_at FROM user_progress WHERE user_key = ${sqlEsc(userKey)} LIMIT 1`).catch(() => []);
-      if (!rows.length) return sendJson(res, 200, { ok: true, state: null });
-      return sendJson(res, 200, { ok: true, state: JSON.parse(rows[0].state_json), updatedAt: rows[0].updated_at });
+      if (!rows.length) return sendJson(res, 200, { ok: true, userKey, state: null });
+      return sendJson(res, 200, { ok: true, userKey, state: JSON.parse(rows[0].state_json), updatedAt: rows[0].updated_at });
     }
     if (req.method === 'POST') {
       const body = await readJsonBody(req);
       const now = new Date().toISOString();
       await sqliteExec(`INSERT OR REPLACE INTO user_progress (user_key, state_json, updated_at) VALUES (${sqlEsc(userKey)}, ${sqlEsc(JSON.stringify(body.state || {}))}, ${sqlEsc(now)});`).catch(() => {});
-      return sendJson(res, 200, { ok: true, savedAt: now });
+      return sendJson(res, 200, { ok: true, userKey, savedAt: now });
     }
   }
 
@@ -814,6 +1057,17 @@ const server = http.createServer(async (req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
+let _lastAutoSyncDateIST = '';
+setInterval(async () => {
+  const istNow = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+  const istDate = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  if (istNow === '22:00' && _lastAutoSyncDateIST !== istDate) {
+    _lastAutoSyncDateIST = istDate;
+    console.log(`[10 PM IST Scheduler] Running automated daily sync for ${istDate}...`);
+    await syncIndianExpressDigitalPlus({}).catch(() => {});
+  }
+}, 45000);
+
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`UPSC Chakra running at http://localhost:${PORT}`);
+  console.log(`UPSC Chakra running at http://localhost:${PORT} (Auto-sync scheduled daily at 22:00 IST)`);
 });

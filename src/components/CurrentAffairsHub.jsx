@@ -113,6 +113,9 @@ export default function CurrentAffairsHub({
           <span className="tag" style={{ background: 'rgba(255,255,255,0.16)', color: '#fff', borderColor: 'rgba(255,255,255,0.22)' }}>
             {readCount} / {items.length} Briefings Completed ({pct}%)
           </span>
+          <span className="tag" style={{ background: 'rgba(16,185,129,0.22)', color: '#d1fae5', borderColor: 'rgba(52,211,153,0.4)' }}>
+            Auto-Refreshed Daily at 10:00 PM IST
+          </span>
         </div>
       </div>
 
