@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { docHref } from '../utils/scheduler';
+import CollapsibleSection from './CollapsibleSection';
 
 const TOKEN_SNIPPET = `copy(JSON.parse(JSON.stringify(localStorage)).TOKEN || localStorage.getItem('TOKEN') || '')`;
 
@@ -192,7 +193,7 @@ export default function OfflineSyncHub({
         <div className="hero-eyebrow">Database, Live Press &amp; Course Connectors</div>
         <h2 className="hero-title">UPSC Chakra Data Pipeline &amp; {liveIndex?.totalFiles || 0}-PDF Vault</h2>
         <div className="hero-meta">
-          Structured SQLite &amp; Netlify Blobs schema backed by automated daily <strong>10:00 PM IST (22:00 IST)</strong> syncs (Indian Express Digital Plus, The Hindu, LiveMint, PIB) and optional LMS portal import.
+          Structured SQLite &amp; Netlify Blobs schema backed by automated daily <strong>10:00 AM IST (04:30 UTC)</strong> syncs (Indian Express Newspaper, Digital Plus, PIB, Budget &amp; RBI) and optional LMS portal import.
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <span className="live-sync-pill">
@@ -328,10 +329,14 @@ export default function OfflineSyncHub({
         </button>
       </div>
 
-      {/* Offline Library Search & Vault */}
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title"><HardDrive size={17} /> Complete Offline PDF Vault ({filteredFiles.length})</h3>
+      {/* Offline Library Search & Vault (Collapsed list by default) */}
+      <CollapsibleSection
+        defaultOpen={false}
+        title={`Complete Offline & Cloud PDF Vault (${filteredFiles.length} / ${files.length} files)`}
+        badge="Full Vault"
+        icon={<HardDrive size={17} color="#4f46e5" />}
+      >
+        <div className="card-header" style={{ marginBottom: 10 }}>
           <div className="tabs" style={{ marginBottom: 0, borderBottom: 0, paddingBottom: 0 }}>
             {[
               ['ALL', `All (${files.length})`],
@@ -414,7 +419,7 @@ export default function OfflineSyncHub({
             );
           })}
         </div>
-      </div>
+      </CollapsibleSection>
     </div>
   );
 }

@@ -9,21 +9,55 @@
  */
 import { todayIST, shiftDate, fmtDate, docHref, triggerDownload, computeMicroTopicCoverage } from './scheduler';
 
-function scoreMatch(text, queryTerms) {
-  const low = String(text || '').toLowerCase();
-  let s = 0;
+function scoreMatchStrict(title, body, queryTerms) {
+  if (!queryTerms.length) return { confidence: 0, matched: 0, matchedSentences: [] };
+  const tLow = String(title || '').toLowerCase();
+  const bLow = String(body || '').toLowerCase();
+  const full = `${tLow} ${bLow}`;
+  const phrase = queryTerms.join(' ');
+  let matched = 0;
+  let titleHits = 0;
   for (const t of queryTerms) {
-    if (low.includes(t)) s += t.length >= 5 ? 3 : 1.5;
+    const inT = tLow.includes(t);
+    const inF = full.includes(t);
+    if (inF) matched += 1;
+    if (inT) titleHits += 1;
   }
-  return s;
+  const coverage = matched / queryTerms.length;
+  const hasPhrase = phrase.length >= 6 && full.includes(phrase);
+  if (queryTerms.length === 1 && coverage < 1) return { confidence: 0, matched: 0, matchedSentences: [] };
+  if (queryTerms.length === 2 && coverage < 1 && !hasPhrase) return { confidence: 0, matched: 0, matchedSentences: [] };
+  if (queryTerms.length >= 3 && coverage < 0.65 && !hasPhrase) return { confidence: 0, matched: 0, matchedSentences: [] };
+
+  const confidence = Math.min(
+    99,
+    Math.round(coverage * 52 + (titleHits / queryTerms.length) * 26 + (hasPhrase ? 18 : 6))
+  );
+  if (confidence < 55) return { confidence: 0, matched: 0, matchedSentences: [] };
+
+  const sents = String(body || '')
+    .split(/(?<=[.!?])\s+/)
+    .filter((s) => s.length >= 28 && s.length <= 280 && queryTerms.some((t) => s.toLowerCase().includes(t)));
+  return { confidence, matched, matchedSentences: sents.slice(0, 2) };
 }
 
 function tokenizeQuery(prompt = '') {
-  return String(prompt)
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => w.length >= 3 && !['the', 'and', 'for', 'with', 'from', 'what', 'show', 'open', 'tell', 'can', 'you', 'please', 'about', 'find', 'give', 'make', 'my', 'on', 'in', 'to'].includes(w));
+  const stop = new Set([
+    'the', 'and', 'for', 'with', 'from', 'what', 'which', 'where', 'when', 'why', 'how',
+    'show', 'open', 'tell', 'can', 'you', 'please', 'about', 'find', 'give', 'make',
+    'explain', 'describe', 'discuss', 'note', 'notes', 'chapter', 'book', 'source',
+    'sources', 'lakshmikanth', 'laxmikanth', 'spectrum', 'shankar', 'ncert', 'sarrthi',
+    'upsc', 'prelims', 'mains', 'question', 'topic', 'your', 'this', 'that',
+  ]);
+  return Array.from(
+    new Set(
+      String(prompt)
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !stop.has(w))
+    )
+  );
 }
 
 export function buildDailyDigestHtml(roadmapDay, caData, dayStr) {
@@ -299,7 +333,7 @@ export async function runKrishnaCommand(rawPrompt, ctx) {
   }
 
   // =========================================================================
-  // 6. FULL-KNOWLEDGE SUPER SEARCH (Ask / Open / Search Books, Sarrthi, Topic, PYQ, DB)
+  // 6. FULL-KNOWLEDGE SUPER SEARCH (Confidence-Gated BM25 + FTS5 + Exact Sentence Extraction)
   // =========================================================================
   let serverPayload = null;
   try {
@@ -313,58 +347,99 @@ export async function runKrishnaCommand(rawPrompt, ctx) {
     }
   } catch {}
 
-  const refMatches = (referenceBooks?.chapters || [])
-    .map((c) => ({ c, s: scoreMatch(`${c.bookTitle} ${c.title} ${c.coreSummary} ${(c.keyConcepts || []).join(' ')}`, terms) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, 4)
-    .map((x) => x.c);
+  const refById = new Map((referenceBooks?.chapters || []).map((c) => [c.id, c]));
+  const sarById = new Map();
+  for (const it of sarrthi?.items || []) {
+    for (const cn of it.classNotes || []) {
+      if (cn.id) sarById.set(cn.id, cn);
+    }
+  }
 
-  const sarMatches = (sarrthi?.items || [])
-    .filter((x) => x.kind !== 'Lecture')
-    .map((r) => ({ r, s: scoreMatch(`${r.name} ${r.subject} ${r.unit} ${r.coreSummary || ''}`, terms) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, 3)
-    .map((x) => x.r);
+  let sources = [];
+  if (Array.isArray(serverPayload?.hits) && serverPayload.hits.length > 0) {
+    sources = serverPayload.hits.map((h) => ({
+      id: h.id,
+      title: h.title,
+      kind: h.kind,
+      confidence: h.confidence,
+      offlineUrl: h.offlineUrl,
+      portalUrl: h.portalUrl,
+      raw: refById.get(h.id) || sarById.get(h.id) || { title: h.title, offlineUrl: h.offlineUrl, portalUrl: h.portalUrl, coreSummary: h.answerText },
+    }));
+  } else if (!serverPayload) {
+    // Offline fallback ONLY when backend is unavailable — strictly confidence-gated!
+    const refMatches = (referenceBooks?.chapters || [])
+      .map((c) => ({
+        c,
+        m: scoreMatchStrict(`${c.bookTitle} ${c.title}`, `${c.coreSummary || ''} ${(c.keyConcepts || []).join(' ')} ${(c.prelimsFacts || []).join(' ')}`, terms),
+      }))
+      .filter((x) => x.m.confidence >= 55)
+      .sort((a, b) => b.m.confidence - a.m.confidence)
+      .slice(0, 3);
+
+    const sarMatches = (sarrthi?.items || [])
+      .filter((x) => x.kind !== 'Lecture')
+      .map((r) => ({
+        r,
+        m: scoreMatchStrict(`${r.name} ${r.subject}`, `${r.coreSummary || ''} ${r.unit || ''}`, terms),
+      }))
+      .filter((x) => x.m.confidence >= 55)
+      .sort((a, b) => b.m.confidence - a.m.confidence)
+      .slice(0, 2);
+
+    sources = [
+      ...refMatches.map(({ c, m }) => ({
+        id: c.id,
+        title: `${c.bookTitle.split(':')[0].split('—')[0].trim()} Ch.${c.chNum}: ${c.title}`,
+        kind: c.bookCategory || 'Reference Book Chapter',
+        confidence: m.confidence,
+        offlineUrl: c.offlineUrl,
+        portalUrl: c.portalUrl,
+        snippet: m.matchedSentences.join(' ') || (c.coreSummary || '').slice(0, 220),
+        raw: c,
+      })),
+      ...sarMatches.map(({ r, m }) => ({
+        id: r.id,
+        title: r.name,
+        kind: `${r.subject} · ${r.kind}`,
+        confidence: m.confidence,
+        offlineUrl: r.offlinePdf,
+        portalUrl: r.url,
+        snippet: m.matchedSentences.join(' ') || (r.coreSummary || '').slice(0, 220),
+        raw: { ...r, title: r.name, offlineUrl: r.offlinePdf, portalUrl: r.url },
+      })),
+    ];
+  }
 
   const matchedTopic = (topicDiscussions?.topics || [])
-    .map((t) => ({ t, s: scoreMatch(`${t.id} ${t.subject} ${t.title} ${t.synthesizedBrief}`, terms) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)[0]?.t;
+    .map((t) => ({ t, m: scoreMatchStrict(`${t.id} ${t.title}`, `${t.synthesizedBrief} ${(t.subPoints || []).join(' ')}`, terms) }))
+    .filter((x) => x.m.confidence >= 60)
+    .sort((a, b) => b.m.confidence - a.m.confidence)[0]?.t;
 
+  // Require >= 2 term hits (or all query terms for <=2 term queries) for PYQ attachment
+  const pyqMinHits = terms.length <= 1 ? 1 : Math.min(2, terms.length);
   const matchedPyqs = (questions || [])
-    .filter((q) => terms.some((t) => `${q.question} ${q.subject}`.toLowerCase().includes(t)))
+    .filter((q) => {
+      const qLow = `${q.question || ''} ${q.subject || ''}`.toLowerCase();
+      return terms.filter((t) => qLow.includes(t)).length >= pyqMinHits;
+    })
     .slice(0, 3);
 
-  const sources = [
-    ...refMatches.map((c) => ({
-      title: `${c.bookTitle.split(':')[0].split('—')[0].trim()} Ch.${c.chNum}: ${c.title}`,
-      kind: c.bookCategory || 'Reference Book Chapter',
-      offlineUrl: c.offlineUrl,
-      portalUrl: c.portalUrl,
-      raw: c,
-    })),
-    ...sarMatches.map((r) => ({
-      title: r.name,
-      kind: `${r.subject} · ${r.kind}`,
-      offlineUrl: r.offlinePdf,
-      portalUrl: r.url,
-      raw: { ...r, title: r.name, offlineUrl: r.offlinePdf, portalUrl: r.url },
-    })),
-  ];
-
-  // Auto-open SourceInsightModal if user explicitly typed "open" and top match is strong
+  // Auto-open SourceInsightModal ONLY if user explicitly typed "open" and top match confidence >= 65%
   const wantsDirectOpen = /^(open|launch|inspect|read)\s+/i.test(low);
-  if (wantsDirectOpen && sources[0]?.raw && actions.inspectSource) {
+  if (wantsDirectOpen && sources[0]?.raw && (sources[0].confidence || 0) >= 65 && actions.inspectSource) {
     actions.inspectSource(sources[0].raw);
   }
 
   const combinedText = [
-    serverPayload?.answer || '',
-    matchedTopic ? `\n**360° Syllabus Anchor (${matchedTopic.id} · ${matchedTopic.title}):**\n${matchedTopic.synthesizedBrief?.slice(0, 340)}...` : '',
-    refMatches.length ? `\n**Matched Reference Book Insights:**\n${refMatches.slice(0, 2).map((c) => `- **${c.bookTitle} (Ch.${c.chNum} ${c.title})**: ${(c.coreSummary || '').slice(0, 210)}`).join('\n')}` : '',
-    matchedPyqs.length ? `\n**Linked UPSC PYQs (${matchedPyqs.length}):**\n${matchedPyqs.map((q) => `- [${q.year} ${q.paper}] ${q.question.slice(0, 150)}...`).join('\n')}` : '',
+    serverPayload?.answer ||
+      (sources.length
+        ? `**To-the-Point Verified Answer (${sources.length} exact tracked ${sources.length === 1 ? 'source' : 'sources'}):**\n\n${sources
+            .map((s) => `• **${s.title}** *(${s.confidence}% Match)*\n  ${s.snippet}`)
+            .join('\n\n')}`
+        : ''),
+    matchedTopic ? `\n**360° Syllabus Anchor (${matchedTopic.id} · ${matchedTopic.title}):**\n${matchedTopic.synthesizedBrief?.slice(0, 280)}...` : '',
+    matchedPyqs.length ? `\n**Exact Matched UPSC PYQs (${matchedPyqs.length}):**\n${matchedPyqs.map((q) => `- [${q.year} ${q.paper}] ${q.question.slice(0, 150)}...`).join('\n')}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -379,9 +454,11 @@ export async function runKrishnaCommand(rawPrompt, ctx) {
   }
 
   return {
-    skills: serverPayload?.skills || ['Topic & Mains Tutor', 'Full-Text Knowledge DB', 'Cloud Vault'],
-    reply: combinedText || `I searched across all 541 standard book chapters, 474 Sarrthi PDFs, 5,220 PYQs, and 90 SelfStudyHistory briefs for "${prompt}". Try naming a chapter (e.g., "Preamble Laxmikanth", "National Income", "Ashoka Maski"), a command ("Swap modules to Polity and History", "Add 90 min Economics revision at 19:00"), or paste a Mains answer to grade.`,
-    sources: sources.slice(0, 7),
+    skills: serverPayload?.skills || ['BM25 Confidence Gate (≥52%)', 'Topic & Mains Tutor'],
+    reply:
+      combinedText ||
+      `No exact high-confidence (≥52%) match found for **"${prompt}"** across the tracked library. Ask about a concrete UPSC topic or standard textbook concept (e.g., *"Preamble"*, *"Kesavananda Bharati"*, *"Monetary Policy Committee"*, *"Ashoka Maski"*).`,
+    sources: sources.slice(0, 4),
     actionButtons,
   };
 }

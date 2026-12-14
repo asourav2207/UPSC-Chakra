@@ -14,6 +14,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { docHref } from '../utils/scheduler';
+import CollapsibleSection from './CollapsibleSection';
 
 const HIST_PILLARS = [
   { key: 'lectures', label: 'Lectures / Core Read' },
@@ -186,71 +187,77 @@ export default function HistoryOptionalHub({
                   </div>
                 </div>
 
-                {/* Clickable Topper Notes + Value-Add Pointers for This Module */}
+                {/* Clickable Topper Notes + Value-Add Pointers for This Module (Collapsed by default) */}
                 {(modTopperNotes.length > 0 || modValueAdds.length > 0) && (
-                  <div style={{ background: 'var(--primary-soft)', border: '1px solid var(--primary-border)', borderRadius: 12, padding: '16px 18px', marginBottom: 16 }}>
-                    <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--primary)', marginBottom: 8 }}>
-                      <Sparkles size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-                      Topper Notes &amp; Extracted Value Additions ({modTopperNotes.length} Notes · {modValueAdds.length} Pointers)
-                    </div>
-                    {modTopperNotes.length > 0 && (
-                      <div className="source-chip-grid" style={{ marginBottom: 10 }}>
-                        {modTopperNotes.map((tn) => (
-                          <div key={tn.id || tn.filename} className="source-chip">
-                            <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(tn)}>
-                              <Award size={13} color="#4f46e5" />
-                              <span>{tn.title}</span>
+                  <div style={{ marginBottom: 14 }}>
+                    <CollapsibleSection
+                      defaultOpen={false}
+                      title={`Topper Notes & Value Additions (${modTopperNotes.length} Notes · ${modValueAdds.length} Pointers)`}
+                      badge="Toppers"
+                      icon={<Sparkles size={14} color="#4f46e5" />}
+                    >
+                      {modTopperNotes.length > 0 && (
+                        <div className="source-chip-grid" style={{ marginBottom: 10 }}>
+                          {modTopperNotes.map((tn) => (
+                            <div key={tn.id || tn.filename} className="source-chip">
+                              <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(tn)}>
+                                <Award size={13} color="#4f46e5" />
+                                <span>{tn.title}</span>
+                              </button>
+                              {docHref(tn.offlineUrl, tn.remoteUrl) && (
+                                <a href={docHref(tn.offlineUrl, tn.remoteUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {modValueAdds.length > 0 && (
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink-secondary)', display: 'grid', gap: 6 }}>
+                          {modValueAdds.slice(0, 6).map((va, vi) => (
+                            <li key={vi}>
+                              <strong>{va.topper}:</strong> {va.pointer}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </CollapsibleSection>
+                  </div>
+                )}
+
+                {/* Clickable Split Reference Book Chapters (Collapsed by default) */}
+                {matchedRefs.length > 0 && (
+                  <div style={{ marginBottom: 14 }}>
+                    <CollapsibleSection
+                      defaultOpen={false}
+                      title={`Split Reference Book Chapters & Insights (${matchedRefs.length} Chapters)`}
+                      badge="Ref Books"
+                      icon={<BookOpen size={14} color="#059669" />}
+                      actions={
+                        matchedRefs.length > 8 && (
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => setExpandedModuleRefs((p) => ({ ...p, [m.id]: !p[m.id] }))}
+                          >
+                            {isExp ? 'Collapse List' : `Show All ${matchedRefs.length}`}
+                          </button>
+                        )
+                      }
+                    >
+                      <div className="source-chip-grid">
+                        {shownRefs.map((ch) => (
+                          <div key={ch.id} className="source-chip source-chip-ref">
+                            <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(ch)}>
+                              <Layers size={12} color="#059669" />
+                              <span><strong>{ch.bookTitle.split('—')[0].trim()}</strong> · Ch.{ch.chNum}: {ch.title}</span>
                             </button>
-                            {docHref(tn.offlineUrl, tn.remoteUrl) && (
-                              <a href={docHref(tn.offlineUrl, tn.remoteUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                            {docHref(ch.offlineUrl, ch.portalUrl) && (
+                              <a href={docHref(ch.offlineUrl, ch.portalUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
                             )}
                           </div>
                         ))}
                       </div>
-                    )}
-                    {modValueAdds.length > 0 && (
-                      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink-secondary)', display: 'grid', gap: 6 }}>
-                        {modValueAdds.slice(0, 6).map((va, vi) => (
-                          <li key={vi}>
-                            <strong>{va.topper}:</strong> {va.pointer}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-
-                {/* Clickable Split Reference Book Chapters */}
-                {matchedRefs.length > 0 && (
-                  <div style={{ marginBottom: 16, padding: '14px 16px', background: 'var(--bg)', borderRadius: 12, border: '1px solid var(--border)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8, flexWrap: 'wrap' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>
-                        <BookOpen size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} color="#059669" />
-                        Clickable Split Reference Chapters &amp; Insights ({matchedRefs.length} Chapters)
-                      </div>
-                      {matchedRefs.length > 8 && (
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => setExpandedModuleRefs((p) => ({ ...p, [m.id]: !p[m.id] }))}
-                        >
-                          {isExp ? 'Collapse Chapters' : `Show All ${matchedRefs.length}`}
-                        </button>
-                      )}
-                    </div>
-                    <div className="source-chip-grid">
-                      {shownRefs.map((ch) => (
-                        <div key={ch.id} className="source-chip source-chip-ref">
-                          <button type="button" className="source-chip-main" onClick={() => onInspectSource?.(ch)}>
-                            <Layers size={12} color="#059669" />
-                            <span><strong>{ch.bookTitle.split('—')[0].trim()}</strong> · Ch.{ch.chNum}: {ch.title}</span>
-                          </button>
-                          {docHref(ch.offlineUrl, ch.portalUrl) && (
-                            <a href={docHref(ch.offlineUrl, ch.portalUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                    </CollapsibleSection>
                   </div>
                 )}
 

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_PLANNER_CONFIG, MAX_PARALLEL_MODULES } from '../utils/modulePlanner';
 import { docHref } from '../utils/scheduler';
+import CollapsibleSection from './CollapsibleSection';
 
 export default function RoadmapView({
   roadmap,
@@ -20,7 +21,7 @@ export default function RoadmapView({
   const days = roadmap?.days || [];
   const [selectedDayNum, setSelectedDayNum] = useState(1);
   const [search, setSearch] = useState('');
-  const [showCustomizer, setShowCustomizer] = useState(true);
+  const [showCustomizer, setShowCustomizer] = useState(false);
   const [guardMsg, setGuardMsg] = useState('');
 
   const cfg = plannerConfig || DEFAULT_PLANNER_CONFIG;
@@ -451,141 +452,151 @@ export default function RoadmapView({
                     </div>
                   </div>
 
-                  {/* Attached Sarrthi Class Notes / Handouts / Annotations PDFs */}
-                  {classNotes.length > 0 && (
-                    <div className="slot-resource-block">
-                      <div className="slot-resource-heading">
-                        <FileText size={14} color="#4f46e5" /> Attached Class Notes, Handouts &amp; Annotations ({classNotes.length})
-                      </div>
-                      <div className="source-chip-grid">
-                        {classNotes.map((n, ni) => (
-                          <div key={n.id || ni} className="source-chip">
-                            <button
-                              type="button"
-                              className="source-chip-main"
-                              onClick={() => onInspectSource?.(n)}
-                              title={n.coreSummary || n.title}
-                            >
-                              <Sparkles size={13} color="#4f46e5" />
-                              <span>{n.title}</span>
-                              {n.pageCount ? <span className="small muted">({n.pageCount}p)</span> : null}
-                            </button>
-                            {docHref(n.offlineUrl, n.portalUrl) && (
-                              <a
-                                href={docHref(n.offlineUrl, n.portalUrl)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="source-chip-pdf"
-                                title="Open PDF directly"
+                  {/* Attached Notes, Reference Chapters, Topper Value Additions & Tests (Collapsed by default) */}
+                  {(classNotes.length > 0 || refChapters.length > 0 || (slot.topperValueAdditions || []).length > 0 || matchingTests.length > 0 || (slot.vivekMcqSampleIds || []).length > 0) && (
+                    <CollapsibleSection
+                      defaultOpen={false}
+                      title={`Aligned Notes, Chapters, Tests & Topper Pointers (${classNotes.length} notes · ${refChapters.length} chapters · ${(slot.topperValueAdditions || []).length} topper · ${matchingTests.length} tests)`}
+                      badge="Study Bundle"
+                      bodyStyle={{ marginTop: 10, paddingTop: 10 }}
+                    >
+                      {/* Attached Sarrthi Class Notes / Handouts / Annotations PDFs */}
+                      {classNotes.length > 0 && (
+                        <div className="slot-resource-block" style={{ marginTop: 0 }}>
+                          <div className="slot-resource-heading">
+                            <FileText size={14} color="#4f46e5" /> Attached Class Notes, Handouts &amp; Annotations ({classNotes.length})
+                          </div>
+                          <div className="source-chip-grid">
+                            {classNotes.map((n, ni) => (
+                              <div key={n.id || ni} className="source-chip">
+                                <button
+                                  type="button"
+                                  className="source-chip-main"
+                                  onClick={() => onInspectSource?.(n)}
+                                  title={n.coreSummary || n.title}
+                                >
+                                  <Sparkles size={13} color="#4f46e5" />
+                                  <span>{n.title}</span>
+                                  {n.pageCount ? <span className="small muted">({n.pageCount}p)</span> : null}
+                                </button>
+                                {docHref(n.offlineUrl, n.portalUrl) && (
+                                  <a
+                                    href={docHref(n.offlineUrl, n.portalUrl)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="source-chip-pdf"
+                                    title="Open PDF directly"
+                                  >
+                                    PDF
+                                  </a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Attached Split Reference Book Chapters */}
+                      {refChapters.length > 0 && (
+                        <div className="slot-resource-block">
+                          <div className="slot-resource-heading">
+                            <BookOpen size={14} color="#059669" /> Aligned Split Reference Book Chapters &amp; Insights ({refChapters.length})
+                          </div>
+                          <div className="source-chip-grid">
+                            {refChapters.map((c) => (
+                              <div key={c.id} className="source-chip source-chip-ref">
+                                <button
+                                  type="button"
+                                  className="source-chip-main"
+                                  onClick={() => onInspectSource?.(c)}
+                                  title={c.coreSummary || c.title}
+                                >
+                                  <Layers size={13} color="#059669" />
+                                  <span>
+                                    <strong>{c.bookTitle.split('—')[0].trim()}</strong> · Ch.{c.chNum}: {c.title}
+                                  </span>
+                                </button>
+                                {docHref(c.offlineUrl, c.portalUrl) && (
+                                  <a
+                                    href={docHref(c.offlineUrl, c.portalUrl)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="source-chip-pdf"
+                                    title="Open split chapter PDF"
+                                  >
+                                    PDF
+                                  </a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Topper Value Additions (Rank 1-10) */}
+                      {(slot.topperValueAdditions || []).length > 0 && (
+                        <div className="slot-resource-block">
+                          <div className="slot-resource-heading">
+                            <Award size={14} color="#7c3aed" /> Rank 1–10 Topper Value Additions &amp; Pointers ({slot.topperValueAdditions.length})
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            {slot.topperValueAdditions.map((tv, tvi) => (
+                              <div key={tv.id || tvi} style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)', fontSize: 12.5 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                                  <span><strong style={{ color: '#6d28d9' }}>{tv.topper}</strong> · {tv.title}</span>
+                                  {docHref(tv.offlineUrl, tv.remoteUrl) && (
+                                    <a href={docHref(tv.offlineUrl, tv.remoteUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
+                                  )}
+                                </div>
+                                <div style={{ color: 'var(--ink-secondary)', lineHeight: 1.5 }}>{tv.pointer}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Attached Matching Assignments / PYQ PDFs / Tests */}
+                      {(matchingTests.length > 0 || (slot.vivekMcqSampleIds || []).length > 0) && (
+                        <div className="slot-resource-block">
+                          <div className="slot-resource-heading">
+                            <Target size={14} color="#d97706" /> Aligned Sarrthi Assignments, PYQ Sheets &amp; Tests
+                          </div>
+                          <div className="source-chip-grid">
+                            {matchingTests.map((t, ti) => (
+                              <div key={t.id || ti} className="source-chip source-chip-test">
+                                <button
+                                  type="button"
+                                  className="source-chip-main"
+                                  onClick={() => onInspectSource?.(t)}
+                                >
+                                  <Target size={13} color="#d97706" />
+                                  <span>{t.title}</span>
+                                </button>
+                                {docHref(t.offlineUrl, t.portalUrl) && (
+                                  <a
+                                    href={docHref(t.offlineUrl, t.portalUrl)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="source-chip-pdf"
+                                  >
+                                    PDF
+                                  </a>
+                                )}
+                              </div>
+                            ))}
+                            {(slot.vivekMcqSampleIds || []).length > 0 && (
+                              <button
+                                type="button"
+                                className="btn btn-sm"
+                                onClick={() => onJumpToPyq?.(slot.microTopicId)}
                               >
-                                PDF
-                              </a>
+                                Vivek Singh 450 Economy MCQs ({slot.vivekMcqSampleIds.length} aligned) →
+                              </button>
                             )}
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Attached Split Reference Book Chapters */}
-                  {refChapters.length > 0 && (
-                    <div className="slot-resource-block">
-                      <div className="slot-resource-heading">
-                        <BookOpen size={14} color="#059669" /> Aligned Split Reference Book Chapters &amp; Insights ({refChapters.length})
-                      </div>
-                      <div className="source-chip-grid">
-                        {refChapters.map((c) => (
-                          <div key={c.id} className="source-chip source-chip-ref">
-                            <button
-                              type="button"
-                              className="source-chip-main"
-                              onClick={() => onInspectSource?.(c)}
-                              title={c.coreSummary || c.title}
-                            >
-                              <Layers size={13} color="#059669" />
-                              <span>
-                                <strong>{c.bookTitle.split('—')[0].trim()}</strong> · Ch.{c.chNum}: {c.title}
-                              </span>
-                            </button>
-                            {docHref(c.offlineUrl, c.portalUrl) && (
-                              <a
-                                href={docHref(c.offlineUrl, c.portalUrl)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="source-chip-pdf"
-                                title="Open split chapter PDF"
-                              >
-                                PDF
-                              </a>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Topper Value Additions (Rank 1-10) */}
-                  {(slot.topperValueAdditions || []).length > 0 && (
-                    <div className="slot-resource-block">
-                      <div className="slot-resource-heading">
-                        <Award size={14} color="#7c3aed" /> Rank 1–10 Topper Value Additions &amp; Pointers ({slot.topperValueAdditions.length})
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        {slot.topperValueAdditions.map((tv, tvi) => (
-                          <div key={tv.id || tvi} style={{ padding: '8px 10px', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)', fontSize: 12.5 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                              <span><strong style={{ color: '#6d28d9' }}>{tv.topper}</strong> · {tv.title}</span>
-                              {docHref(tv.offlineUrl, tv.remoteUrl) && (
-                                <a href={docHref(tv.offlineUrl, tv.remoteUrl)} target="_blank" rel="noreferrer" className="source-chip-pdf">PDF</a>
-                              )}
-                            </div>
-                            <div style={{ color: 'var(--ink-secondary)', lineHeight: 1.5 }}>{tv.pointer}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Attached Matching Assignments / PYQ PDFs / Tests */}
-                  {(matchingTests.length > 0 || (slot.vivekMcqSampleIds || []).length > 0) && (
-                    <div className="slot-resource-block">
-                      <div className="slot-resource-heading">
-                        <Target size={14} color="#d97706" /> Aligned Sarrthi Assignments, PYQ Sheets &amp; Tests
-                      </div>
-                      <div className="source-chip-grid">
-                        {matchingTests.map((t, ti) => (
-                          <div key={t.id || ti} className="source-chip source-chip-test">
-                            <button
-                              type="button"
-                              className="source-chip-main"
-                              onClick={() => onInspectSource?.(t)}
-                            >
-                              <Target size={13} color="#d97706" />
-                              <span>{t.title}</span>
-                            </button>
-                            {docHref(t.offlineUrl, t.portalUrl) && (
-                              <a
-                                href={docHref(t.offlineUrl, t.portalUrl)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="source-chip-pdf"
-                              >
-                                PDF
-                              </a>
-                            )}
-                          </div>
-                        ))}
-                        {(slot.vivekMcqSampleIds || []).length > 0 && (
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            onClick={() => onJumpToPyq?.(slot.microTopicId)}
-                          >
-                            Vivek Singh 450 Economy MCQs ({slot.vivekMcqSampleIds.length} aligned) →
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                        </div>
+                      )}
+                    </CollapsibleSection>
                   )}
                 </div>
               );

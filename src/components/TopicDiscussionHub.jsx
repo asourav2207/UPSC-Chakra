@@ -12,6 +12,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { docHref } from '../utils/scheduler';
+import CollapsibleSection from './CollapsibleSection';
 
 export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onInspectSource }) {
   const [innerTab, setInnerTab] = useState('refbooks');
@@ -155,13 +156,15 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
             {(sarrthiResources.length > 0 || alignedLectures.length > 0) && (
               <div className="stack" style={{ marginBottom: 16 }}>
                 {sarrthiResources.length > 0 && (
-                  <div style={{ border: '1px solid var(--primary-border)', background: 'var(--bg)', borderRadius: 12, padding: '16px 18px' }}>
-                    <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 10, color: 'var(--primary)' }}>
-                      Downloaded &amp; Analyzed Sarrthi PDFs ({sarrthiResources.length} Notes / Handouts / Assignments / PYQs)
-                    </div>
+                  <CollapsibleSection
+                    defaultOpen={false}
+                    title={`Downloaded & Analyzed Sarrthi PDFs (${sarrthiResources.length} Notes / Handouts / Assignments / PYQs)`}
+                    badge="Sarrthi PDFs"
+                    icon={<FileText size={15} color="#4f46e5" />}
+                  >
                     <div className="stack" style={{ gap: 10 }}>
                       {sarrthiResources.map((sr) => (
-                        <div key={sr.id} className="resource-insight-row" style={{ background: 'var(--surface)' }}>
+                        <div key={sr.id} className="resource-insight-row" style={{ background: 'var(--bg)' }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div className="pill-row" style={{ marginBottom: 4 }}>
                               <span className="tag tag-primary">{sr.kind}</span>
@@ -188,14 +191,16 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </CollapsibleSection>
                 )}
 
                 {alignedLectures.length > 0 && (
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 12, padding: '16px 18px' }}>
-                    <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 10, color: 'var(--ink)' }}>
-                      Topic-Aligned Video Lectures + Attached Class Notes &amp; Tests ({alignedLectures.length})
-                    </div>
+                  <CollapsibleSection
+                    defaultOpen={false}
+                    title={`Topic-Aligned Video Lectures + Attached Class Notes & Tests (${alignedLectures.length})`}
+                    badge="Lectures"
+                    icon={<Video size={15} color="#059669" />}
+                  >
                     <div className="stack" style={{ gap: 10 }}>
                       {alignedLectures.map((lec, li) => (
                         <div key={li} style={{ padding: '12px 14px', background: 'var(--bg)', borderRadius: 10 }}>
@@ -229,7 +234,7 @@ export function TopicKnowledgePanels({ topic, referenceBooks, onDrillPyqs, onIns
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </CollapsibleSection>
                 )}
               </div>
             )}

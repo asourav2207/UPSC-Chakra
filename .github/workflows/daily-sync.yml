@@ -2,7 +2,7 @@ name: UPSC Chakra Daily Sync
 
 on:
   schedule:
-    - cron: '30 16 * * *' # 16:30 UTC = 10:00 PM IST daily
+    - cron: '30 4 * * *' # 04:30 UTC = 10:00 AM IST daily
   workflow_dispatch:
 
 permissions:

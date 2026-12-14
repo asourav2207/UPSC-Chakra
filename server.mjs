@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -16,6 +17,8 @@ import {
   verifyPassword,
   verifySessionToken,
 } from './netlify/functions/auth-crypto.mjs';
+import { collectLiveCurrentAffairs } from './netlify/functions/ca-shared.mjs';
+import { queryKrishnaIndex, tokenizeKrishnaTerms } from './netlify/functions/krishna-engine.mjs';
 
 const execFileAsync = promisify(execFile);
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +35,7 @@ const SARRTHI_JSON = path.join(DATA_DIR, 'sarrthi.json');
 const OFFLINE_INDEX_JSON = path.join(DATA_DIR, 'offline_library.json');
 const CA_JSON = path.join(DATA_DIR, 'current_affairs.json');
 const SYLLABUS_JSON = path.join(DATA_DIR, 'syllabus.json');
+const HOTSPOTS_JSON = path.join(DATA_DIR, 'pyq_hotspots.json');
 
 const KNOWN_BATCH_IDS = [
   '6a1b0b370e2e0f6c257c2507', // Batch 7
@@ -331,166 +335,16 @@ function decodeXmlText(raw = '') {
 }
 
 async function refreshCurrentAffairsLive() {
-  const feeds = [
-    ['The Hindu Editorial', 'Editorial', 'https://www.thehindu.com/opinion/editorial/feeder/default.rss'],
-    ['The Hindu National', 'National', 'https://www.thehindu.com/news/national/feeder/default.rss'],
-    ['The Hindu International', 'International', 'https://www.thehindu.com/news/international/feeder/default.rss'],
-    ['Indian Express Explained', 'Explained', 'https://indianexpress.com/section/explained/feed/'],
-    ['LiveMint Economy', 'Economy', 'https://www.livemint.com/rss/economy'],
-    ['InsightsIAS Daily CA', 'UPSC Magazine', 'https://www.insightsonindia.com/feed/'],
-  ];
-
   const syllabus = fs.existsSync(SYLLABUS_JSON)
     ? JSON.parse(fs.readFileSync(SYLLABUS_JSON, 'utf8'))
     : { microTopics: [] };
-  const microTopics = syllabus.microTopics || [];
-
-  const kwGroups = [
-    ['PRE-POL', ['constitution', 'parliament', 'supreme court', 'election', 'federal', 'bill', 'act', 'judicial', 'article', 'governor']],
-    ['GS2-IR', ['india-', 'summit', 'unsc', 'brics', 'g20', 'quad', 'asean', 'israel', 'china', 'usa', 'russia', 'imf', 'wto']],
-    ['PRE-ECO', ['rbi', 'inflation', 'gdp', 'fiscal', 'budget', 'gst', 'sebi', 'banking', 'rupee', 'export', 'tariff', 'pli', 'economy', 'trade']],
-    ['PRE-ENV', ['climate', 'cop', 'biodiversity', 'wildlife', 'wetland', 'ramsar', 'forest', 'emission', 'carbon', 'renewable', 'solar', 'glacier']],
-    ['PRE-ST', ['space', 'isro', 'quantum', 'artificial intelligence', 'semiconductor', 'biotech', 'satellite', 'missile', 'defence', 'cyber']],
-    ['PRE-HIS-01', ['harappa', 'heritage', 'unesco', 'inscription', 'temple', 'buddh', 'culture', 'museum', 'archaeolog']],
-    ['GS1-SOC', ['women', 'gender', 'caste', 'obc', 'reservation', 'tribal', 'population', 'census', 'urban']],
-  ];
-
-  const mapTopic = (text) => {
-    const low = text.toLowerCase();
-    let bestPrefix = 'PRE-POL';
-    let bestScore = 0;
-    for (const [pref, kws] of kwGroups) {
-      const sc = kws.reduce((s, kw) => s + (low.includes(kw) ? 1 : 0), 0);
-      if (sc > bestScore) {
-        bestScore = sc;
-        bestPrefix = pref;
-      }
-    }
-    return microTopics.find((m) => m.id.startsWith(bestPrefix)) || microTopics[0] || {
-      id: 'PRE-POL-01',
-      paper: 'Prelims GS',
-      subject: 'Indian Polity',
-      title: 'Constitutional & Statutory Developments',
-      subPoints: ['Polity & Governance'],
-      bookChapters: ['Laxmikanth Reference'],
-    };
-  };
-
-  const items = [];
-  const seen = new Set();
-
-  for (const [src, cat, url] of feeds) {
-    try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!res.ok) continue;
-      const xml = await res.text();
-      const blocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-      for (const blk of blocks.slice(0, 14)) {
-        const title = decodeXmlText((blk.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]);
-        const desc = decodeXmlText((blk.match(/<description>([\s\S]*?)<\/description>/i) || [])[1]);
-        const link = decodeXmlText((blk.match(/<link>([\s\S]*?)<\/link>/i) || [])[1]);
-        const pubDate = decodeXmlText((blk.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1]).slice(0, 22);
-        if (!title || seen.has(title.toLowerCase())) continue;
-        seen.add(title.toLowerCase());
-        const mt = mapTopic(`${title} ${desc}`);
-        const idx = items.length + 1;
-        const sents = desc.split(/(?<=[.!?])\s+/).filter((s) => s.length > 20);
-        items.push({
-          id: `ca-live-${idx}`,
-          source: src,
-          category: cat,
-          title,
-          summary: desc.slice(0, 420) || `Policy & current affairs update via ${src}.`,
-          url: link,
-          pubDate,
-          paper: mt.paper,
-          subject: mt.subject,
-          microTopicId: mt.id,
-          microTopicTitle: mt.title,
-          mcq: {
-            mcqId: `CA-MCQ-${idx}`,
-            stem: `With reference to "${title}" (reported by ${src}), consider the following statements:`,
-            statements: [
-              `1. ${(sents[0] || `${title} carries direct statutory or policy relevance under ${mt.subject}.`).slice(0, 170)}`,
-              `2. ${(sents[1] || `Core issues intersect directly with "${(mt.subPoints || [])[0] || mt.title}".`).slice(0, 170)}`,
-              `3. Both static syllabus foundations and current institutional implementation govern exam-relevant outcomes in ${mt.paper}.`,
-            ],
-            questionPrompt: 'Which of the statements given above is/are most aligned with the report context?',
-            options: [
-              { key: 'a', label: 'A', text: '1 only' },
-              { key: 'b', label: 'B', text: '1 and 2 only' },
-              { key: 'c', label: 'C', text: '2 and 3 only' },
-              { key: 'd', label: 'D', text: '1, 2 and 3' },
-            ],
-            recommendedOption: 'd',
-            explanation: `Mapped to ${mt.paper} · ${mt.title}. Pair with ${(mt.bookChapters || mt.primarySources || ['Standard Text'])[0]}.`,
-          },
-        });
-      }
-    } catch {
-      // Skip failing individual feed
-    }
-  }
-
-  // PIB English HTML releases
-  try {
-    const pibRes = await fetch('https://pib.gov.in/allRel.aspx?reg=3&lang=1', {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-    });
-    if (pibRes.ok) {
-      const html = await pibRes.text();
-      const aRe = /<a[^>]+href=["']([^"']*PressRelease[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
-      let m;
-      while ((m = aRe.exec(html)) && items.length < 115) {
-        const href = m[1];
-        const title = decodeXmlText(m[2]);
-        if (title.length < 22 || seen.has(title.toLowerCase())) continue;
-        seen.add(title.toLowerCase());
-        const mt = mapTopic(title);
-        const idx = items.length + 1;
-        items.push({
-          id: `ca-pib-${idx}`,
-          source: 'PIB Govt of India (English)',
-          category: 'PIB Release',
-          title,
-          summary: `Official Government of India Press Information Bureau release mapped to ${mt.subject}.`,
-          url: href.startsWith('http') ? href : `https://pib.gov.in/${href.replace(/^\//, '')}`,
-          pubDate: 'Live PIB',
-          paper: mt.paper,
-          subject: mt.subject,
-          microTopicId: mt.id,
-          microTopicTitle: mt.title,
-          mcq: {
-            mcqId: `CA-MCQ-${idx}`,
-            stem: `With reference to the PIB Release "${title}", consider the following statements:`,
-            statements: [
-              `1. The release highlights an official Union Government / Ministry policy initiative under ${mt.subject}.`,
-              `2. Its institutional execution directly links with "${(mt.subPoints || [])[0] || mt.title}".`,
-              `3. Aspirants should cross-link official PIB data with static Constitutional/statutory frameworks for ${mt.paper}.`,
-            ],
-            questionPrompt: 'Which of the statements given above is/are correct?',
-            options: [
-              { key: 'a', label: 'A', text: '1 only' },
-              { key: 'b', label: 'B', text: '1 and 2 only' },
-              { key: 'c', label: 'C', text: '2 and 3 only' },
-              { key: 'd', label: 'D', text: '1, 2 and 3' },
-            ],
-            recommendedOption: 'd',
-            explanation: `Mapped to ${mt.paper} · ${mt.title}.`,
-          },
-        });
-      }
-    }
-  } catch {
-    // Ignore transient PIB timeout
-  }
-
-  const out = {
-    generatedAt: new Date().toISOString(),
-    sourcesCount: feeds.length + 1,
-    totalItems: items.length,
-    items,
-  };
+  const hotspots = fs.existsSync(HOTSPOTS_JSON)
+    ? JSON.parse(fs.readFileSync(HOTSPOTS_JSON, 'utf8'))
+    : [];
+  const existing = fs.existsSync(CA_JSON)
+    ? JSON.parse(fs.readFileSync(CA_JSON, 'utf8'))
+    : { magazines: [] };
+  const out = await collectLiveCurrentAffairs({ syllabus, hotspots, existing });
   fs.writeFileSync(CA_JSON, JSON.stringify(out, null, 2), 'utf8');
   return out;
 }
@@ -741,31 +595,80 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/krishna' && req.method === 'POST') {
     const body = await readJsonBody(req).catch(() => ({}));
     const rawPrompt = String(body.prompt || '').trim();
-    const terms = rawPrompt
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, ' ')
-      .split(/\s+/)
-      .filter((w) => w.length >= 3 && !['the', 'and', 'for', 'with', 'from', 'what', 'show', 'open', 'tell', 'about', 'find'].includes(w))
-      .slice(0, 6);
+    const terms = tokenizeKrishnaTerms(rawPrompt);
     if (!terms.length) {
-      return sendJson(res, 200, { ok: true, skills: ['SQLite Knowledge DB'], answer: '' });
+      return sendJson(res, 200, {
+        ok: true,
+        skills: ['SQLite FTS5 Knowledge DB'],
+        answer: 'Please enter a specific UPSC concept, Constitutional Article, book chapter, or historical term.',
+        hits: [],
+        sources: [],
+      });
     }
-    const whereClause = terms.map((t) => `LOWER(full_text) LIKE ${sqlEsc('%' + t + '%')}`).join(' OR ');
-    const refHits = await sqliteQueryJson(
-      `SELECT id, book_title, ch_num, title, SUBSTR(full_text, 1, 500) AS snippet FROM reference_chapters WHERE ${whereClause} LIMIT 3`
+
+    // Load compressed BM25 index (cached in memory) + cross-check with SQLite FTS5
+    if (!globalThis.__krishnaIndexCache) {
+      const idxGz = path.join(DATA_DIR, 'krishna_index.json.gz');
+      if (fs.existsSync(idxGz)) {
+        try {
+          globalThis.__krishnaIndexCache = JSON.parse(zlib.gunzipSync(fs.readFileSync(idxGz)).toString('utf8'));
+        } catch {}
+      }
+    }
+
+    if (globalThis.__krishnaIndexCache?.docs?.length) {
+      const { hits } = queryKrishnaIndex(rawPrompt, globalThis.__krishnaIndexCache, { limit: 4, minConfidence: 52 });
+      const ftsQuery = terms.map((t) => `"${t}"`).join(' AND ');
+      const ftsCount = await sqliteQueryJson(
+        `SELECT COUNT(*) AS cnt FROM knowledge_fts WHERE knowledge_fts MATCH ${sqlEsc(ftsQuery)};`
+      ).catch(() => [{ cnt: 0 }]);
+
+      if (!hits.length) {
+        return sendJson(res, 200, {
+          ok: true,
+          skills: ['SQLite FTS5 + BM25 Confidence Gate'],
+          answer: `No exact high-confidence (≥52%) match found across ${globalThis.__krishnaIndexCache.totalDocs} tracked sources for **"${rawPrompt}"**.`,
+          hits: [],
+          sources: [],
+        });
+      }
+
+      const bullets = hits.map(
+        (h) => `• **${h.title}** *(${h.confidence}% Match · ${h.kind})*\n  ${h.answerText}`
+      );
+      return sendJson(res, 200, {
+        ok: true,
+        skills: [
+          `SQLite FTS5 (${ftsCount[0]?.cnt || hits.length} exact AND hits)`,
+          'BM25 Confidence Gate (≥52%)',
+        ],
+        answer: `**To-the-Point Verified Answer (${hits.length} exact tracked ${hits.length === 1 ? 'source' : 'sources'}):**\n\n${bullets.join('\n\n')}`,
+        hits,
+        sources: hits.map((h) => ({
+          id: h.id,
+          title: h.title,
+          kind: h.kind,
+          confidence: h.confidence,
+          offlineUrl: h.offlineUrl,
+          portalUrl: h.portalUrl,
+          answerText: h.answerText,
+        })),
+      });
+    }
+
+    // Fallback directly to SQLite FTS5 if compressed bundle not yet generated
+    const ftsExpr = terms.map((t) => `"${t}"`).join(' AND ');
+    const ftsHits = await sqliteQueryJson(
+      `SELECT doc_id AS id, kind, title, subtitle, SUBSTR(body, 1, 360) AS answerText, offline_url AS offlineUrl, portal_url AS portalUrl FROM knowledge_fts WHERE knowledge_fts MATCH ${sqlEsc(ftsExpr)} ORDER BY bm25(knowledge_fts) LIMIT 4;`
     ).catch(() => []);
-    const sarWhere = terms.map((t) => `LOWER(insights_json) LIKE ${sqlEsc('%' + t + '%')}`).join(' OR ');
-    const sarHits = await sqliteQueryJson(
-      `SELECT id, subject, title, SUBSTR(insights_json, 1, 450) AS ins FROM sarrthi_resources WHERE ${sarWhere} LIMIT 2`
-    ).catch(() => []);
-    const lines = [
-      ...refHits.map((r) => `• **${r.book_title} · Ch.${r.ch_num}: ${r.title}** — ${String(r.snippet || '').replace(/\s+/g, ' ').slice(0, 240)}...`),
-      ...sarHits.map((s) => `• **Sarrthi (${s.subject}): ${s.title}**`),
-    ];
     return sendJson(res, 200, {
       ok: true,
-      skills: ['SQLite Full-Text DB (541 Refs + 474 Sarrthi)', 'Topic & Mains Tutor'],
-      answer: lines.length ? `**SQLite Knowledge Base Hits:**\n${lines.join('\n')}` : '',
+      skills: ['SQLite FTS5 Exact AND Match'],
+      answer: ftsHits.length
+        ? ftsHits.map((h) => `• **${h.title}** *(${h.kind})*\n  ${h.answerText}`).join('\n\n')
+        : `No exact match found for **"${rawPrompt}"**.`,
+      hits: ftsHits,
+      sources: ftsHits,
     });
   }
 
@@ -908,6 +811,21 @@ const server = http.createServer(async (req, res) => {
         uRows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(userId)} LIMIT 1`);
       }
       const token = signSessionToken({ sub: uRows[0].id, method: 'sarrthi' }, 30);
+      return sendJsonWithCookie(res, 200, { ok: true, authenticated: true, token, user: publicAuthUser(uRows[0]) }, `chakra_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+    }
+    if (action === 'guest') {
+      const cleanName = String(body.name || body.aspirantName || '').trim().slice(0, 48);
+      if (cleanName.length < 2) return sendJson(res, 400, { ok: false, error: 'Please enter your name (at least 2 characters).' });
+      const now = new Date().toISOString();
+      const userId = `usr_guest_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
+      const profile = sanitizeUserProfile({ ...(body.profile || {}), aspirantName: cleanName }, cleanName);
+      const idx = blindIndex(`guest:${userId}`);
+      await authExec(`INSERT INTO auth_users (id, primary_method, identifier_hmac, email_enc, mobile_enc, sarrthi_id_enc, password_hash, display_name, profile_json, created_at, last_login_at) VALUES (${[
+        sqlEsc(userId), sqlEsc('guest'), sqlEsc(idx), sqlEsc(''), sqlEsc(''), sqlEsc(''), sqlEsc(''),
+        sqlEsc(cleanName), sqlEsc(JSON.stringify(profile)), sqlEsc(now), sqlEsc(now)
+      ].join(',')});`);
+      const uRows = await authQueryJson(`SELECT * FROM auth_users WHERE id = ${sqlEsc(userId)} LIMIT 1`);
+      const token = signSessionToken({ sub: userId, method: 'guest' }, 30);
       return sendJsonWithCookie(res, 200, { ok: true, authenticated: true, token, user: publicAuthUser(uRows[0]) }, `chakra_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
     }
     if (action === 'profile') {
@@ -1061,13 +979,13 @@ let _lastAutoSyncDateIST = '';
 setInterval(async () => {
   const istNow = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
   const istDate = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-  if (istNow === '22:00' && _lastAutoSyncDateIST !== istDate) {
+  if (istNow === '10:00' && _lastAutoSyncDateIST !== istDate) {
     _lastAutoSyncDateIST = istDate;
-    console.log(`[10 PM IST Scheduler] Running automated daily sync for ${istDate}...`);
-    await syncIndianExpressDigitalPlus({}).catch(() => {});
+    console.log(`[10 AM IST Scheduler] Running automated daily sync for ${istDate}...`);
+    await Promise.allSettled([refreshCurrentAffairsLive(), syncIndianExpressDigitalPlus({})]);
   }
 }, 45000);
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`UPSC Chakra running at http://localhost:${PORT} (Auto-sync scheduled daily at 22:00 IST)`);
+  console.log(`UPSC Chakra running at http://localhost:${PORT} (Auto-sync scheduled daily at 10:00 AM IST)`);
 });

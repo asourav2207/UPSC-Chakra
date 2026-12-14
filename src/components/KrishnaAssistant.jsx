@@ -193,7 +193,7 @@ export default function KrishnaAssistant({
               {Array.isArray(m.sources) && m.sources.length > 0 && (
                 <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px dashed var(--border)' }}>
                   <div className="small" style={{ fontWeight: 700, marginBottom: 6, color: 'var(--ink)' }}>
-                    Connected DB Insights &amp; Cloud PDFs ({m.sources.length})
+                    Verified Exact-Match Sources ({m.sources.length})
                   </div>
                   <div className="source-chip-grid">
                     {m.sources.map((src, si) => {
@@ -211,6 +211,11 @@ export default function KrishnaAssistant({
                               <FileText size={12} color="#4f46e5" />
                             )}
                             <span>{src.title}</span>
+                            {src.confidence ? (
+                              <span className="tag tag-emerald" style={{ fontSize: 10, padding: '1px 5px', marginLeft: 4 }}>
+                                {src.confidence}%
+                              </span>
+                            ) : null}
                           </button>
                           {href && (
                             <a href={href} target="_blank" rel="noreferrer" className="source-chip-pdf" title="Open in Cloud / Vault">

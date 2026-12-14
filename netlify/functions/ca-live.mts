@@ -5,7 +5,7 @@ export default async () => {
   try {
     const store = getDbStore();
     const cached = await store.get('ca_latest', { type: 'json', consistency: 'strong' }).catch(() => null);
-    if (cached?.items?.length) {
+    if (cached?.items?.length && cached?.newspaperDigest?.analyzedArticles?.length) {
       return Response.json(cached);
     }
   } catch {

@@ -136,8 +136,26 @@ for (const m of ca.magazines || []) {
 fs.writeFileSync(path.join(ROOT, 'src/data/current_affairs.json'), JSON.stringify(ca, null, 2));
 console.log(`Bound current_affairs.json IE Digital+ magazines: ${caBound}/${(ca.magazines || []).length}`);
 
-// 4. Update src/data/offline_library.json
+// 4. Update src/data/offline_library.json (+ newly fetched subject-wise topper PDFs)
 const ol = readJson(path.join(ROOT, 'src/data/offline_library.json'));
+const bulkToppersList = fs.existsSync('/tmp/bulk_topper_downloads.json')
+  ? readJson('/tmp/bulk_topper_downloads.json')
+  : [];
+const existingUrls = new Set((ol.items || []).map((x) => x.url));
+for (const bt of bulkToppersList) {
+  if (!bt.offlineUrl || existingUrls.has(bt.offlineUrl)) continue;
+  existingUrls.add(bt.offlineUrl);
+  ol.items.push({
+    category: 'toppers',
+    filename: bt.filename,
+    title: bt.title,
+    paper: bt.paper,
+    subject: bt.subject,
+    sizeMB: bt.sizeMB || 0,
+    url: bt.offlineUrl,
+    remoteUrl: findDriveEntry(bt.offlineUrl)?.remoteUrl || bt.sourceDriveUrl || '',
+  });
+}
 let olBound = 0;
 for (const it of ol.items || []) {
   const entry = findDriveEntry(it.url);
@@ -146,6 +164,7 @@ for (const it of ol.items || []) {
     olBound++;
   }
 }
+ol.totalFiles = ol.items.length;
 // Also attach topper downloaded manifest remoteUrl entries if missing
 const downloadedTopperManifest = fs.existsSync('/tmp/downloaded_topper_manifest.json')
   ? readJson('/tmp/downloaded_topper_manifest.json')
@@ -160,6 +179,88 @@ for (const dtm of downloadedTopperManifest) {
 ol.cloudDriveFolderUrl = 'https://drive.google.com/drive/folders/1QaGfaqcACO7Q8Ewjq_hwkSA0NxHHiqJE';
 fs.writeFileSync(path.join(ROOT, 'src/data/offline_library.json'), JSON.stringify(ol, null, 2));
 console.log(`Bound offline_library.json items with remoteUrl: ${olBound}/${ol.items.length}`);
+
+// 4b. Bind any local-only sarrthi.json classNotes + roadmap.json slots to Google Drive URLs
+const sarrthiPath = path.join(ROOT, 'src/data/sarrthi.json');
+const sarrthiJson = readJson(sarrthiPath);
+let sarBound = 0;
+for (const it of sarrthiJson.items || []) {
+  for (const cn of it.classNotes || []) {
+    const entry = findDriveEntry(cn.offlineUrl);
+    if (entry?.remoteUrl && !/static\.pw\.live.*\.pdf/i.test(cn.portalUrl || '')) {
+      cn.remoteUrl = entry.remoteUrl;
+      cn.portalUrl = entry.remoteUrl;
+      sarBound++;
+    }
+  }
+}
+if (sarBound > 0) {
+  fs.writeFileSync(sarrthiPath, JSON.stringify(sarrthiJson, null, 2));
+}
+console.log(`Bound non-CDN sarrthi classNotes with Drive remoteUrl: ${sarBound}`);
+
+// 4c. Enrich src/data/toppers.json with subjectWiseDownloads catalog
+const toppersPath = path.join(ROOT, 'src/data/toppers.json');
+const toppersJson = readJson(toppersPath);
+const rankDir = path.join(ROOT, 'offline-library', 'toppers', 'rank-1-10-notes');
+const rankEntries = fs.existsSync(rankDir)
+  ? fs.readdirSync(rankDir).filter((f) => f.endsWith('.pdf')).map((f, idx) => {
+      const offUrl = `/offline-library/toppers/rank-1-10-notes/${f}`;
+      const drv = findDriveEntry(offUrl);
+      const nice = f.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      let subject = 'General Studies (GS 1-4)';
+      let paper = 'GS Mains';
+      if (/polity|governance/i.test(f)) { subject = 'Polity, Governance & IR (GS 2)'; paper = 'GS 2'; }
+      else if (/economy|infrastructure|industry|employment/i.test(f)) { subject = 'Economy & GS 3'; paper = 'GS 3'; }
+      else if (/geography/i.test(f)) { subject = 'Geography (GS 1)'; paper = 'GS 1'; }
+      else if (/environment/i.test(f)) { subject = 'Environment (GS 3)'; paper = 'GS 3'; }
+      else if (/ethics/i.test(f)) { subject = 'Ethics & Case Studies (GS 4)'; paper = 'GS 4'; }
+      else if (/essay/i.test(f)) { subject = 'Essay'; paper = 'Essay'; }
+      else if (/architecture/i.test(f)) { subject = 'History & Art Culture (GS 1)'; paper = 'GS 1'; }
+      else if (/innovation/i.test(f)) { subject = 'Science & Tech (GS 3)'; paper = 'GS 3'; }
+      return {
+        id: `RANK1-10-${idx + 1}`,
+        title: nice,
+        topper: nice.split(' ').slice(0, 2).join(' '),
+        rank: 'Rank 1–10',
+        year: 2024,
+        subject,
+        paper,
+        kind: /copy/i.test(f) ? 'Evaluated Answer Copy' : 'Topper Subject Notes',
+        offlineUrl: offUrl,
+        remoteUrl: drv?.remoteUrl || '',
+        sizeMB: Number((fs.statSync(path.join(rankDir, f)).size / 1048576).toFixed(2)),
+        pages: 0,
+        excerpt: `Rank 1–10 curated topper booklet (${nice}) synced to UPSC Chakra Cloud Drive.`,
+      };
+    })
+  : [];
+
+const combinedTopperVault = [
+  ...bulkToppersList.map((bt, idx) => {
+    const drv = findDriveEntry(bt.offlineUrl);
+    return {
+      id: `SW-TOP-${idx + 1}`,
+      title: bt.title,
+      topper: bt.topper,
+      rank: bt.rank,
+      year: bt.year,
+      subject: bt.subject,
+      paper: bt.paper,
+      kind: bt.kind,
+      offlineUrl: bt.offlineUrl,
+      remoteUrl: drv?.remoteUrl || bt.sourceDriveUrl || '',
+      sizeMB: bt.sizeMB || 0,
+      pages: bt.pages || 0,
+      excerpt: bt.excerpt || '',
+    };
+  }),
+  ...rankEntries,
+];
+
+toppersJson.subjectWiseDownloads = combinedTopperVault;
+fs.writeFileSync(toppersPath, JSON.stringify(toppersJson, null, 2));
+console.log(`Updated toppers.json subjectWiseDownloads catalog: ${combinedTopperVault.length} booklets.`);
 
 // 5. Register Drive URLs in SQLite offline_artifacts & sync_logs
 const sql = ['BEGIN TRANSACTION;'];

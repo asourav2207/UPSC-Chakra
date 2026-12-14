@@ -26,6 +26,7 @@ import {
   TrendingUp,
   Layers,
 } from 'lucide-react';
+import CollapsibleSection from './CollapsibleSection';
 import {
   todayIST,
   shiftDate,
@@ -310,7 +311,7 @@ export default function StudyDesk({
                 {getISTGreeting()}, {hc.aspirantName} · {hc.optionalSubject} · {streakDays}d Streak
               </span>
               <span className="hero-chip-btn" style={{ cursor: 'default', borderColor: 'rgba(52,211,153,0.45)', color: '#a7f3d0' }}>
-                <Clock size={11} /> Auto-Sync: Daily 10 PM IST
+                <Clock size={11} /> Auto-Sync: Daily 10 AM IST
               </span>
               <button
                 type="button"
@@ -720,94 +721,105 @@ export default function StudyDesk({
               ))}
             </div>
 
-            {/* Aligned Study Bundles inside Centered Card */}
-            <div className="grid-2" style={{ gap: 16, marginTop: 18 }}>
-              {dayNotes.length > 0 && (
-                <div className="spotlight-bundle-box">
-                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Layers size={14} color="#4f46e5" /> Attached Class Notes, Handouts &amp; Annotations ({dayNotes.length})
-                  </div>
-                  <div className="pill-row">
-                    {dayNotes.slice(0, 6).map((n, ni) => (
-                      <button
-                        key={n.id || ni}
-                        type="button"
-                        className="tag tag-primary"
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => (onInspectSource ? onInspectSource(n) : window.open(docHref(n.offlineUrl, n.portalUrl), '_blank'))}
-                      >
-                        {n.title}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+            {/* Aligned Study Bundles inside Centered Card (Collapsed by default) */}
+            {(dayNotes.length > 0 || dayRefs.length > 0 || dayTests.length > 0 || dayToppers.length > 0) && (
+              <div style={{ marginTop: 16 }}>
+                <CollapsibleSection
+                  defaultOpen={false}
+                  title={`View Attached Notes, Reference Chapters, Tests & Topper Pointers (${dayNotes.length + dayRefs.length + dayTests.length + dayToppers.length} items)`}
+                  badge="Day Bundle"
+                  bodyStyle={{ marginTop: 12, paddingTop: 12 }}
+                >
+                  <div className="grid-2" style={{ gap: 16 }}>
+                    {dayNotes.length > 0 && (
+                      <div className="spotlight-bundle-box">
+                        <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <Layers size={14} color="#4f46e5" /> Attached Class Notes, Handouts &amp; Annotations ({dayNotes.length})
+                        </div>
+                        <div className="pill-row">
+                          {dayNotes.slice(0, 6).map((n, ni) => (
+                            <button
+                              key={n.id || ni}
+                              type="button"
+                              className="tag tag-primary"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => (onInspectSource ? onInspectSource(n) : window.open(docHref(n.offlineUrl, n.portalUrl), '_blank'))}
+                            >
+                              {n.title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-              {dayRefs.length > 0 && (
-                <div className="spotlight-bundle-box">
-                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <BookOpen size={14} color="#059669" /> Aligned Split Reference Book Chapters ({dayRefs.length})
-                  </div>
-                  <div className="pill-row">
-                    {dayRefs.slice(0, 6).map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        className="tag tag-emerald"
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => (onInspectSource ? onInspectSource(c) : window.open(docHref(c.offlineUrl, c.portalUrl), '_blank'))}
-                      >
-                        {c.bookTitle.split('—')[0].trim()} · Ch.{c.chNum}: {c.title}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+                    {dayRefs.length > 0 && (
+                      <div className="spotlight-bundle-box">
+                        <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <BookOpen size={14} color="#059669" /> Aligned Split Reference Book Chapters ({dayRefs.length})
+                        </div>
+                        <div className="pill-row">
+                          {dayRefs.slice(0, 6).map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              className="tag tag-emerald"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => (onInspectSource ? onInspectSource(c) : window.open(docHref(c.offlineUrl, c.portalUrl), '_blank'))}
+                            >
+                              {c.bookTitle.split('—')[0].trim()} · Ch.{c.chNum}: {c.title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-              {dayTests.length > 0 && (
-                <div className="spotlight-bundle-box">
-                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Target size={14} color="#d97706" /> Matched Assignments &amp; PYQ Sheets ({dayTests.length})
-                  </div>
-                  <div className="pill-row">
-                    {dayTests.slice(0, 5).map((t, ti) => (
-                      <button
-                        key={t.id || ti}
-                        type="button"
-                        className="tag tag-amber"
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => (onInspectSource ? onInspectSource(t) : window.open(docHref(t.offlineUrl, t.portalUrl), '_blank'))}
-                      >
-                        {t.title}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+                    {dayTests.length > 0 && (
+                      <div className="spotlight-bundle-box">
+                        <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <Target size={14} color="#d97706" /> Matched Assignments &amp; PYQ Sheets ({dayTests.length})
+                        </div>
+                        <div className="pill-row">
+                          {dayTests.slice(0, 5).map((t, ti) => (
+                            <button
+                              key={t.id || ti}
+                              type="button"
+                              className="tag tag-amber"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => (onInspectSource ? onInspectSource(t) : window.open(docHref(t.offlineUrl, t.portalUrl), '_blank'))}
+                            >
+                              {t.title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
-              {dayToppers.length > 0 && (
-                <div className="spotlight-bundle-box">
-                  <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Award size={14} color="#7c3aed" /> Rank 1–10 Topper Value Additions ({dayToppers.length})
+                    {dayToppers.length > 0 && (
+                      <div className="spotlight-bundle-box">
+                        <div className="small" style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <Award size={14} color="#7c3aed" /> Rank 1–10 Topper Value Additions ({dayToppers.length})
+                        </div>
+                        <div className="pill-row">
+                          {dayToppers.slice(0, 4).map((tv, tvi) => (
+                            <a
+                              key={tv.id || tvi}
+                              href={docHref(tv.offlineUrl, tv.remoteUrl) || '#'}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="tag"
+                              style={{ textDecoration: 'none', borderColor: '#c4b5fd', color: '#5b21b6' }}
+                              title={tv.pointer}
+                            >
+                              {tv.topper} · {tv.title}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="pill-row">
-                    {dayToppers.slice(0, 4).map((tv, tvi) => (
-                      <a
-                        key={tv.id || tvi}
-                        href={docHref(tv.offlineUrl, tv.remoteUrl) || '#'}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="tag"
-                        style={{ textDecoration: 'none', borderColor: '#c4b5fd', color: '#5b21b6' }}
-                        title={tv.pointer}
-                      >
-                        {tv.topper} · {tv.title}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+                </CollapsibleSection>
+              </div>
+            )}
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 18 }}>
               <button className="btn btn-primary btn-sm" onClick={() => onNavigate('Roadmap')}>
@@ -885,13 +897,17 @@ export default function StudyDesk({
           )}
 
           {vis.cloudLibrary !== false && (
-            <section className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
-              <div className="card-header" style={{ marginBottom: 4 }}>
-                <h3 className="card-title"><Cloud size={17} color="#059669" /> Cloud Standard Books &amp; Topper Vault</h3>
+            <CollapsibleSection
+              defaultOpen={false}
+              title={`Cloud Standard Books & Topper Vault (${featuredBookItems.length} Books · 541 Chapters)`}
+              badge="Google Drive Linked"
+              icon={<Cloud size={17} color="#059669" />}
+              actions={
                 <button type="button" className="btn btn-sm" onClick={() => onNavigate('Sync')}>
                   All 541 Chapters &rarr;
                 </button>
-              </div>
+              }
+            >
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 8 }}>
                 {featuredBookItems.map((fb) => {
                   const href = docHref(fb.offlineUrl, fb.cloudUrl);
@@ -918,7 +934,7 @@ export default function StudyDesk({
                   );
                 })}
               </div>
-            </section>
+            </CollapsibleSection>
           )}
         </div>
       )}
@@ -1067,17 +1083,19 @@ export default function StudyDesk({
           )}
 
           {vis.guardrails !== false && (
-            <section className="card">
-              <div className="card-header">
-                <h3 className="card-title"><Award size={16} color="#059669" /> Topper Daily Guardrails</h3>
-              </div>
+            <CollapsibleSection
+              defaultOpen={false}
+              title="Topper Daily Guardrails & Execution Rules"
+              badge="Strategy Rules"
+              icon={<Award size={16} color="#059669" />}
+            >
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ink-secondary)', display: 'grid', gap: 8 }}>
                 <li><strong>Strict 2-Module Cap:</strong> Never run &gt;2 parallel subjects at once—depth beats scattered multitasking.</li>
-                <li><strong>10 PM IST Nightly Refresh:</strong> Live Current Affairs, Indian Express Digital+ &amp; RSS MCQs refresh automatically every night at 22:00 IST.</li>
+                <li><strong>10 AM IST Morning Refresh:</strong> Live Daily Newspaper (Indian Express), PIB/Budget updates &amp; RSS MCQs refresh automatically every morning at 10:00 AM IST.</li>
                 <li><strong>Sunday Loop:</strong> Reserve Sundays for revising Mon–Sat static notes &amp; Revisit Queue mistakes.</li>
                 <li><strong>PYQ &amp; CSAT Anchor:</strong> Solve 5 linked Prelims / 1 Mains PYQ after every lecture, plus 15 mins alternate-day CSAT.</li>
               </ul>
-            </section>
+            </CollapsibleSection>
           )}
         </div>
       </div>

@@ -420,7 +420,40 @@ export default async (req: Request) => {
     );
   }
 
-  // 10. UPDATE USER PERSONALIZATION PROFILE
+  // 10. INSTANT SKIP-LOGIN (NAME ONLY PERSONALIZATION)
+  if (action === 'guest') {
+    const cleanName = String(body.name || body.aspirantName || '').trim().slice(0, 48);
+    if (cleanName.length < 2) {
+      return Response.json({ ok: false, error: 'Please enter your name (at least 2 characters) to personalize your workspace.' }, { status: 400 });
+    }
+    const now = new Date().toISOString();
+    const userId = `usr_guest_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
+    const profile = sanitizeProfile({ ...(body.profile || {}), aspirantName: cleanName }, cleanName);
+    const idx = blindIndex(`guest:${userId}`);
+    const userRec = {
+      id: userId,
+      primary_method: 'guest',
+      identifier_hmac: idx,
+      email_enc: '',
+      mobile_enc: '',
+      sarrthi_id_enc: '',
+      password_hash: '',
+      display_name: cleanName,
+      profile,
+      failed_attempts: 0,
+      locked_until: null,
+      created_at: now,
+      last_login_at: now,
+    };
+    await store.setJSON(`user:${userId}`, userRec);
+    const token = signSessionToken({ sub: userId, method: 'guest' }, 30);
+    return Response.json(
+      { ok: true, authenticated: true, token, user: publicUserView(userRec) },
+      { headers: { 'Set-Cookie': sessionCookie(token, true) } }
+    );
+  }
+
+  // 11. UPDATE USER PERSONALIZATION PROFILE
   if (action === 'profile') {
     const token = extractBearerOrCookieToken(req);
     const claims = verifySessionToken(token);

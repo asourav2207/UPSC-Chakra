@@ -41,6 +41,7 @@ export default function AuthScreen({ onAuthenticated }) {
   const [otpCode, setOtpCode] = useState('');
   const [devOtpHint, setDevOtpHint] = useState('');
   const [resetNewPwd, setResetNewPwd] = useState('');
+  const [skipName, setSkipName] = useState('');
 
   // Personalization onboarding
   const [aspirantName, setAspirantName] = useState('');
@@ -88,6 +89,20 @@ export default function AuthScreen({ onAuthenticated }) {
       localStorage.setItem('upsc.chakra.auth_token', res.token);
     }
     onAuthenticated(res.user, res.token);
+  }
+
+  async function handleSkipLogin(e) {
+    e.preventDefault();
+    const clean = skipName.trim();
+    if (clean.length < 2) {
+      setError('Enter at least 2 characters of your name to skip login and personalize.');
+      return;
+    }
+    const res = await postAuth('guest', {
+      name: clean,
+      profile: { ...profilePayload, aspirantName: clean },
+    });
+    if (res?.authenticated) finishAuth(res);
   }
 
   async function handleEmailSubmit(e) {
@@ -190,8 +205,7 @@ export default function AuthScreen({ onAuthenticated }) {
               “योगः कर्मसु कौशलम्।” — Bhagavad Gita 2.50
             </div>
             <div style={{ fontSize: 12.5, color: '#e0e7ff', lineHeight: 1.55 }}>
-              Excellence in action comes from calm daily consistency — automated 10:00 PM IST current
-              affairs refresh, isolated progress vault, and zero-clutter execution.
+              Excellence in action comes from calm daily consistency — automated 10:00 AM IST newspaper, PIB &amp; current affairs refresh, isolated progress vault, and zero-clutter execution.
             </div>
           </div>
 
@@ -208,8 +222,8 @@ export default function AuthScreen({ onAuthenticated }) {
             </div>
             <div className="auth-stat-box">
               <Clock size={17} color="#93c5fd" />
-              <strong>10 PM IST Sync</strong>
-              <span>Daily CA, PIB &amp; IE Digital+</span>
+              <strong>10 AM IST Sync</strong>
+              <span>Daily IE, PIB &amp; Budget</span>
             </div>
             <div className="auth-stat-box">
               <ShieldCheck size={17} color="#c4b5fd" />
@@ -223,6 +237,32 @@ export default function AuthScreen({ onAuthenticated }) {
       {/* Right: Designer Multi-Method Login & Personalization Panel */}
       <div className="auth-form-pane">
         <div className="auth-card">
+          {/* Top Skip Login — Name-Only Personalization Bar */}
+          <form onSubmit={handleSkipLogin} className="auth-skip-box">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
+              <span className="tag tag-indigo" style={{ fontSize: 11 }}>
+                <Sparkles size={11} /> Instant Entry · No Password Needed
+              </span>
+              <span className="small muted">Personalize your greeting &amp; roadmap in 1 click</span>
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                className="input"
+                style={{ flex: '1 1 180px' }}
+                placeholder="Enter your name (e.g. Aditya)"
+                aria-label="Your Name for Skip Login"
+                value={skipName}
+                onChange={(e) => setSkipName(e.target.value)}
+                minLength={2}
+                maxLength={48}
+              />
+              <button type="submit" className="btn btn-primary" disabled={busy}>
+                Skip Login <ArrowRight size={14} />
+              </button>
+            </div>
+          </form>
+
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <div>
               <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>

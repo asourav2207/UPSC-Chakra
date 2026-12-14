@@ -36,7 +36,7 @@ function saveManifest() {
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2));
 }
 
-async function runGdriveWithRetry(args, retries = 5, timeoutMs = 120000) {
+async function runGdriveWithRetry(args, retries = 5, timeoutMs = 240000) {
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const { stdout, stderr } = await execFileAsync('gdrive', args, { maxBuffer: 8 * 1024 * 1024, timeout: timeoutMs });
@@ -105,6 +105,8 @@ async function main() {
   const fNcert = await ensureFolder('ncert-core', '05-NCERT-Core');
   const fToppers = await ensureFolder('toppers-mgp', '06-Topper-MGP-Booklets');
   const fUpscPapers = await ensureFolder('upsc-papers', '07-UPSC-GS-Papers');
+  const fSubjectToppers = await ensureFolder('subject-toppers', '08-Rank-1-50-Subject-Toppers');
+  const fSarrthiMissing = await ensureFolder('sarrthi-missing', '09-Sarrthi-Missing-Notes');
 
   // Pre-create 55 reference book subfolders sequentially cleanly
   const refSubFolders = {};
@@ -150,22 +152,73 @@ async function main() {
     }
   }
 
-  // 3. IE Digital Plus, History Optional UPSC Papers, NCERTs, Existing Topper MGP copies, UPSC GS Papers
+  // 3. IE Digital Plus, History Optional Papers & Topper Notes, NCERTs, All Topper Booklets, UPSC GS Papers
+  const seenKeys = new Set(queue.map((q) => q.key));
   for (const it of offLib.items || []) {
     if (it.category === 'reference' || it.category === 'sarrthi') continue;
-    if (it.url.includes('/topper-notes/') || it.url.includes('/rank-1-10-notes/')) continue; // already have Drive IDs
     let parentId = fUpscPapers;
     if (it.category === 'ie-digital-plus') parentId = fIePlus;
     else if (it.category === 'history-optional') parentId = fHistPapers;
     else if (it.category === 'ncert') parentId = fNcert;
-    else if (it.category === 'toppers') parentId = fToppers;
+    else if (it.category === 'toppers') {
+      parentId = it.url.includes('/subject-wise/') || it.url.includes('/rank-1-10-notes/') ? fSubjectToppers : fToppers;
+    }
 
-    queue.push({
-      key: it.url,
-      localPath: path.join(ROOT, it.url.replace(/^\//, '')),
-      parentId,
-      category: it.category,
-    });
+    if (!seenKeys.has(it.url)) {
+      seenKeys.add(it.url);
+      queue.push({
+        key: it.url,
+        localPath: path.join(ROOT, it.url.replace(/^\//, '')),
+        parentId,
+        category: it.category,
+      });
+    }
+  }
+
+  // 4. Bulk Subject-Wise Topper PDFs + History Opt Topper PDFs (<115MB) + Any Sarrthi classNotes lacking remote CDN
+  const bulkToppersDir = path.join(ROOT, 'offline-library', 'toppers', 'subject-wise');
+  if (fs.existsSync(bulkToppersDir)) {
+    for (const f of fs.readdirSync(bulkToppersDir).filter((x) => x.endsWith('.pdf'))) {
+      const k = `/offline-library/toppers/subject-wise/${f}`;
+      if (!seenKeys.has(k)) {
+        seenKeys.add(k);
+        queue.push({ key: k, localPath: path.join(bulkToppersDir, f), parentId: fSubjectToppers, category: 'toppers' });
+      }
+    }
+  }
+  const rankNotesDir = path.join(ROOT, 'offline-library', 'toppers', 'rank-1-10-notes');
+  if (fs.existsSync(rankNotesDir)) {
+    for (const f of fs.readdirSync(rankNotesDir).filter((x) => x.endsWith('.pdf'))) {
+      const k = `/offline-library/toppers/rank-1-10-notes/${f}`;
+      if (!seenKeys.has(k)) {
+        seenKeys.add(k);
+        queue.push({ key: k, localPath: path.join(rankNotesDir, f), parentId: fSubjectToppers, category: 'toppers' });
+      }
+    }
+  }
+  const histTopDir = path.join(ROOT, 'offline-library', 'history-optional', 'topper-notes');
+  if (fs.existsSync(histTopDir)) {
+    for (const f of fs.readdirSync(histTopDir).filter((x) => x.endsWith('.pdf'))) {
+      const k = `/offline-library/history-optional/topper-notes/${f}`;
+      if (!seenKeys.has(k)) {
+        seenKeys.add(k);
+        queue.push({ key: k, localPath: path.join(histTopDir, f), parentId: fHistPapers, category: 'history-optional' });
+      }
+    }
+  }
+  const sarrthiData = readJson(path.join(ROOT, 'src/data/sarrthi.json'), { items: [] });
+  for (const it of sarrthiData.items || []) {
+    for (const cn of it.classNotes || []) {
+      if (!/static\.pw\.live.*\.pdf/i.test(cn.portalUrl || '') && !cn.remoteUrl && cn.offlineUrl && !seenKeys.has(cn.offlineUrl)) {
+        seenKeys.add(cn.offlineUrl);
+        queue.push({
+          key: cn.offlineUrl,
+          localPath: path.join(ROOT, cn.offlineUrl.replace(/^\//, '')),
+          parentId: fSarrthiMissing,
+          category: 'sarrthi',
+        });
+      }
+    }
   }
 
   console.log(`Queued ${queue.length} files for Google Drive upload (already cached=${Object.keys(manifest.files).length}).`);

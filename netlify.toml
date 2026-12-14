@@ -8,7 +8,7 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  included_files = ["src/data/current_affairs.json", "src/data/syllabus.json", "src/data/offline_library.json"]
+  included_files = ["src/data/current_affairs.json", "src/data/syllabus.json", "src/data/offline_library.json", "src/data/pyq_hotspots.json"]
 
 [functions."db-stats"]
   included_files = ["src/data/reference_books.json", "src/data/sarrthi.json"]
@@ -20,10 +20,10 @@
   included_files = ["src/data/reference_books.json", "src/data/sarrthi.json"]
 
 [functions."krishna"]
-  included_files = ["src/data/reference_books.json", "src/data/knowledge_texts.json.gz"]
+  included_files = ["src/data/krishna_index.json.gz", "src/data/reference_books.json", "src/data/knowledge_texts.json.gz"]
 
 [functions."daily-ca-sync"]
-  schedule = "30 16 * * *"
+  schedule = "30 4 * * *"
 
 [[redirects]]
   from = "/*"
